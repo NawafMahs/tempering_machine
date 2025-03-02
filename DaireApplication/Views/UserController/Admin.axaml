@@ -1,0 +1,650 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+          
+             x:Class="DaireApplication.Admin" Background="LightGray" FontFamily="sans serif" 
+             Width="1280" >
+  
+  <Grid RowDefinitions="*">
+    <Grid.Styles>
+      <Style Selector="Button:pointerover /template/ContentPresenter">
+        <Setter Property="Foreground" Value="#D22B69"></Setter>
+        <Setter Property="Background" Value="#E6E6E6"></Setter>
+        <Setter Property="RenderTransform" Value="scale(1.11)"></Setter>
+
+      </Style>
+      <Style Selector="Button">
+        <Setter Property="Padding" Value="0,-5,0,0"></Setter>
+        <Setter Property="VerticalContentAlignment" Value="Center" ></Setter>
+        <Setter Property="HorizontalContentAlignment" Value="Center" ></Setter>
+      </Style>
+        
+
+
+
+    </Grid.Styles>
+    <Grid Grid.Row="0" ColumnDefinitions="*,Auto,*">
+      <!--1st col (section one)-->
+      <Grid Grid.Column="0" ColumnDefinitions="*,*,*">
+        <Grid Grid.Column="0" Margin="2,0,0,0" ZIndex="99" >
+          <StackPanel Orientation="Vertical" Margin="0,10,0,0" Spacing="10">
+            <!-- A "card" with a label on top, and a row for minus-button / numeric text / plus-button -->
+            <!--first card-->
+            <Border
+                CornerRadius="12"
+                Background="White"
+                Padding="9"
+                BorderBrush="#DDDDDD"
+                BorderThickness="1"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Width="180"
+                Height="90">
+
+              <Grid>
+                <!-- Three rows: label, spacing, buttons row -->
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto"/>
+                  <!-- Label row -->
+                  <RowDefinition Height="4"/>
+                  <!-- Spacer -->
+                  <RowDefinition Height="Auto" />
+                  <!-- Buttons + numeric -->
+                </Grid.RowDefinitions>
+
+                <!-- Three columns: minus button, numeric text, plus button -->
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto"/>
+                  <ColumnDefinition Width="Auto"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Top label (spans all 3 columns) -->
+                <TextBlock Grid.Row="0" Grid.ColumnSpan="3"
+                           Text="PUMP JACKET MAX HEATING TEMP."
+                           TextWrapping="Wrap"
+                           HorizontalAlignment="Center"
+                           Foreground="#A8A8A8"
+                           FontSize="11.5" Width="120" Height="35"
+                           FontWeight="SemiBold"
+                           TextAlignment="Center"/>
+                <StackPanel Orientation="Horizontal" Grid.Row="2">
+                  <!-- Minus button -->
+                  <Button  Grid.Column="0"
+                         Content="–"
+                         Width="32" Height="32"
+                         Background="#E6E6E6"
+                         BorderThickness="0"
+                         CornerRadius="16"
+                         Foreground="#af196f"
+                         FontSize="25"
+                           FontWeight="Normal"
+                         />
+
+                  <!-- Numeric text -->
+                  <TextBlock  Grid.Column="1"
+                        Text="60.0°C"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        FontSize="18"
+                        FontWeight="Normal"
+                        Foreground="Black"
+                        Margin="16,0" LetterSpacing="1"/>
+
+                  <!-- Plus button -->
+                  <Button  Grid.Column="0"
+                      Content="+"
+                      Width="32" Height="32"
+                      Background="#E6E6E6"
+                      BorderThickness="0"
+                      CornerRadius="16"
+                      Foreground="#af196f"
+                      FontSize="25"
+                        FontWeight="Normal"
+                         />
+                </StackPanel>
+
+
+              </Grid>
+            </Border>
+           <!--second card-->
+            <Border
+                CornerRadius="12"
+                Background="White"
+                Padding="9"
+                BorderBrush="#DDDDDD"
+                BorderThickness="1"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Width="180"
+                Height="90">
+
+              <Grid>
+                <!-- Three rows: label, spacing, buttons row -->
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto"/>
+                  <!-- Label row -->
+                  <RowDefinition Height="4"/>
+                  <!-- Spacer -->
+                  <RowDefinition Height="Auto" />
+                  <!-- Buttons + numeric -->
+                </Grid.RowDefinitions>
+
+                <!-- Three columns: minus button, numeric text, plus button -->
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto"/>
+                  <ColumnDefinition Width="Auto"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Top label (spans all 3 columns) -->
+                <TextBlock Grid.Row="0" Grid.ColumnSpan="3"
+                           Text="TANK JACKET MAX
+HEATING TEMP."
+                           TextWrapping="Wrap"
+                           HorizontalAlignment="Center"
+                           Foreground="#A8A8A8"
+                           FontSize="12" Width="120" Height="35"
+                           FontWeight="SemiBold"
+                           TextAlignment="Center"/>
+                <StackPanel Orientation="Horizontal" Grid.Row="2">
+                  <!-- Minus button -->
+                  <Button  Grid.Column="0"
+                       Content="–"
+                       Width="32" Height="32"
+                       Background="#E6E6E6"
+                       BorderThickness="0"
+                       CornerRadius="16"
+                       Foreground="#af196f"
+                       FontSize="25"
+                         FontWeight="Normal"
+                         />
+
+                  <!-- Numeric text -->
+                  <TextBlock  Grid.Column="1"
+                        Text="60.0°C"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        FontSize="18"
+                        FontWeight="Normal"
+                        Foreground="Black"
+                        Margin="16,0" LetterSpacing="1"/>
+
+                  <!-- Plus button -->
+                  <Button  Grid.Column="0"
+                          Content="+"
+                          Width="32" Height="32"
+                          Background="#E6E6E6"
+                          BorderThickness="0"
+                          CornerRadius="16"
+                          Foreground="#af196f"
+                          FontSize="25"
+                            FontWeight="Normal"
+                         />
+                </StackPanel>
+
+
+              </Grid>
+            </Border>
+          </StackPanel>
+
+
+
+        </Grid>
+        <Grid Grid.Column="1" >
+          <Grid x:Name="machinePic" Width="450" Height="560" IsVisible="True" Margin="30,0,0,0" >
+            <Grid.Background >
+              <ImageBrush Source="/Assets/AdminMachine.png"/>
+            </Grid.Background>
+          </Grid>
+
+        </Grid>
+        <Grid Grid.Column="2" RowDefinitions="*,Auto" Margin="70,0,0,60" >
+          <Grid Grid.Row="0"></Grid>
+          <StackPanel Grid.Row="1" Orientation="Vertical" Margin="0,10,0,0" Spacing="10">
+            <!-- A "card" with a label on top, and a row for minus-button / numeric text / plus-button -->
+            <!--first card-->
+            <Border
+                            CornerRadius="12"
+                            Background="White"
+                            Padding="9"
+                            BorderBrush="#DDDDDD"
+                            BorderThickness="1"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Width="180"
+                            Height="90">
+
+              <Grid>
+                <!-- Three rows: label, spacing, buttons row -->
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto"/>
+                  <!-- Label row -->
+                  <RowDefinition Height="4"/>
+                  <!-- Spacer -->
+                  <RowDefinition Height="Auto" />
+                  <!-- Buttons + numeric -->
+                </Grid.RowDefinitions>
+
+                <!-- Three columns: minus button, numeric text, plus button -->
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto"/>
+                  <ColumnDefinition Width="Auto"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Top label (spans all 3 columns) -->
+                <TextBlock Grid.Row="0" Grid.ColumnSpan="3"
+                           Text="PUMP-ON DELAY
+AFTER PRE-HEATING"
+                           TextWrapping="Wrap"
+                           HorizontalAlignment="Center"
+                           Foreground="#A8A8A8"
+                           FontSize="12" Width="120" Height="35"
+                           FontWeight="SemiBold"
+                           TextAlignment="Center"/>
+                <StackPanel Orientation="Horizontal" Grid.Row="2">
+                  <!-- Minus button -->
+                  <Button  Grid.Column="0"
+                      Content="–"
+                      Width="32" Height="32"
+                      Background="#E6E6E6"
+                      BorderThickness="0"
+                      CornerRadius="16"
+                      Foreground="#af196f"
+                      FontSize="25"
+                        FontWeight="Normal"
+                         />
+
+                  <!-- Numeric text -->
+                  <TextBlock  Grid.Column="1"
+                         Text="60.0°C"
+                         HorizontalAlignment="Center"
+                         VerticalAlignment="Center"
+                         FontSize="18"
+                         FontWeight="Normal"
+                         Foreground="Black"
+                         Margin="16,0" LetterSpacing="1"/>
+
+                  <!-- Plus button -->
+                  <Button  Grid.Column="0"
+                       Content="+"
+                       Width="32" Height="32"
+                       Background="#E6E6E6"
+                       BorderThickness="0"
+                       CornerRadius="16"
+                       Foreground="#af196f"
+                       FontSize="25"
+                         FontWeight="Normal"
+                         />
+                </StackPanel>
+
+
+              </Grid>
+            </Border>
+            <!--second card-->
+            <Border
+                CornerRadius="12"
+                Background="White"
+                Padding="9"
+                BorderBrush="#DDDDDD"
+                BorderThickness="1"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Width="180"
+                Height="90">
+
+              <Grid>
+                <!-- Three rows: label, spacing, buttons row -->
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto"/>
+                  <!-- Label row -->
+                  <RowDefinition Height="4"/>
+                  <!-- Spacer -->
+                  <RowDefinition Height="Auto" />
+                  <!-- Buttons + numeric -->
+                </Grid.RowDefinitions>
+
+                <!-- Three columns: minus button, numeric text, plus button -->
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto"/>
+                  <ColumnDefinition Width="Auto"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Top label (spans all 3 columns) -->
+                <TextBlock Grid.Row="0" Grid.ColumnSpan="3"
+                           Text="MIXER-ON DELAY
+AFTER PRE-HEATING"
+                           TextWrapping="Wrap"
+                           HorizontalAlignment="Center"
+                           Foreground="#A8A8A8"
+                           FontSize="12" Width="120" Height="35"
+                           FontWeight="SemiBold"
+                           TextAlignment="Center"/>
+                <StackPanel Orientation="Horizontal" Grid.Row="2">
+                  <!-- Minus button -->
+                  <Button  Grid.Column="0"
+                         Content="–"
+                         Width="32" Height="32"
+                         Background="#E6E6E6"
+                         BorderThickness="0"
+                         CornerRadius="16"
+                         Foreground="#af196f"
+                         FontSize="25"
+                           FontWeight="Normal"
+                         />
+
+                  <!-- Numeric text -->
+                  <TextBlock  Grid.Column="1"
+                           Text="60.0°C"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           FontSize="18"
+                           FontWeight="Normal"
+                           Foreground="Black"
+                           Margin="16,0" LetterSpacing="1"/>
+
+                  <!-- Plus button -->
+                  <Button  Grid.Column="0"
+                       Content="+"
+                       Width="32" Height="32"
+                       Background="#E6E6E6"
+                       BorderThickness="0"
+                       CornerRadius="16"
+                       Foreground="#af196f"
+                       FontSize="25"
+                         FontWeight="Normal"
+                         />
+                </StackPanel>
+
+
+              </Grid>
+            </Border>
+          </StackPanel>
+
+        </Grid>
+      </Grid>
+      <!--2ed col (Dots)-->
+      <Grid Grid.Column="1">
+        <Grid Width="5" IsVisible="True" Margin="40,0,0,0" >
+          <Grid.Background >
+            <ImageBrush Source="/Assets/LineDots.png"/>
+          </Grid.Background>
+        </Grid>
+      </Grid>
+      <!--3rd col (section two)-->
+      <Grid Grid.Column="2" RowDefinitions="Auto,*">
+        <Grid Grid.Row="0" VerticalAlignment="Top" HorizontalAlignment="Center" RowDefinitions="*">
+          <Grid Grid.Row="0" Width="560" Height="470" IsVisible="True"  HorizontalAlignment="Left" RowDefinitions="2.6*,*"  >
+            <Grid.Background >
+              <ImageBrush Source="/Assets/AdminGraph.png"/>
+            </Grid.Background>
+            <Grid Grid.Row="0"></Grid>
+            <Grid Grid.Row="1">
+              <StackPanel Orientation="Horizontal" Margin="0,0,60,0" Spacing="0" HorizontalAlignment="Right">
+                <!-- A "card" with a label on top, and a row for minus-button / numeric text / plus-button -->
+                <!--first card-->
+                <Border
+                CornerRadius="12"
+                Background="White"
+                Padding="9"
+                BorderBrush="#DDDDDD"
+                BorderThickness="1"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Width="180"
+                Height="90">
+
+                  <Grid>
+                    <!-- Three rows: label, spacing, buttons row -->
+                    <Grid.RowDefinitions>
+                      <RowDefinition Height="Auto"/>
+                      <!-- Label row -->
+                      <RowDefinition Height="4"/>
+                      <!-- Spacer -->
+                      <RowDefinition Height="Auto" />
+                      <!-- Buttons + numeric -->
+                    </Grid.RowDefinitions>
+
+                    <!-- Three columns: minus button, numeric text, plus button -->
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="Auto"/>
+                      <ColumnDefinition Width="Auto"/>
+                      <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Top label (spans all 3 columns) -->
+                    <TextBlock Grid.Row="0" Grid.ColumnSpan="3"
+                               Text="PRE-POURING
+                               
+PAUSE"
+                               TextWrapping="Wrap"
+                               HorizontalAlignment="Center"
+                               Foreground="#A8A8A8"
+                               FontSize="12" Width="120" Height="35"
+                               FontWeight="SemiBold"
+                               TextAlignment="Center"/>
+                    <StackPanel Orientation="Horizontal" Grid.Row="2">
+                      <!-- Minus button -->
+                      <Button  Grid.Column="0"
+                        Content="–"
+                        Width="32" Height="32"
+                        Background="#E6E6E6"
+                        BorderThickness="0"
+                        CornerRadius="16"
+                        Foreground="#af196f"
+                        FontSize="25"
+                          FontWeight="Normal"
+                         />
+
+                      <!-- Numeric text -->
+                      <TextBlock  Grid.Column="1"
+                        Text="60.0°C"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        FontSize="18"
+                        FontWeight="Normal"
+                        Foreground="Black"
+                        Margin="16,0" LetterSpacing="1"/>
+
+                      <!-- Plus button -->
+                      <Button  Grid.Column="0"
+                        Content="+"
+                        Width="32" Height="32"
+                        Background="#E6E6E6"
+                        BorderThickness="0"
+                        CornerRadius="16"
+                        Foreground="#af196f"
+                        FontSize="25"
+                          FontWeight="Normal"
+                         />
+                    </StackPanel>
+
+
+                  </Grid>
+                </Border>
+                <!--second card-->
+
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Margin="70,0,0,0" Spacing="0" HorizontalAlignment="Left">
+                <!-- A "card" with a label on top, and a row for minus-button / numeric text / plus-button -->
+                <!--first card-->
+                <Border
+                CornerRadius="12"
+                Background="White"
+                Padding="9"
+                BorderBrush="#DDDDDD"
+                BorderThickness="1"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Width="180"
+                Height="90">
+
+                  <Grid>
+                    <!-- Three rows: label, spacing, buttons row -->
+                    <Grid.RowDefinitions>
+                      <RowDefinition Height="Auto"/>
+                      <!-- Label row -->
+                      <RowDefinition Height="4"/>
+                      <!-- Spacer -->
+                      <RowDefinition Height="Auto" />
+                      <!-- Buttons + numeric -->
+                    </Grid.RowDefinitions>
+
+                    <!-- Three columns: minus button, numeric text, plus button -->
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="Auto"/>
+                      <ColumnDefinition Width="Auto"/>
+                      <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Top label (spans all 3 columns) -->
+                    <TextBlock Grid.Row="0" Grid.ColumnSpan="3"
+                               Text="POST-HEATING
+PAUSE"
+                               TextWrapping="Wrap"
+                               HorizontalAlignment="Center"
+                               Foreground="#A8A8A8"
+                               FontSize="12" Width="120" Height="35"
+                               FontWeight="SemiBold"
+                               TextAlignment="Center"/>
+                    <StackPanel Orientation="Horizontal" Grid.Row="2">
+                      <!-- Minus button -->
+                      <Button  Grid.Column="0"
+                        Content="–"
+                        Width="32" Height="32"
+                        Background="#E6E6E6"
+                        BorderThickness="0"
+                        CornerRadius="16"
+                        Foreground="#af196f"
+                        FontSize="25"
+                          FontWeight="Normal"
+                         />
+
+                      <!-- Numeric text -->
+                      <TextBlock  Grid.Column="1"
+                         Text="60.0°C"
+                         HorizontalAlignment="Center"
+                         VerticalAlignment="Center"
+                         FontSize="18"
+                         FontWeight="Normal"
+                         Foreground="Black"
+                         Margin="16,0" LetterSpacing="1"/>
+
+                      <!-- Plus button -->
+                      <Button  Grid.Column="0"
+                        Content="+"
+                        Width="32" Height="32"
+                        Background="#E6E6E6"
+                        BorderThickness="0"
+                        CornerRadius="16"
+                        Foreground="#af196f"
+                        FontSize="25"
+                          FontWeight="Normal"
+                         />
+                    </StackPanel>
+
+
+                  </Grid>
+                </Border>
+                <!--second card-->
+
+              </StackPanel>
+            </Grid>
+
+          </Grid>
+        </Grid>
+        <Grid Grid.Row="1"  HorizontalAlignment="Center" VerticalAlignment="Top">
+
+          <StackPanel Orientation="Horizontal" Margin="0,-3,0,0" Spacing="0" >
+            <!-- A "card" with a label on top, and a row for minus-button / numeric text / plus-button -->
+            <!--first card-->
+            <Border
+                CornerRadius="12"
+                Background="White"
+                Padding="9"
+                BorderBrush="#DDDDDD"
+                BorderThickness="1"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Width="180"
+                Height="90">
+
+              <Grid>
+                <!-- Three rows: label, spacing, buttons row -->
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto"/>
+                  <!-- Label row -->
+                  <RowDefinition Height="4"/>
+                  <!-- Spacer -->
+                  <RowDefinition Height="Auto" />
+                  <!-- Buttons + numeric -->
+                </Grid.RowDefinitions>
+
+                <!-- Three columns: minus button, numeric text, plus button -->
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto"/>
+                  <ColumnDefinition Width="Auto"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Top label (spans all 3 columns) -->
+                <TextBlock Grid.Row="0" Grid.ColumnSpan="3"
+                           Text="POST-COOLING
+PAUSE"
+                           TextWrapping="Wrap"
+                           HorizontalAlignment="Center"
+                           Foreground="#A8A8A8"
+                           FontSize="12" Width="120" Height="35"
+                           FontWeight="SemiBold"
+                           TextAlignment="Center"/>
+                <StackPanel Orientation="Horizontal" Grid.Row="2">
+                  <!-- Minus button -->
+                  <Button  Grid.Column="0"
+                       Content="–"
+                       Width="32" Height="32"
+                       Background="#E6E6E6"
+                       BorderThickness="0"
+                       CornerRadius="16"
+                       Foreground="#af196f"
+                       FontSize="25"
+                         FontWeight="Normal"
+                         />
+
+                  <!-- Numeric text -->
+                  <TextBlock  Grid.Column="1"
+                         Text="60.0°C"
+                         HorizontalAlignment="Center"
+                         VerticalAlignment="Center"
+                         FontSize="18"
+                         FontWeight="Normal"
+                         Foreground="Black"
+                         Margin="16,0" LetterSpacing="1"/>
+
+                  <!-- Plus button -->
+                  <Button  Grid.Column="0"
+                       Content="+"
+                       Width="32" Height="32"
+                       Background="#E6E6E6"
+                       BorderThickness="0"
+                       CornerRadius="16"
+                       Foreground="#af196f"
+                       FontSize="25"
+                         FontWeight="Normal"
+                         />
+                </StackPanel>
+
+
+              </Grid>
+            </Border>
+            <!--second card-->
+
+          </StackPanel>
+        </Grid>
+      </Grid>
+    </Grid>
+  </Grid>
+  
+</UserControl>

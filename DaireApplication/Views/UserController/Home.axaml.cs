@@ -1,0 +1,640 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Shapes;
+using Avalonia.Controls.Templates;
+using Avalonia.Interactivity;
+using Avalonia.Layout;
+using Avalonia.Markup.Xaml;
+using Avalonia.Media;
+using Avalonia.VisualTree;
+using AvaloniaApplication1.DataBase;
+using AvaloniaApplication1.ViewModels;
+using DaireApplication.Views;
+using SkiaSharp;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Threading;
+
+namespace DaireApplication;
+
+public partial class Home : UserControl
+{
+    private Button? _previousButton;
+    private Button? currentButton;
+    private UserTable _userRepo = new UserTable();
+    private MainWindow? _mainWindow;
+
+    public Home()
+    {
+      
+
+
+    }
+    public Home(MainWindow mainWindow)
+    {
+        _mainWindow = mainWindow;
+        InitializeComponent();
+
+
+
+        setDefaultSettings();
+        setDefaultUsers();
+        setDefaultRecipe();
+
+        addDynamicButtons();
+        var port= MainWindow._port;
+
+
+    }
+    private async void OnUserButtonClick(object? sender, RoutedEventArgs e)
+    {
+        //Serial Port Sending...
+        //List<byte> send = new List<byte>();
+        //send.Clear();
+        //if (_port != null)
+        //{
+        //    if (!_port.IsOpen)
+        //    {
+        //        _port.Open();
+        //    }
+        //    if (sender is Button button)
+        //    {
+
+        //        //Test Registers
+        //        _port.DiscardOutBuffer();
+        //        byte[] requstFrame1 = await _modBusMaster.WriteMultipleRegisters(10,[11111,9999,8888]);
+        //        _port.Write(requstFrame1, 0, requstFrame1.Length);
+        //        Thread.Sleep(500);
+        //        _port.DiscardInBuffer();
+
+
+
+        //        byte[] requstFrame = await _modBusMaster.ReadHoldingRegister(10, 3);
+        //        _port.Write(requstFrame, 0, requstFrame.Length);
+
+        //        Thread.Sleep(500);
+
+        //        // Buffer for the response (modbus slave response size can vary)
+        //        byte[] response = new byte[256];
+        //        int bytesRead = _port.Read(response, 0, response.Length);
+
+        //        //End Registers
+        //        button.IsEnabled = false;
+        //        //ErrorMessage.Text = "Connected";
+
+        //        var textBlock = button.Content as TextBlock;
+        //        ushort coilAddress = 0; // Modbus coil address
+
+        //        switch (textBlock.Text)
+        //        {
+        //            case "1LED":
+        //                coilAddress = 0;
+        //                break;
+        //            case "2LED":
+        //                coilAddress = 1;
+        //                break;
+        //            case "3LED":
+        //                coilAddress = 2;
+        //                break;
+        //            case "4LED":
+        //                coilAddress = 3;
+        //                break;
+        //            default:
+        //                coilAddress = 4;
+        //                break;
+        //        }
+
+        //        _port.DiscardOutBuffer();
+        //        bool[] coilValue = await _modBusMaster.ReadCoils(_port, coilAddress, 1);
+        //        if (coilValue!=null)
+        //        {
+        //            Console.WriteLine($"Read Holding Registers request sent.{coilValue[0]}");
+
+        //            byte[] requstWrite = await _modBusMaster.WriteSingleCoil(coilAddress, !coilValue[0]);
+        //            _port.Write(requstWrite, 0, requstWrite.Length);
+        //            Console.WriteLine("write sent");
+
+        //            _port.DiscardInBuffer();
+        //        }
+        //        else
+        //        {
+        //            Console.WriteLine($"Read Holding Registers request sent.was Null");
+        //            bool toggel = true;
+        //            byte[] requstWrite = await _modBusMaster.WriteSingleCoil(coilAddress, !toggel);
+        //            _port.Write(requstWrite, 0, requstWrite.Length);
+        //            Console.WriteLine("write sent");
+
+        //            _port.DiscardInBuffer();
+        //        }
+        //        button.IsEnabled = true;
+
+        //    }
+
+        //}
+        //else
+        //{
+        //    ErrorMessage.Text = "Device NOT Connected!!";
+        //    ErrorMessage.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center;
+        //    var stackPanel = ErrorMessage.Parent as StackPanel;
+        //    stackPanel.Background = Avalonia.Media.Brushes.Red;
+        //    ErrorMessage.Foreground = Avalonia.Media.Brushes.White;
+        //}
+        //End serial Port...
+
+        //UI Start
+       //var x= MainWindow._port;
+       // if (MainWindow._port !=null)
+       // {
+       //     if (!MainWindow._port.IsOpen)
+       //     {
+       //         MainWindow._port.Open();
+
+       //     }
+       //     ModBusMaster modBusMaster = new ModBusMaster();
+
+       //     byte[] requstFrame = await modBusMaster.ReadInputRegisters(30003, 1);
+       //     x.Write(requstFrame, 0, requstFrame.Length);
+
+       //     Thread.Sleep(500);
+
+       //     // Buffer for the response (modbus slave response size can vary)
+       //     byte[] response = new byte[256];
+       //     int bytesRead = x.Read(response, 0, response.Length);
+       //     //var result = modBusMaster.ReadInputRegisters(30001, 1);
+
+       // }
+       // else
+       // {
+       //     _mainWindow.footerMsg.IsVisible = true;
+       //     _mainWindow.footerMsg.Text = "Not connected";
+       // }
+        if (sender is Button button)  // Ensure the sender is the button that triggered the event
+        {
+            currentButton = button;
+            if (_previousButton != null)
+            {
+                if (_previousButton == button)
+                {
+                    CalcGrid.IsVisible = !CalcGrid.IsVisible;
+                    machinePic.IsVisible = !machinePic.IsVisible;
+                    return;
+                }
+
+
+                ResetButtonColor(_previousButton);
+
+            }
+            var textBlock = button.Content as TextBlock;
+
+            if (textBlock != null)
+            {
+                textBlock.Foreground = Avalonia.Media.Brushes.DeepPink;
+            }
+            button.BorderBrush = Avalonia.Media.Brushes.DeepPink;
+            button.BorderThickness = new Thickness(3);
+            _previousButton = button;
+            CalcGrid.IsVisible = !CalcGrid.IsVisible;
+            machinePic.IsVisible = !machinePic.IsVisible;
+
+
+        }
+
+        //End UI...
+
+    }
+
+    private void LogIn(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button button)
+        {
+           
+            var users = _userRepo.ReadUsers();
+            string inputText = InputTextBox.Text;
+            foreach (var item in users)
+            {
+                if (currentButton.Content is StackPanel stackPanel)
+                {
+                    if (stackPanel.Children[0] is TextBlock textBlock)
+                    {
+                        if (textBlock.Text == item.UserName && inputText == item.Password)
+                        {
+                          var userName= _mainWindow.FindControl<Button>("UserName");
+                            userName.Content = item.UserName;
+                            Program.currentUser = item;
+                            if (item.IsAdmin==true)
+                            {
+                                _mainWindow.FindControl<ContentControl>("ContentArea").Content = new Admin(_mainWindow,item);
+
+                                return;
+
+                            }
+                            else
+                            {
+                                _mainWindow.FindControl<ContentControl>("ContentArea").Content = new Recipe(_mainWindow, item);
+
+
+                                InputTextBox.Text = string.Empty;
+                                return;
+                            }
+                        
+                        }
+                        else
+                        {
+                            _mainWindow.TextCenter.HorizontalAlignment = HorizontalAlignment.Center;
+                            _mainWindow.footerMsg.Text = "Wrong Password!!";
+                            _mainWindow.footer.Background = Avalonia.Media.Brushes.Red;
+                            _mainWindow.footerMsg.Foreground= Avalonia.Media.Brushes.White;
+                            _mainWindow.footerMsg.HorizontalAlignment = HorizontalAlignment.Center;
+                            _mainWindow.footerDateContainer.IsVisible=false;
+                            _mainWindow.footerStartBtn.IsVisible=false;
+                        }
+                    }
+                }
+
+
+
+
+            }
+
+        }
+
+
+        // Display or use the input text
+
+        // Clear the text after showing the message
+        InputTextBox.Text = string.Empty;
+    }
+
+    private  void OnKeyClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button button)
+        {
+            // Append the button's content to the input box
+            InputTextBox.Text += button.Content?.ToString();
+        }
+
+    }
+    private  void OnBackClick(object? sender, RoutedEventArgs e)
+    {
+        if (!string.IsNullOrEmpty(InputTextBox.Text))
+        {
+            // Remove the last character from the text box
+            InputTextBox.Text = InputTextBox.Text.Remove(InputTextBox.Text.Length - 1);
+        }
+    }
+    private void ResetButtonColor(Button button)
+    {
+        button.BorderBrush = Avalonia.Media.Brushes.White;
+
+        var textBlock = button.Content as TextBlock;
+
+        if (textBlock != null)
+        {
+            textBlock.Foreground = Avalonia.Media.Brushes.Black;
+        }
+        // Reset the color of the TextBlock inside the button
+    }
+
+
+    private void addDynamicButtons()  
+    {
+        var users= _userRepo.ReadUsers();
+        var grid = this.FindControl<Grid>("DynamicGrid");
+        int userIdex = 0;
+        if (users.Count<2)
+        {
+            for (int i = 0; i < (int)Math.Ceiling((double)users.Count / 2); i++)  // Example: 20 rows
+            {
+                grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+
+                // Add content for each column
+                for (int col = 0; col < users.Count; col++)
+                {
+                    // StackPanel for the LED indicator dots
+                    var indicatorPanel = new StackPanel
+                    {
+                        Orientation = Orientation.Horizontal,
+                        HorizontalAlignment = HorizontalAlignment.Center,
+                        Margin = new Thickness(10),
+                        Spacing=10
+                    };
+                    // Adding the indicator dots dynamically
+                    if (users[userIdex + col].IsAdmin)
+                    {
+                        var colors = new[] { Brush.Parse("#B01262"), Brush.Parse("#B01262"), Brush.Parse("#B01262") };
+                        foreach (var color in colors)
+                        {
+                            indicatorPanel.Children.Add(new Rectangle
+                            {
+                                Width = 30,
+                                Height = 10,
+                                Fill = color,
+                                RadiusX = 3,
+                                RadiusY = 3,
+                                Margin = new Thickness(3)
+                            });
+                        }
+                    }
+                    else if (users[userIdex + col].CanEdit)
+                    {
+                        var colors = new[] {  Brush.Parse("#B01262"), Brush.Parse("#B01262") };
+                        foreach (var color in colors)
+                        {
+                            indicatorPanel.Children.Add(new Rectangle
+                            {
+                                Width = 30,
+                                Height = 10,
+                                Fill = color,
+                                RadiusX = 3,
+                                RadiusY = 3,
+                                Margin = new Thickness(3)
+                            });
+                        }
+                    }
+                    else
+                    {
+                        var colors = new[] { Brush.Parse("#B01262") };
+                        foreach (var color in colors)
+                        {
+                            indicatorPanel.Children.Add(new Rectangle
+                            {
+                                Width = 30,
+                                Height = 10,
+                                Fill = color,
+                                RadiusX = 3,
+                                RadiusY = 3,
+                                Margin = new Thickness(3)
+                            });
+                        }
+                    }
+
+
+                    // Main StackPanel to hold both text and indicators inside the button
+                    var buttonContent = new StackPanel
+                    {
+                        Orientation = Orientation.Vertical,
+                        HorizontalAlignment = HorizontalAlignment.Center,
+                        VerticalAlignment = VerticalAlignment.Center
+                    };
+                    var text = new TextBlock
+                    {
+                        Padding = new Thickness(10),
+                        Text = users[userIdex + col].UserName,
+                        VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+                        HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
+                        FontSize = 35,
+                        Foreground = Avalonia.Media.Brushes.Black
+
+                    };
+                    // Adding text and indicator panel to the button content
+                    buttonContent.Children.Add(text);
+                    buttonContent.Children.Add(indicatorPanel);
+                    var button = new Button
+                    {
+                        Width = 290,
+                        Height = 190,
+                        Margin = new Thickness(10),
+                        Content = buttonContent,
+                        CornerRadius = new CornerRadius(10),
+                        Background = Avalonia.Media.Brushes.White,
+                        HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
+                        VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+
+                    };
+
+                    button.Click += OnUserButtonClick;
+
+                    grid.Children.Add(button);
+                    Grid.SetRow(button, i);
+                    Grid.SetColumn(button, col);
+                }
+                userIdex += 2;
+            }
+
+        }
+        else
+        {
+            for (int i = 0; i < (int)Math.Ceiling((double)users.Count / 2); i++)  // Example: 20 rows
+            {
+                grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+
+                // Add content for each column
+                for (int col = 0; col < 2; col++)
+                {
+                    // StackPanel for the LED indicator dots
+                    var indicatorPanel = new StackPanel
+                    {
+                        Orientation = Orientation.Horizontal,
+                        HorizontalAlignment = HorizontalAlignment.Center,
+                        Margin = new Thickness(10),
+                        Spacing=10
+                    };
+                    // Adding the indicator dots dynamically
+                    if (users[userIdex + col].IsAdmin)
+                    {
+                        var colors = new[] { Brush.Parse("#B01262"), Brush.Parse("#B01262"), Brush.Parse("#B01262") };
+                        foreach (var color in colors)
+                        {
+                            indicatorPanel.Children.Add(new Rectangle
+                            {
+                                Width = 30,
+                                Height = 10,
+                                Fill = color,
+                                RadiusX = 3,
+                                RadiusY = 3,
+                                Margin = new Thickness(3)
+                            });
+                        }
+                    }
+                    else if (users[userIdex + col].CanEdit)
+                    {
+                        var colors = new[] {  Brush.Parse("#B01262"), Brush.Parse("#B01262") };
+                        foreach (var color in colors)
+                        {
+                            indicatorPanel.Children.Add(new Rectangle
+                            {
+                                Width = 30,
+                                Height = 10,
+                                Fill = color,
+                                RadiusX = 3,
+                                RadiusY = 3,
+                                Margin = new Thickness(3)
+                            });
+                        }
+                    }
+                    else
+                    {
+                        var colors = new[] { Brush.Parse("#B01262") };
+                        foreach (var color in colors)
+                        {
+                            indicatorPanel.Children.Add(new Rectangle
+                            {
+                                
+                                Width = 30,
+                                Height = 10,
+                                Fill = color,
+                                RadiusX = 3,
+                                RadiusY = 3,
+                                Margin = new Thickness(3)
+                            });
+                        }
+                    }
+
+
+                    // Main StackPanel to hold both text and indicators inside the button
+                    var buttonContent = new StackPanel
+                    {
+                        Orientation = Orientation.Vertical,
+                        HorizontalAlignment = HorizontalAlignment.Center,
+                        VerticalAlignment = VerticalAlignment.Center,
+                    };
+                    var text = new TextBlock
+                    {
+                        Padding = new Thickness(10),
+                        Text = users[userIdex + col].UserName,
+                        VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+                        HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
+                        FontSize = 31,
+                        FontWeight=FontWeight.Normal,
+                        Foreground = Avalonia.Media.Brushes.Black,
+
+                    };
+                    // Adding text and indicator panel to the button content
+                    buttonContent.Children.Add(text);
+                    buttonContent.Children.Add(indicatorPanel);
+                    var button = new Button
+                    {
+                        Width = 290,
+                        Height = 190,
+                        Margin = new Thickness(10),
+                        Content = buttonContent,
+                        CornerRadius = new CornerRadius(10),
+                        Background = Avalonia.Media.Brushes.White,
+                        HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
+                        VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+
+                    };
+
+                    button.Click += OnUserButtonClick;
+
+                    grid.Children.Add(button);
+                    Grid.SetRow(button, i);
+                    Grid.SetColumn(button, col);
+                }
+                userIdex += 2;
+            }
+
+        }
+    }
+
+
+    private void setDefaultUsers() 
+    {
+        string filePath = "Users.csv";
+        List<UserTable> users = new List<UserTable>();
+
+            if (!File.Exists(filePath))
+            {
+                string csvHeader = "ID,UserName,Password,CanEdit,IsAdmin";
+
+                users.Add(new UserTable
+                {
+                    Id = 1,
+                    UserName = "Admin",
+                    Password = "1111",
+                    CanEdit = true,
+                    IsAdmin=true,
+                }
+               );
+                users.Add(new UserTable
+                {
+                    Id = 2,
+                    UserName = "Cheff",
+                    Password = "2222",
+                    CanEdit = true,
+                    IsAdmin = false,
+                }
+              );
+                users.Add(new UserTable
+                {
+                    Id = 3,
+                    UserName = "Worker1",
+                    Password = "3333",
+                    CanEdit = false,
+                    IsAdmin = false,
+
+                }
+              );
+                users.Add(new UserTable
+                {
+                    Id = 4,
+                    UserName = "Worker2",
+                    Password = "4444",
+                    CanEdit = false,
+                    IsAdmin = false,
+
+                }
+              );
+                List<string> lines = new List<string>();
+                foreach (var item in users)
+                {
+                    lines.Add(string.Join(",", [item.Id, item.UserName, item.Password, item.CanEdit ? "1" : "0",item.IsAdmin?"1":"0"]));
+                }
+                File.WriteAllLines(filePath, new string[] { csvHeader });
+                File.AppendAllLines(filePath, lines);
+            }
+      
+    }
+
+    private void setDefaultRecipe()
+    {
+        string filePath = "Recipe.csv";
+        List<RecipeTable> recipes = new List<RecipeTable>();
+
+        if (!File.Exists(filePath))
+        {
+            string csvHeader = "ID,Name,TankTemp,Mixer,Pedal,FountainTemp,Fountain,Vibration,Heater";
+
+            recipes.Add(new RecipeTable
+            {
+                Id = 1,
+                Name = "Milk",
+
+            }
+           );
+            List<string> lines = new List<string>();
+            foreach (var item in recipes)
+            {
+                lines.Add(string.Join(",", [item.Id, item.Name, item.TankTemp, item.Mixer ? "1" : "0",item.Pedal,item.FountainTemp, item.Fountain ? "1" : "0", item.Vibration ? "1" : "0", item.Heater ? "1" : "0"]));
+            }
+            File.WriteAllLines(filePath, new string[] { csvHeader });
+            File.AppendAllLines(filePath, lines);
+        }
+
+    }
+
+    private void setDefaultSettings()
+    {
+        //Set Track Up
+        _mainWindow.HomeTrack.IsVisible = true;
+        _mainWindow.HomePolygon.Stroke = Brush.Parse("#B01262");
+        _mainWindow.RecipeSelTrack.IsVisible = false;
+        _mainWindow.RecipeEditTrack.IsVisible = false;
+        _mainWindow.RecipePanelTrack.IsVisible = false;
+        _mainWindow.RunInterfaceTrack.IsVisible = false;
+        _mainWindow.SettingTrack.IsVisible = false;
+        _mainWindow.TitleBtn.IsVisible = false;
+
+        //Set Footer
+        _mainWindow.footerMsg.Text = "";
+        _mainWindow.footer.Background = Avalonia.Media.Brushes.WhiteSmoke;
+        _mainWindow.footerMsg.Foreground = Avalonia.Media.Brushes.Black;
+        _mainWindow.footerDate.Text = DateTime.Now.ToString("dd/MM/yyyy");
+        _mainWindow.footerTime.Text = DateTime.Now.ToString("hh:mm tt");
+        _mainWindow.footerDateContainer.IsVisible = true;
+        _mainWindow.footerStartBtn.IsVisible = false;
+        _mainWindow.adminBtns.IsVisible = false;
+    }
+
+}

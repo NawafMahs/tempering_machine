@@ -1,0 +1,73 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             Width="1280"
+       
+             FontFamily="Helvetica-45-Light-Regular"
+             x:Class="DaireApplication.Diagnostics">
+  <Grid ColumnDefinitions="*,4*,*">
+    <!--left col-->
+    <Grid Grid.Column="0"></Grid>
+    <!--Middel col-->
+    <Grid Grid.Column="1" RowDefinitions="*,4*,*">
+      <!--first row in middel col-->
+      <Grid Grid.Row="0"></Grid>
+      <!--second row in middel col-->
+      <Grid Grid.Row="1" Width="962" Height="400" ColumnDefinitions="*,10*">
+        <Grid Grid.Column="0" RowDefinitions="0.21*,1.1*">
+          <Grid Grid.Row="0"></Grid>
+          <StackPanel Grid.Row="1" Spacing="30.1"  Height="215"   Orientation="Vertical" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="0,0,12,0">
+            <Ellipse  Width="10" Height="10" Fill="#71C837"/>
+            <Ellipse  Width="10" Height="10" Fill="#666666"/>
+            <Ellipse  Width="10" Height="10" Fill="Green" Margin="0,0,0,0"/>
+            <Ellipse  Width="10" Height="10" Fill="Green" Margin="0,0,0,0"/>
+            <Ellipse  Width="10" Height="10" Fill="Green" Margin="0,0,0,0"/>
+            <Ellipse  Width="10" Height="10" Fill="Green"/>
+          </StackPanel>
+        </Grid>
+        <Grid Grid.Column="1" ColumnDefinitions="*,6*">
+          <Grid Grid.Column="0"  Width="73" Height="40"  Margin="35,-30,0,0" VerticalAlignment="Center" HorizontalAlignment="Center">
+            <StackPanel Orientation="Vertical" VerticalAlignment="Top">
+              <TextBlock FontSize="18"  Foreground="Red">T-Board</TextBlock>
+              <TextBlock FontSize="18" Foreground="Red" >32.1 C</TextBlock>
+            </StackPanel>
+
+          </Grid>
+          <Grid Grid.Column="1" RowDefinitions="*,2.1*,*">
+            <Grid Grid.Row="0" Background=""></Grid>
+            <Grid Grid.Row="1" Background="" RowDefinitions="*,*">
+              <Grid Grid.Row="0" ColumnDefinitions="*,*,*" >
+                <Grid Grid.Column="0" Background="" Width="130" Margin="13,0,0,19">
+                  <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" Spacing="110">
+                    <Ellipse  Width="10" Height="10" Fill="Green" />
+                    <Ellipse  Width="10" Height="10" Fill="Green"/>
+                  </StackPanel>
+                </Grid>
+                <Grid Grid.Column="1" Width="155" Background="Black" Margin="13,0,0,19">
+                  <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" Spacing="110">
+                    <Ellipse  Width="10" Height="10" Fill="Green" />
+                    <Ellipse  Width="10" Height="10" Fill="Green"/>
+                  </StackPanel>
+                </Grid>
+                <Grid Grid.Column="2" Width="83" Background="Blue"></Grid>
+              </Grid>
+              <Grid Grid.Row="1" Background="Yellow"></Grid>
+            </Grid>
+            <Grid Grid.Row="2" Background=""></Grid>
+          </Grid>
+        </Grid>
+
+
+        <Grid.Background >
+          <ImageBrush  Source="/Assets/Board.png"/>
+        </Grid.Background>
+      </Grid>
+      <!--third row in middel col-->
+      <Grid Grid.Row="2"></Grid>
+    </Grid>
+    <!--right col-->
+    <Grid Grid.Column="2"></Grid>
+  </Grid>
+
+</UserControl>
