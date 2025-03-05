@@ -206,6 +206,8 @@ public partial class Recipe : UserControl
         _mainWindow.RunInterfaceTrack.IsVisible = false;
         _mainWindow.SettingTrack.IsVisible = false; 
         _mainWindow.TitleBtn.IsVisible = false;
+        _mainWindow.DiagnosticsTrack.IsVisible = false;
+
 
         //Set Footer
         if (_currentUser.CanEdit)

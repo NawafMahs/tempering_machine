@@ -6,17 +6,14 @@
         x:Class="DaireApplication.Views.MainWindow"
         Icon="/Assets/avalonia-logo.ico"
         Title="DaireApplication"
-         Background="LightGray" 
+         Background="#B3B3B3" 
+           FontFamily="avares://DaireApplication/Assets/Fonts/Helvetica.ttf#Helvetica"
         Width="1280" Height="800">
-  <Window.Styles>
-    <Style Selector="TextBlock">
-      <Setter Property="FontFamily" Value="avares://DaireApplication/Assets/Fonts/Helvetica-45-Light-Regular.ttf#Helvetica 45 Light"/>
-    </Style>
-  </Window.Styles>
+  
 
   <Grid RowDefinitions="Auto,2*,Auto">
     <!-- Titel Bar-->
-    <Grid x:Name="TitelBar" Grid.Row="0" Background="WhiteSmoke" >
+    <Grid x:Name="TitelBar" Grid.Row="0" Background="WhiteSmoke" Height="90" >
       <Grid.Styles>
         <Style Selector="Button">
           <Setter Property="Background" Value="Transparent"></Setter>
@@ -32,19 +29,19 @@
       </Grid.Styles>
 
       <Grid ColumnDefinitions="*,5*,4.2*">
-        <StackPanel  Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left" Grid.Column="0" Margin="20,0,40,0">
+        <StackPanel Width="160" Height="40" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left" Grid.Column="0" Margin="20,0,40,0">
           <Image Source="/Assets/Logo.png" Width="160" Height="40" ></Image>
 
         </StackPanel>
         <StackPanel Background="Transparent" HorizontalAlignment="Left" Grid.Column="1" Orientation="Horizontal" Spacing="-10">
 
           <!-- Home Button with One-Sided Arrow  -->
-          <Button x:Name="HomeTrack" BorderThickness="2" Width="140" Height="60" Click="HomeTraclBtn">
-            <Grid Width="140" Height="50">
+          <Button x:Name="HomeTrack" BorderThickness="2" Width="140" Height="60" Click="HomeTraclBtn" >
+            <Grid Width="140" Height="50" >
               <Polygon x:Name="HomePolygon" Points="20,0 120,0 140,25 120,50 20,50 20,0"
-                       Stroke="Black" StrokeThickness="2" Fill="White"/>
-              <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                <Image Source="/Assets/Home.png" Width="20" Height="20" Margin="5,0"/>
+                       Stroke="Black" StrokeThickness="2" Fill="#E6E6E6"/>
+              <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" >
+                <Image Source="/Assets/Home.png" Width="20" Height="20" Margin="5,0,5,5" />
                 <TextBlock Text="HOME" FontSize="18" FontWeight="Normal" Foreground="Black"
                            HorizontalAlignment="Center"
                            VerticalAlignment="Center"/>
@@ -56,21 +53,20 @@
           <Button x:Name="RecipeSelTrack" BorderThickness="2" Width="150" Height="60" Click="RecipeSelTrackBtn">
             <Grid Width="150" Height="50">
               <Polygon x:Name="RecipeSelPolygon" Points="0,0 130,0 150,25 130,50 0,50 20,25"
-                       Stroke="Black" StrokeThickness="2" Fill="White"/>
-              <TextBlock Text="RECIPE SEL." FontSize="18" FontWeight="Normal"
-                         
+                       Stroke="Black" StrokeThickness="2" Fill="#E6E6E6"/>
+              <TextBlock Text="RECIPE SEL." FontSize="18" Margin="10,0,0,0"
                          Foreground="Black" HorizontalAlignment="Center"
                          VerticalAlignment="Center"/>
             </Grid>
           </Button>
           <!-- Recipe Panel Button  -->
-          <Button  x:Name="RecipePanelTrack" BorderThickness="2" Width="150" Height="60" Click="RecipeSelTrackBtn">
-            <Grid Width="150" Height="50">
-              <Polygon x:Name="RecipePanelPolygon" Points="0,0 130,0 150,25 130,50 0,50 20,25"
-                       Stroke="Black" StrokeThickness="2" Fill="White"/>
+          <Button  x:Name="RecipePanelTrack" BorderThickness="2" Width="170" Height="60" Click="RecipeSelTrackBtn">
+            <Grid Width="170" Height="50">
+              <Polygon x:Name="RecipePanelPolygon" Points="0,0 150,0 170,25 150,50 0,50 20,25"
+                       Stroke="Black" StrokeThickness="2" Fill="#E6E6E6"/>
               <TextBlock  Text="RECIPE PANEL" FontSize="18" FontWeight="Normal"
                          Foreground="Black" HorizontalAlignment="Center"
-                        Padding="9,0,0,3"
+                        Padding="10,0,0,0"
                          VerticalAlignment="Center"/>
             </Grid>
           </Button>
@@ -79,7 +75,7 @@
           <Button x:Name="SettingTrack" BorderThickness="2" Width="150" Height="60"  Click="SettingTrackBtn">
             <Grid Width="150" Height="50">
               <Polygon x:Name="SettingPolygon" Points="0,0 130,0 150,25 130,50 0,50 20,25"
-                       Stroke="Black" StrokeThickness="2" Fill="White"/>
+                       Stroke="Black" StrokeThickness="2" Fill="#E6E6E6"/>
               <TextBlock Text="SETTINGS" FontSize="18" FontWeight="Normal"
                          Foreground="Black" HorizontalAlignment="Center"
                          VerticalAlignment="Center"/>
@@ -90,20 +86,32 @@
           <Button x:Name="RecipeEditTrack" BorderThickness="2" Width="170" Height="60">
             <Grid Width="170" Height="50">
               <Polygon x:Name="RecipeEditPolygon" Points="0,0 150,0 170,25 150,50 0,50 20,25"
-                       Stroke="#B01262" StrokeThickness="2" Fill="White"/>
+                       Stroke="#B01262" StrokeThickness="2" Fill="#E6E6E6"/>
               <TextBlock Text="RECIPE EDIT" FontSize="18" FontWeight="Normal"
                          Foreground="Black" HorizontalAlignment="Center"
                          VerticalAlignment="Center"/>
             </Grid>
           </Button>
           <!-- Run Interface Button  -->
-          <Button x:Name="RunInterfaceTrack" BorderThickness="2" Width="170" Height="60" >
-            <Grid Width="170" Height="50">
-              <Polygon x:Name="RunInterfacePolygon" Points="0,0 150,0 170,25 150,50 0,50 20,25" 
-                       Stroke="#B01262" StrokeThickness="2" Fill="White"/>
-              <TextBlock Text="RUN INTERFACE" FontSize="18" FontWeight="Normal" Margin="7,0,0,0"
+          <Button x:Name="RunInterfaceTrack" BorderThickness="2" Width="200" Height="60" >
+            <Grid Width="200" Height="50">
+              <Polygon x:Name="RunInterfacePolygon" Points="0,0 170,0 190,25 170,50 0,50 20,25" 
+                       Stroke="#B01262" StrokeThickness="2" Fill="#E6E6E6"/>
+              <TextBlock Text="RUN INTERFACE" FontSize="18" FontWeight="Normal" Margin="0,0,0,0"
                          Foreground="Black" HorizontalAlignment="Center"
                          VerticalAlignment="Center"/>
+              
+            </Grid>
+          </Button>
+          <!-- DIAGNOSTICS Button  -->
+          <Button x:Name="DiagnosticsTrack" BorderThickness="2" Width="170" Height="60" IsVisible="False" >
+            <Grid Width="170" Height="50">
+              <Polygon x:Name="DiagnosticsPolygon" Points="0,0 150,0 170,25 150,50 0,50 20,25"
+                       Stroke="#B01262" StrokeThickness="2" Fill="#E6E6E6"/>
+              <TextBlock Text="DIAGNOSTICS" FontSize="20" FontWeight="Normal" Margin="11,4,0,0"
+                         Foreground="Black" HorizontalAlignment="Center"
+                         VerticalAlignment="Center"/>
+
             </Grid>
           </Button>
 
@@ -126,12 +134,12 @@
 
               </Style>
             </Button.Styles>
-            <TextBlock Text="Product" Foreground="White"  FontSize="18" FontWeight="Normal"
+            <TextBlock Text="Product" Foreground="White"  FontSize="24" FontWeight="Normal"
                       HorizontalAlignment="Center" VerticalAlignment="Center" x:Name="Title"></TextBlock>
            
           </Button>
           <!-- User Button -->
-          <Button Content="ALL USERS" x:Name="UserName" CornerRadius="10" Width="220" Height="50" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Foreground="White" Background="Gray" FontSize="18" FontWeight="Normal">
+          <Button Content="ALL USERS" x:Name="UserName" CornerRadius="10" Width="220" Height="50" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Foreground="White" Background="#666666" FontSize="24" FontWeight="Normal">
             <Button.Styles>
               <Style Selector="Button:pointerover /template/ContentPresenter">
                 <Setter Property="Background" Value="LightGray"/>
@@ -152,7 +160,7 @@
     <ContentControl Padding="0,20,0,20" Grid.Row="1" x:Name="ContentArea" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
 
 <!--Footer-->
-    <Grid Grid.Row="2" Margin="0,0,0,0" ColumnDefinitions="*,4*,1.2*"  Background="White"  x:Name="footer" >
+    <Grid Grid.Row="2" Margin="0,0,0,0" ColumnDefinitions="*,4*,1.2*"  Background="White"  x:Name="footer" Height="90">
       <Grid.Styles>
         <Style Selector="Button:pointerover /template/ContentPresenter">
           <Setter Property="Foreground" Value="White"></Setter>
@@ -162,19 +170,20 @@
         </Style>
       </Grid.Styles>
       <StackPanel Grid.Column="0" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Spacing="20" Height="80">
+        <StackPanel.Styles>
+          <Style Selector="Button:pointerover /template/ContentPresenter">
+            <Setter Property="Background" Value="Green"></Setter>
+
+          </Style>
+        </StackPanel.Styles>
         <!-- START Button -->
 
         <Button Content="START" Width="166" Height="60" FontSize="40" FontWeight="Medium"
                 Background="Green" Foreground="White" BorderBrush="Green"
                 CornerRadius="10" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                VerticalAlignment="Center" Padding="0,0,0,10" Margin="40,0,0,0" x:Name="footerStartBtn" IsVisible="False"/>
+                VerticalAlignment="Center" Padding="0,0,0,0" Margin="40,0,0,0" x:Name="footerStartBtn" IsVisible="False"/>
 
-        <!-- EDIT Button -->
-        <!--
-   <Button Content="EDIT" Click="EditClick" Width="120" Height="50" FontSize="20"
-                Background="Transparent" Foreground="Gray" BorderBrush="#B0B0B0"
-                CornerRadius="10" BorderThickness="2" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
--->
+   
 
 
       </StackPanel>
@@ -194,7 +203,7 @@
         <Button Content="DIAGNOSTICS" Width="300" Height="60" FontSize="28" FontWeight="Normal"
                 Background="LightGray" Foreground="Black" BorderBrush="LightGray"
                 CornerRadius="10" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                VerticalAlignment="Center"  Margin="40,0,0,0" IsVisible="True"/>
+                VerticalAlignment="Center"  Margin="40,0,0,0" IsVisible="True" Click="DiagnosticsBtn"/>
           
         <Button Content="SOFTWARE" Width="240" Height="60" FontSize="28" FontWeight="Normal"
              Background="LightGray" Foreground="Black" BorderBrush="LightGray"
@@ -212,24 +221,25 @@
       </StackPanel>
       
       <Grid Grid.Column="1" x:Name="TextCenter"  VerticalAlignment="Center" HorizontalAlignment="Center">
-        <StackPanel   >
-          <TextBlock HorizontalAlignment="Center" VerticalAlignment="Bottom"
-                   FontSize="30" Foreground="Green" FontWeight="Normal" Padding="0,-5,0,0" x:Name="footerMsg" >wwwww</TextBlock>
+        <StackPanel   VerticalAlignment="Center">
+          <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" 
+                   FontSize="40" Foreground="Green"  Padding="0,0,0,0" x:Name="footerMsg" 
+                    IsVisible="True">qqqqq</TextBlock>
 
         </StackPanel>
         
 
       </Grid>
-      <Grid Grid.Column="2" RowDefinitions="*,*" x:Name="footerDateContainer"   IsVisible="" Height="55" Width="138" HorizontalAlignment="Right" >
+      <Grid Grid.Column="2" RowDefinitions="*,*" x:Name="footerDateContainer"   IsVisible="" Height="55" Width="138" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,25,0" >
         <StackPanel Grid.Row="0"  >
           <TextBlock VerticalAlignment="Bottom"
-                   FontSize="21" Foreground="Black"   HorizontalAlignment="Right"
-                     Margin="0,0,25,0" FontWeight="Normal" x:Name="footerTime">12:55 PM</TextBlock>
+                   FontSize="28" Foreground="Black"   HorizontalAlignment="Right"
+                     Margin="0,0,5,0" x:Name="footerTime">12:55 PM</TextBlock>
 
         </StackPanel>
         <StackPanel Grid.Row="1"  >
           <TextBlock HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                   FontSize="21" FontWeight="Normal"  Foreground="Black" Padding="0,0,10,0" Margin="-30,0,0,-10" x:Name="footerDate">20/02/2025</TextBlock>
+                   FontSize="28" Foreground="Black" Padding="0,0,10,0" Margin="-30,0,0,-10" x:Name="footerDate">20/02/2025</TextBlock>
 
         </StackPanel>
       </Grid>

@@ -14,13 +14,18 @@
   </ItemGroup>
 
   <ItemGroup>
+    <AvaloniaResource Include="Assets/Fonts/Helvetica.ttf" />
+  </ItemGroup>
+  
+  <ItemGroup>
     <None Remove="Assets\AdminGraph.png" />
     <None Remove="Assets\AdminMachine.png" />
     <None Remove="Assets\Board.png" />
-    <None Remove="Assets\Fonts\Helvetica-45-Light-Regular.ttf" />
+    <None Remove="Assets\Fonts\Helvetica.ttf" />
     <None Remove="Assets\Home.png" />
     <None Remove="Assets\icons8-green-circle-48.png" />
     <None Remove="Assets\icons8-red-circle-48.png" />
+    <None Remove="Assets\LeftArrow.png" />
     <None Remove="Assets\LineDots.png" />
     <None Remove="Assets\Logo.png" />
     <None Remove="Assets\Machine.png" />
@@ -29,6 +34,7 @@
     <None Remove="Assets\Settings.png" />
     <None Remove="Assets\TemperingGraphics.png" />
     <None Remove="Assets\TemperingMachine.png" />
+    <None Remove="Assets\UpArrow.png" />
   </ItemGroup>
 
   <ItemGroup>

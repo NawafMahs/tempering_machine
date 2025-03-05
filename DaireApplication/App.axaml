@@ -7,9 +7,14 @@
 
     <Application.DataTemplates>
         <local:ViewLocator/>
+      
     </Application.DataTemplates>
-  
-    <Application.Styles>
+
+
+
+  <Application.Styles>
         <FluentTheme />
+    
     </Application.Styles>
+  
 </Application>

@@ -224,6 +224,8 @@ public partial class RecipeEdit : UserControl
         _mainWindow.RunInterfaceTrack.IsVisible = false;
         _mainWindow.RecipeSelTrack.IsVisible = false;
         _mainWindow.SettingTrack.IsVisible = false;
+        _mainWindow.DiagnosticsTrack.IsVisible = false;
+
         _mainWindow.TitleBtn.IsVisible = true;
         _mainWindow.Title.Text = _recipeTable.Name;
 

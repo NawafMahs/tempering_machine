@@ -3,71 +3,1277 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              Width="1280"
+             Height="620"
+             
        
-             FontFamily="Helvetica-45-Light-Regular"
+             
              x:Class="DaireApplication.Diagnostics">
-  <Grid ColumnDefinitions="*,4*,*">
+  <Grid ColumnDefinitions="*,Auto,1.3*">
     <!--left col-->
-    <Grid Grid.Column="0"></Grid>
+    <Grid Grid.Column="0" RowDefinitions="0.8*,4.2*" Margin="0,0,5,0" HorizontalAlignment="Right">
+      <Grid Grid.Row="0" >
+    
+      </Grid>
+      <!-- Right arrow -->
+      <Grid Height="14" Width="50" VerticalAlignment="Bottom" Margin="0,0,0,5">
+        <Grid.Background>
+          <ImageBrush  Source="/Assets/RightArrow.png"/>
+        </Grid.Background>
+      </Grid>
+      <Border Grid.Row="1" CornerRadius="5"  VerticalAlignment="Top" Width="110" Height="282" Margin="3,0,0,0" Padding="0,7,0,0" Background="#F9F9F9">
+
+
+        <StackPanel>
+          <!-- Top label -->
+          <TextBlock Text="SIGNALS INPUTS"
+                     Foreground="#A4A2A3"
+                     FontSize="17"
+                     TextWrapping="Wrap"
+                     HorizontalAlignment="Center"
+                   />
+          <StackPanel Spacing="9">
+            <!-- First row: ACTIVE -->
+            <Border
+                    CornerRadius="4"
+                    Padding=""
+                >
+              <Button Width="98" Height="32" HorizontalAlignment="Center" Background="#E6E6E6">
+                <Grid ColumnDefinitions="*,Auto"
+                    VerticalAlignment="Center">
+                  <TextBlock Foreground="#918F90" Text="ACTIVE"
+                     VerticalAlignment="Center"/>
+                  <!-- Colored bar on the right -->
+                  <Border Grid.Column="1"
+                          Width="5"
+                          Background="#AF196F"
+                          HorizontalAlignment="Right"/>
+
+
+                </Grid>
+              </Button>
+
+            </Border>
+
+            <!-- Second row: PASSIVE -->
+            <Border
+                   CornerRadius="4"
+                   Padding=""
+                >
+              <Button Width="98" Height="32" HorizontalAlignment="Center" Background="#E6E6E6">
+                <Grid ColumnDefinitions="*,Auto"
+                    VerticalAlignment="Center">
+                  <TextBlock Foreground="#918F90"  Text="PASSIVE"
+                     VerticalAlignment="Center"/>
+                  <!-- Colored bar on the right -->
+                  <Border Grid.Column="1"
+                          Width="5"
+                          Background="#666666"
+                          HorizontalAlignment="Right"/>
+
+
+                </Grid>
+              </Button>
+
+            </Border>
+
+
+            <!-- Third row: PASSIVE -->
+            <Border
+                 CornerRadius="4"
+                 Padding=""
+                >
+              <Button Width="98" Height="32" HorizontalAlignment="Center" Background="#E6E6E6">
+                <Grid ColumnDefinitions="*,Auto"
+                    VerticalAlignment="Center">
+                  <TextBlock Foreground="#918F90" Text="PASSIVE"
+                     VerticalAlignment="Center"/>
+                  <!-- Colored bar on the right -->
+                  <Border Grid.Column="1"
+                          Width="5"
+                          Background="#666666"
+                          HorizontalAlignment="Right"/>
+
+
+                </Grid>
+              </Button>
+
+            </Border>
+
+
+            <!-- Fourth row: PASSIVE -->
+            <Border
+                  CornerRadius="4"
+                  Padding=""
+                >
+              <Button Width="98" Height="32" HorizontalAlignment="Center" Background="#E6E6E6">
+                <Grid ColumnDefinitions="*,Auto"
+                    VerticalAlignment="Center">
+                  <TextBlock Foreground="#918F90" Text="PASSIVE"
+                     VerticalAlignment="Center"/>
+                  <!-- Colored bar on the right -->
+                  <Border Grid.Column="1"
+                          Width="5"
+                          Background="#666666"
+                          HorizontalAlignment="Right"/>
+
+
+                </Grid>
+              </Button>
+
+            </Border>
+
+            <!-- Fifth row: ACTIVE -->
+            <Border
+                   CornerRadius="4"
+                   Padding=""
+                >
+              <Button Width="98" Height="32" HorizontalAlignment="Center" Background="#E6E6E6">
+                <Grid ColumnDefinitions="*,Auto"
+                    VerticalAlignment="Center">
+                  <TextBlock Foreground="#918F90" Text="ACTIVE"
+                     VerticalAlignment="Center"/>
+                  <!-- Colored bar on the right -->
+                  <Border Grid.Column="1"
+                          Width="5"
+                          Background="#C50062"
+                          HorizontalAlignment="Right"/>
+
+
+                </Grid>
+              </Button>
+
+            </Border>
+
+
+            <!-- Sixth row: ACTIVE -->
+            <Border
+                   CornerRadius="4"
+                   Padding=""
+                >
+              <Button Width="98" Height="32" HorizontalAlignment="Center" Background="#E6E6E6">
+                <Grid ColumnDefinitions="*,Auto"
+                    VerticalAlignment="Center">
+                  <TextBlock Foreground="#918F90" Text="ACTIVE"
+                     VerticalAlignment="Center"/>
+                  <!-- Colored bar on the right -->
+                  <Border Grid.Column="1"
+                          Width="5"
+                          Background="#C50062"
+                          HorizontalAlignment="Right"/>
+
+
+                </Grid>
+              </Button>
+
+            </Border>
+
+          </StackPanel>
+        </StackPanel>
+
+
+
+
+
+
+      </Border>
+
+    </Grid>
     <!--Middel col-->
-    <Grid Grid.Column="1" RowDefinitions="*,4*,*">
+    <Grid Grid.Column="1" RowDefinitions="Auto,4*,Auto" Margin="0,5,0,0">
       <!--first row in middel col-->
-      <Grid Grid.Row="0"></Grid>
+      <Grid Grid.Row="0"  ColumnDefinitions="*,*">
+        <Grid Grid.Column="0" ColumnDefinitions="*,1.2*">
+          <Grid Grid.Column="0" >
+            <Grid Height="50" Width="14" VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="0,0,0,10">
+              <Grid.Background>
+                <ImageBrush  Source="/Assets/UpArrow.png"/>
+              </Grid.Background>
+            </Grid>
+          </Grid>
+          <Grid Grid.Column="1" >
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <!--Motore 1-->
+              <Border CornerRadius="10" VerticalAlignment="Bottom" HorizontalAlignment="Left" Width="116" Height="73" Margin="3,0,0,0"  Background="#F9F9F9">
+
+
+
+                <StackPanel Spacing="2">
+                  <!-- First row: ACTIVE -->
+                  <Border
+                          CornerRadius="4"
+                          Padding=""
+                >
+                    <Button Width="110" Height="32" Padding="5" Margin="2" HorizontalAlignment="Center" Background="#E6E6E6">
+                      <Grid ColumnDefinitions="*,Auto"
+                          VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
+                          <TextBlock Foreground="#231F20" Text="Curr="
+                          FontSize="18"/>
+                          <TextBlock Foreground="#AF196F" Text="2.5"
+                            FontSize="18"/>
+                          <TextBlock Foreground="#231F20" Text="A"
+                            FontSize="18"/>
+                        </StackPanel>
+
+                      </Grid>
+                    </Button>
+
+                  </Border>
+
+                  <!-- Second row: PASSIVE -->
+                  <Border
+                          CornerRadius="4"
+                          Padding=""
+                >
+                    <Button Width="110" Height="32" Padding="5" Margin="2" HorizontalAlignment="Center" Background="#E6E6E6">
+                      <Grid ColumnDefinitions="*,Auto"
+                          VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,-10,0,0">
+                          <TextBlock Foreground="#231F20" Text="MOT-1"
+                          FontSize="18"/>
+
+                          <TextBlock Foreground="#231F20" Text="ON"
+                            FontSize="18"/>
+
+                        </StackPanel>
+                        <Border CornerRadius="5" Margin="0,0,0,-8"
+                        Width="104" Height="5"
+                        Background="#AF196F"
+                        HorizontalAlignment="Center" VerticalAlignment="Bottom"/>
+
+                      </Grid>
+                    </Button>
+
+                  </Border>
+
+
+                </StackPanel>
+
+
+
+
+
+              </Border>
+              <!--Motore 2-->
+              <Border CornerRadius="10" VerticalAlignment="Bottom" HorizontalAlignment="Left" Width="116" Height="73" Margin="3,0,0,0" Background="#F9F9F9">
+
+
+
+                <StackPanel Spacing="2">
+                  <!-- First row -->
+                  <Border
+                          CornerRadius="4"
+                          Padding=""
+                >
+                    <Button Width="110" Height="32" Padding="5" Margin="2" HorizontalAlignment="Center" Background="#E6E6E6">
+                      <Grid ColumnDefinitions="*,Auto"
+                          VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
+                          <TextBlock Foreground="#231F20" Text="Curr="
+                          FontSize="18"/>
+                          <TextBlock Foreground="#AF196F" Text="0.0"
+                            FontSize="18"/>
+                          <TextBlock Foreground="#231F20" Text="A"
+                            FontSize="18"/>
+                        </StackPanel>
+
+                      </Grid>
+                    </Button>
+
+                  </Border>
+
+                  <!-- Second row: PASSIVE -->
+                  <Border
+                          CornerRadius="4"
+                          Padding=""
+                >
+                    <Button Width="110" Height="32" Padding="5" Margin="2" HorizontalAlignment="Center" Background="#E6E6E6">
+                      <Grid ColumnDefinitions="*,Auto"
+                          VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,-10,0,0">
+                          <TextBlock Foreground="#231F20" Text="MOT-1"
+                          FontSize="18"/>
+
+                          <TextBlock Foreground="#231F20" Text="OFF"
+                            FontSize="18"/>
+
+                        </StackPanel>
+                        <Border CornerRadius="5" Margin="0,0,0,-8"
+                        Width="104" Height="5"
+                        Background="#666666"
+                        HorizontalAlignment="Center" VerticalAlignment="Bottom"/>
+
+                      </Grid>
+                    </Button>
+
+                  </Border>
+
+
+                </StackPanel>
+
+
+
+
+
+              </Border>
+            </StackPanel>
+       
+          </Grid>
+
+        </Grid>
+        <Grid Grid.Column="1" >
+          <StackPanel Orientation="Horizontal">
+            <Grid Height="50" Width="14" VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="0,0,10,10">
+              <Grid.Background>
+                <ImageBrush  Source="/Assets/UpArrow.png"/>
+              </Grid.Background>
+            </Grid>
+            <Border Width="328" Height="82" Background="#F9F9F9" HorizontalAlignment="Left" CornerRadius="5" VerticalAlignment="Bottom" Padding="0,5,0,0">
+
+              <StackPanel  Orientation="Vertical">
+                <!-- Top label -->
+                <TextBlock Text="HIGH VOLT OUTPUTS"
+                           Foreground="#A4A2A3"
+                           FontSize="17"
+                           TextWrapping="Wrap"
+                           HorizontalAlignment="Center"
+                   />
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                  <!-- First row: ACTIVE -->
+                  <Border
+                          CornerRadius="4" >
+                    <Button Width="40" Height="54" Padding="0" HorizontalAlignment="Center" Background="#E6E6E6">
+                      <Grid RowDefinitions="*,Auto,Auto"
+                          VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock Grid.Row="0" FontSize="19"  Text="1" Foreground="#231F20"
+                           VerticalAlignment="Top" HorizontalAlignment="Center"/>
+                        <TextBlock Grid.Row="1" FontSize="19" Text="ON" Foreground="#231F20"
+                           VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,0"/>
+                        <!-- Colored bar on the right -->
+                        <Border Grid.Row="2"
+                                Width="32" Height="5"
+                                Background="#AF196F"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Bottom" CornerRadius="5" Margin="0,0,0,0"/>
+
+
+                      </Grid>
+                    </Button>
+
+                  </Border>
+
+                  <!-- Second row: PASSIVE -->
+                  <Border
+                          CornerRadius="4" >
+                    <Button Width="40" Height="54" Padding="0" HorizontalAlignment="Center" Background="#E6E6E6">
+                      <Grid RowDefinitions="*,Auto,Auto"
+                          VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock Grid.Row="0" FontSize="19"  Text="2" Foreground="#231F20"
+                           VerticalAlignment="Top" HorizontalAlignment="Center"/>
+                        <TextBlock Grid.Row="1" FontSize="19" Text="ON" Foreground="#231F20"
+                           VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,0"/>
+                        <!-- Colored bar on the right -->
+                        <Border Grid.Row="2"
+                                Width="32" Height="5"
+                                Background="#AF196F"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Bottom" CornerRadius="5" Margin="0,0,0,0"/>
+
+
+                      </Grid>
+                    </Button>
+
+                  </Border>
+
+
+                  <!-- Third row: PASSIVE -->
+                  <Border
+                        CornerRadius="4" >
+                    <Button Width="40" Height="54" Padding="0" HorizontalAlignment="Center" Background="#E6E6E6">
+                      <Grid RowDefinitions="*,Auto,Auto"
+                          VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock Grid.Row="0" FontSize="19"  Text="3" Foreground="#231F20"
+                           VerticalAlignment="Top" HorizontalAlignment="Center"/>
+                        <TextBlock Grid.Row="1" FontSize="19" Text="ON" Foreground="#231F20"
+                           VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,0"/>
+                        <!-- Colored bar on the right -->
+                        <Border Grid.Row="2"
+                                Width="32" Height="5"
+                                Background="#AF196F"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Bottom" CornerRadius="5" Margin="0,0,0,0"/>
+
+
+                      </Grid>
+                    </Button>
+
+                  </Border>
+
+                  <!-- Fourth row: PASSIVE -->
+                  <Border
+                        CornerRadius="4" >
+                    <Button Width="40" Height="54" Padding="0" HorizontalAlignment="Center" Background="#E6E6E6">
+                      <Grid RowDefinitions="*,Auto,Auto"
+                          VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock Grid.Row="0" FontSize="19"  Text="4" Foreground="#231F20"
+                           VerticalAlignment="Top" HorizontalAlignment="Center"/>
+                        <TextBlock Grid.Row="1" FontSize="19" Text="OFF" Foreground="#231F20"
+                           VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,0"/>
+                        <!-- Colored bar on the right -->
+                        <Border Grid.Row="2"
+                                Width="32" Height="5"
+                                Background="#666666"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Bottom" CornerRadius="5" Margin="0,0,0,0"/>
+
+
+                      </Grid>
+                    </Button>
+
+                  </Border>
+
+
+                  <StackPanel Orientation="Horizontal" Margin="25,0,0,0" Spacing="33">
+                    <!-- Fifth row: ACTIVE -->
+                    <Border
+                         CornerRadius="4" >
+                      <Button Width="40" Height="54" Padding="0" HorizontalAlignment="Center" Background="#E6E6E6">
+                        <Grid RowDefinitions="*,Auto,Auto"
+                            VerticalAlignment="Center" HorizontalAlignment="Center">
+                          <TextBlock Grid.Row="0" FontSize="19"  Text="5" Foreground="#231F20"
+                             VerticalAlignment="Top" HorizontalAlignment="Center"/>
+                          <TextBlock Grid.Row="1" FontSize="19" Text="OFF" Foreground="#231F20"
+                             VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,0"/>
+                          <!-- Colored bar on the right -->
+                          <Border Grid.Row="2"
+                                  Width="32" Height="5"
+                                  Background="#666666"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Bottom" CornerRadius="5" Margin="0,0,0,0"/>
+
+
+                        </Grid>
+                      </Button>
+
+                    </Border>
+
+
+                    <!-- Sixth row: ACTIVE -->
+                    <Border
+                              CornerRadius="4" >
+                      <Button Width="40" Height="54" Padding="0" HorizontalAlignment="Center" Background="#E6E6E6">
+                        <Grid RowDefinitions="*,Auto,Auto"
+                            VerticalAlignment="Center" HorizontalAlignment="Center">
+                          <TextBlock Grid.Row="0" FontSize="19"  Text="6" Foreground="#231F20"
+                             VerticalAlignment="Top" HorizontalAlignment="Center"/>
+                          <TextBlock Grid.Row="1" FontSize="19" Text="ON" Foreground="#231F20"
+                             VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,0"/>
+                          <!-- Colored bar on the right -->
+                          <Border Grid.Row="2"
+                                  Width="32" Height="5"
+                                  Background="#AF196F"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Bottom" CornerRadius="5" Margin="0,0,0,0"/>
+
+
+                        </Grid>
+                      </Button>
+
+                    </Border>
+
+                  </StackPanel>
+
+                </StackPanel>
+
+
+
+              </StackPanel>
+
+
+
+
+
+            </Border>
+          </StackPanel>
+          
+        </Grid>
+      </Grid>
       <!--second row in middel col-->
       <Grid Grid.Row="1" Width="962" Height="400" ColumnDefinitions="*,10*">
         <Grid Grid.Column="0" RowDefinitions="0.21*,1.1*">
           <Grid Grid.Row="0"></Grid>
-          <StackPanel Grid.Row="1" Spacing="30.1"  Height="215"   Orientation="Vertical" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="0,0,12,0">
+          <StackPanel Grid.Row="1" Spacing="30.8"  Height="215"   Orientation="Vertical" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="0,0,12,0">
             <Ellipse  Width="10" Height="10" Fill="#71C837"/>
             <Ellipse  Width="10" Height="10" Fill="#666666"/>
-            <Ellipse  Width="10" Height="10" Fill="Green" Margin="0,0,0,0"/>
-            <Ellipse  Width="10" Height="10" Fill="Green" Margin="0,0,0,0"/>
-            <Ellipse  Width="10" Height="10" Fill="Green" Margin="0,0,0,0"/>
-            <Ellipse  Width="10" Height="10" Fill="Green"/>
+            <Ellipse  Width="10" Height="10" Fill="#666666" Margin="0,0,0,0"/>
+            <Ellipse  Width="10" Height="10" Fill="#666666" Margin="0,0,0,0"/>
+            <Ellipse  Width="10" Height="10" Fill="#71C837" Margin="0,0,0,0"/>
+            <Ellipse  Width="10" Height="10" Fill="#71C837"/>
           </StackPanel>
         </Grid>
         <Grid Grid.Column="1" ColumnDefinitions="*,6*">
           <Grid Grid.Column="0"  Width="73" Height="40"  Margin="35,-30,0,0" VerticalAlignment="Center" HorizontalAlignment="Center">
             <StackPanel Orientation="Vertical" VerticalAlignment="Top">
-              <TextBlock FontSize="18"  Foreground="Red">T-Board</TextBlock>
-              <TextBlock FontSize="18" Foreground="Red" >32.1 C</TextBlock>
+              <TextBlock FontSize="18"  Foreground="White">T-Board</TextBlock>
+              <StackPanel Orientation="Horizontal">
+                <TextBlock FontSize="18" Foreground="White" Margin="6,0,0,0">32.1</TextBlock>
+                <TextBlock FontSize="18" Foreground="White" >°C</TextBlock>
+              </StackPanel>
             </StackPanel>
 
           </Grid>
           <Grid Grid.Column="1" RowDefinitions="*,2.1*,*">
             <Grid Grid.Row="0" Background=""></Grid>
             <Grid Grid.Row="1" Background="" RowDefinitions="*,*">
-              <Grid Grid.Row="0" ColumnDefinitions="*,*,*" >
-                <Grid Grid.Column="0" Background="" Width="130" Margin="13,0,0,19">
+              <Grid Grid.Row="0" Background="" ColumnDefinitions="*,*,*" >
+                <Grid Grid.Column="0"  Width="130" Margin="13,0,0,19">
                   <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" Spacing="110">
-                    <Ellipse  Width="10" Height="10" Fill="Green" />
-                    <Ellipse  Width="10" Height="10" Fill="Green"/>
+                    <Ellipse  Width="10" Height="10" Fill="#FF6600" />
+                    <Ellipse  Width="10" Height="10" Fill="#666666"/>
                   </StackPanel>
                 </Grid>
-                <Grid Grid.Column="1" Width="155" Background="Black" Margin="13,0,0,19">
-                  <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" Spacing="110">
-                    <Ellipse  Width="10" Height="10" Fill="Green" />
-                    <Ellipse  Width="10" Height="10" Fill="Green"/>
+                <Grid Grid.Column="1"  Width="155"  Margin="13,0,0,15">
+                  <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" Spacing="38">
+                    <Ellipse  Width="10" Height="10" Fill="#FF6600" />
+                    <Ellipse  Width="10" Height="10" Fill="#FF6600"/>
+                    <Ellipse  Width="10" Height="10" Fill="#FF6600"/>
+                    <Ellipse  Width="10" Height="10" Fill="#666666"/>
                   </StackPanel>
                 </Grid>
-                <Grid Grid.Column="2" Width="83" Background="Blue"></Grid>
+                <Grid Grid.Column="2" Width="" Margin="20,0,0,15" Background="" >
+                  <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" Spacing="62">
+                    <Ellipse  Width="10" Height="10" Fill="#666666"/>
+                    <Ellipse  Width="10" Height="10" Fill="#FF6600"/>
+                  </StackPanel>
+                </Grid>
               </Grid>
-              <Grid Grid.Row="1" Background="Yellow"></Grid>
+              <Grid Grid.Row="1" Background="" ColumnDefinitions="*,2*">
+                <Grid Grid.Column="0" Background=""></Grid>
+                <Grid Grid.Column="1"  Background="">
+                  <StackPanel Orientation="Horizontal" Margin="7,0,0,0" VerticalAlignment="Bottom" Spacing="38">
+                    <Ellipse  Width="10" Height="10" Fill="#71C837"/>
+                    <Ellipse  Width="10" Height="10" Fill="#71C837"/>
+                    <Ellipse  Width="10" Height="10" Fill="#71C837"/>
+                    <Ellipse  Width="10" Height="10" Fill="#666666"/>
+                    <Ellipse  Width="10" Height="10" Fill="#666666"/>
+                    <Ellipse  Width="10" Height="10" Fill="#71C837"/>
+                  </StackPanel>
+                </Grid>
+              </Grid>
             </Grid>
             <Grid Grid.Row="2" Background=""></Grid>
           </Grid>
         </Grid>
 
 
-        <Grid.Background >
+<Grid.Background >
           <ImageBrush  Source="/Assets/Board.png"/>
         </Grid.Background>
-      </Grid>
+
+
+</Grid>
       <!--third row in middel col-->
-      <Grid Grid.Row="2"></Grid>
+      <Grid Grid.Row="2" ColumnDefinitions="0.3*,1.5*,1.9*,0.1*" Margin="0,0,0,5">
+        <Grid Grid.Column="0" ></Grid>
+        <Grid Grid.Column="1" >
+          
+          <Grid Height="50" Width="14" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="5,0,0,0">
+            <Grid.Background>
+              <ImageBrush  Source="/Assets/UpArrow.png"/>
+            </Grid.Background>
+          </Grid>
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Top" Margin="35,0,0,0" Spacing="5">
+            <!--ANA 1-->
+            <Border CornerRadius="10" VerticalAlignment="Top" HorizontalAlignment="Left" Width="146" Height="93" Margin="3,0,0,0" Background="#F9F9F9" Padding="5">
+
+
+
+              <StackPanel Spacing="2">
+                <!-- First row: ACTIVE -->
+                <Border
+                        CornerRadius="4"
+                        Padding=""
+                        
+                >
+                  <Button Width="140" Height="28" Padding="0,2,0,0" Margin="2" HorizontalAlignment="Center" Background="#E6E6E6">
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                      </Grid.ColumnDefinitions>
+                      <TextBlock Grid.Column="0" Foreground="#231F20" Text="AN-1 =" FontSize="18" HorizontalAlignment="Center" Margin="10,0,0,0"/>
+                      <TextBlock Grid.Column="1" Text="60.0" FontSize="18" Foreground="#AF196F" HorizontalAlignment="Center"/>
+                      <TextBlock Grid.Column="2" Foreground="#231F20" Text="%" FontSize="18" HorizontalAlignment="Center"/>
+                    </Grid>
+                  </Button>
+
+                </Border>
+
+                <!-- Second row: PASSIVE -->
+                <Border
+                        CornerRadius="4"
+                        Padding=""
+                >
+                  <Button Width="140" Height="28" Padding="0,2,0,0" Margin="2" HorizontalAlignment="Center" Background="#E6E6E6">
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                      </Grid.ColumnDefinitions>
+                      <TextBlock Grid.Column="0" Foreground="#231F20" Text="AN-2 =" FontSize="18" HorizontalAlignment="Center" Margin="10,0,0,0"/>
+                      <TextBlock Grid.Column="1" Text="99.9" FontSize="18" Foreground="#AF196F" HorizontalAlignment="Center"/>
+                      <TextBlock Grid.Column="2" Foreground="#231F20" Text="%" FontSize="18" HorizontalAlignment="Center"/>
+                    </Grid>
+                  </Button>
+
+                </Border>
+                <!-- Top label -->
+                <TextBlock Text="ANALOG INPUTS"
+                           Foreground="#918F90"
+                           FontSize="16.5"
+                           HorizontalAlignment="Center"
+                   />
+
+
+              </StackPanel>
+
+
+
+
+
+            </Border>
+            <!--T-1,2,3,4-->
+            <Border CornerRadius="10" VerticalAlignment="Bottom" HorizontalAlignment="Left" Width="164" Height="124" Margin="3,0,0,0" Background="#F9F9F9" Padding="2">
+
+
+
+              <StackPanel Spacing="-2">
+                <!-- First row: ACTIVE -->
+                <Border
+                        CornerRadius="4"
+                        Padding=""
+                >
+                  <Button Width="158" Height="28" Padding="0,2,0,0" Margin="2" HorizontalAlignment="Center" Background="#E6E6E6">
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                      </Grid.ColumnDefinitions>
+                      <TextBlock Grid.Column="0" Foreground="#231F20" Text="T-1 =" FontSize="18" HorizontalAlignment="Center" Margin="20,0,0,0"/>
+                      <TextBlock Grid.Column="1" Text="-9.5" FontSize="18" Foreground="#AF196F" HorizontalAlignment="Center"/>
+                      <TextBlock Grid.Column="2" Foreground="#231F20" Text="°C" FontSize="18" HorizontalAlignment="Center"/>
+                    </Grid>
+                  </Button>
+
+                </Border>
+
+                <!-- Second row: PASSIVE -->
+                <Border
+                        CornerRadius="4"
+                        Padding=""
+                >
+                  <Button Width="158" Height="28" Padding="0,2,0,0" Margin="2" HorizontalAlignment="Center" Background="#E6E6E6">
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                      </Grid.ColumnDefinitions>
+                      <TextBlock Grid.Column="0" Foreground="#231F20" Text="T-2 =" FontSize="18" HorizontalAlignment="Center" Margin="20,0,0,0"/>
+                      <TextBlock Grid.Column="1" Text="+27.5" FontSize="18" Foreground="#AF196F" HorizontalAlignment="Center"/>
+                      <TextBlock Grid.Column="2" Foreground="#231F20" Text="°C" FontSize="18" HorizontalAlignment="Center"/>
+                    </Grid>
+                  </Button>
+
+
+                </Border>
+
+                <!-- third row: PASSIVE -->
+                <Border
+                        CornerRadius="4"
+                        Padding=""
+                >
+                  <Button Width="158" Height="28" Padding="0,2,0,0" Margin="2" HorizontalAlignment="Center" Background="#E6E6E6">
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                      </Grid.ColumnDefinitions>
+                      <TextBlock Grid.Column="0" Foreground="#231F20" Text="T-3 =" FontSize="18" HorizontalAlignment="Center" Margin="20,0,0,0"/>
+                      <TextBlock Grid.Column="1" Text="+48.1" FontSize="18" Foreground="#AF196F" HorizontalAlignment="Center"/>
+                      <TextBlock Grid.Column="2" Foreground="#231F20" Text="°C" FontSize="18" HorizontalAlignment="Center"/>
+                    </Grid>
+                  </Button>
+
+                </Border>
+                <!-- fourth row: PASSIVE -->
+                <Border
+                        CornerRadius="4"
+                        Padding=""
+                >
+                  <Button Width="158" Height="28" Padding="0,2,0,0" Margin="2" HorizontalAlignment="Center" Background="#E6E6E6">
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                      </Grid.ColumnDefinitions>
+                      <TextBlock Grid.Column="0" Foreground="#231F20" Text="T-4 =" FontSize="18" HorizontalAlignment="Center" Margin="20,0,0,0"/>
+                      <TextBlock Grid.Column="1" Text="+103.6" FontSize="18" Foreground="#AF196F" HorizontalAlignment="Center"/>
+                      <TextBlock Grid.Column="2" Foreground="#231F20"  Text="°C" FontSize="18" HorizontalAlignment="Center"/>
+                    </Grid>
+                  </Button>
+                </Border>
+
+
+
+              </StackPanel>
+
+
+
+
+
+            </Border>
+          </StackPanel>
+          <Grid Height="50" Width="14" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="0,0,5,0">
+            <Grid.Background>
+              <ImageBrush  Source="/Assets/UpArrow.png"/>
+            </Grid.Background>
+          </Grid>
+
+        </Grid>
+        <Grid Grid.Column="2" >
+          <StackPanel Orientation="Horizontal" Spacing="20">
+            <Border Width="281" Height="82" Background="#F9F9F9" HorizontalAlignment="Left" CornerRadius="5" VerticalAlignment="Top" Padding="2">
+
+              <StackPanel  Orientation="Vertical">
+
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                  <!-- First row: ACTIVE -->
+                  <Border
+                                 CornerRadius="4" >
+                    <Button Width="40" Height="54" Padding="0" HorizontalAlignment="Center" Background="#E6E6E6">
+                      <Grid RowDefinitions="*,Auto,Auto"
+                          VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock Grid.Row="0" FontSize="19"  Text="1" Foreground="#231F20"
+                           VerticalAlignment="Top" HorizontalAlignment="Center"/>
+                        <TextBlock Grid.Row="1" FontSize="19" Text="ON" Foreground="#231F20"
+                           VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,0"/>
+                        <!-- Colored bar on the right -->
+                        <Border Grid.Row="2"
+                                Width="32" Height="5"
+                                Background="#AF196F"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Bottom" CornerRadius="5" Margin="0,0,0,0"/>
+
+
+                      </Grid>
+                    </Button>
+
+                  </Border>
+                  <!-- Second row: PASSIVE -->
+                  <Border
+                      CornerRadius="4" >
+                    <Button Width="40" Height="54" Padding="0" HorizontalAlignment="Center" Background="#E6E6E6">
+                      <Grid RowDefinitions="*,Auto,Auto"
+                          VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock Grid.Row="0" FontSize="19"  Text="2" Foreground="#231F20"
+                           VerticalAlignment="Top" HorizontalAlignment="Center"/>
+                        <TextBlock Grid.Row="1" FontSize="19" Text="ON" Foreground="#231F20"
+                           VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,0"/>
+                        <!-- Colored bar on the right -->
+                        <Border Grid.Row="2"
+                                Width="32" Height="5"
+                                Background="#AF196F"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Bottom" CornerRadius="5" Margin="0,0,0,0"/>
+
+
+                      </Grid>
+                    </Button>
+
+                  </Border>
+
+                  <Border
+                         CornerRadius="4" >
+                    <Button Width="40" Height="54" Padding="0" HorizontalAlignment="Center" Background="#E6E6E6">
+                      <Grid RowDefinitions="*,Auto,Auto"
+                          VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock Grid.Row="0" FontSize="19"  Text="3" Foreground="#231F20"
+                           VerticalAlignment="Top" HorizontalAlignment="Center"/>
+                        <TextBlock Grid.Row="1" FontSize="19" Text="ON" Foreground="#231F20"
+                           VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,0"/>
+                        <!-- Colored bar on the right -->
+                        <Border Grid.Row="2"
+                                Width="32" Height="5"
+                                Background="#AF196F"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Bottom" CornerRadius="5" Margin="0,0,0,0"/>
+
+
+                      </Grid>
+                    </Button>
+
+                  </Border>
+
+                  <!-- Fourth row: PASSIVE -->
+                  <Border
+                       CornerRadius="4" >
+                    <Button Width="40" Height="54" Padding="0" HorizontalAlignment="Center" Background="#E6E6E6">
+                      <Grid RowDefinitions="*,Auto,Auto"
+                          VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock Grid.Row="0" FontSize="19"  Text="4" Foreground="#231F20"
+                           VerticalAlignment="Top" HorizontalAlignment="Center"/>
+                        <TextBlock Grid.Row="1" FontSize="19" Text="OFF" Foreground="#231F20"
+                           VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,0"/>
+                        <!-- Colored bar on the right -->
+                        <Border Grid.Row="2"
+                                Width="32" Height="5"
+                                Background="#666666"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Bottom" CornerRadius="5" Margin="0,0,0,0"/>
+
+
+                      </Grid>
+                    </Button>
+
+                  </Border>
+                  <!-- Fifth row: ACTIVE -->
+                  <Border
+                     CornerRadius="4" >
+                    <Button Width="40" Height="54" Padding="0" HorizontalAlignment="Center" Background="#E6E6E6">
+                      <Grid RowDefinitions="*,Auto,Auto"
+                          VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock Grid.Row="0" FontSize="19"  Text="5" Foreground="#231F20"
+                           VerticalAlignment="Top" HorizontalAlignment="Center"/>
+                        <TextBlock Grid.Row="1" FontSize="19" Text="OFF" Foreground="#231F20"
+                           VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,0"/>
+                        <!-- Colored bar on the right -->
+                        <Border Grid.Row="2"
+                                Width="32" Height="5"
+                                Background="#666666"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Bottom" CornerRadius="5" Margin="0,0,0,0"/>
+
+
+                      </Grid>
+                    </Button>
+
+                  </Border>
+
+                  <!-- Sixth row: ACTIVE -->
+                  <Border
+                    CornerRadius="4" >
+                    <Button Width="40" Height="54" Padding="0" HorizontalAlignment="Center" Background="#E6E6E6">
+                      <Grid RowDefinitions="*,Auto,Auto"
+                          VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock Grid.Row="0" FontSize="19"  Text="6" Foreground="#231F20"
+                           VerticalAlignment="Top" HorizontalAlignment="Center"/>
+                        <TextBlock Grid.Row="1" FontSize="19" Text="ON" Foreground="#231F20"
+                           VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,0"/>
+                        <!-- Colored bar on the right -->
+                        <Border Grid.Row="2"
+                                Width="32" Height="5"
+                                Background="#AF196F"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Bottom" CornerRadius="5" Margin="0,0,0,0"/>
+
+
+                      </Grid>
+                    </Button>
+
+                  </Border>
+
+
+                </StackPanel>
+
+                <!-- Bottom label -->
+                <TextBlock Text="LOW VOLT OUTPUTS"
+                           Foreground="#A4A2A3"
+                           FontSize="17"
+                           TextWrapping="Wrap"
+                           HorizontalAlignment="Center"
+                           Margin="0,6,0,0"
+                   />
+                
+
+              </StackPanel>
+
+
+
+
+
+            </Border>
+            <Border Width="91" Height="82" Background="#F9F9F9" VerticalAlignment="Top" CornerRadius="5" Padding="0,4,0,0">
+              <StackPanel Orientation="Vertical" Spacing="0">
+                <StackPanel Orientation="Horizontal" Spacing="5" Margin="0,0,0,5">
+                
+                  <TextBlock  Text="24.1" FontSize="20" Foreground="#AF196F" HorizontalAlignment="Center" Margin="3,0,0,0"/>
+                  <TextBlock  Foreground="#231F20" Text="VDC" FontSize="19" HorizontalAlignment="Center" Margin="0,0,3,0"/>
+                </StackPanel>
+                <!-- Bottom text -->
+                <TextBlock Text="EXTERNAL"
+                           Foreground="#A4A2A3"
+                           FontSize="16.5"
+                           TextWrapping="Wrap"
+                           HorizontalAlignment="Center"
+                   />
+                <TextBlock Text="POWER"
+                         Foreground="#A4A2A3"
+                         FontSize="16.5"
+                         TextWrapping="Wrap"
+                         HorizontalAlignment="Center"
+                   />
+                <TextBlock Text="VOLTAGE"
+                         Foreground="#A4A2A3"
+                         FontSize="16.5"
+                         TextWrapping="Wrap"
+                         HorizontalAlignment="Center"
+                   />
+              </StackPanel>
+            </Border>
+            <Grid Height="50" Width="14" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="-5,0,0,0">
+              <Grid.Background>
+                <ImageBrush  Source="/Assets/UpArrow.png"/>
+              </Grid.Background>
+            </Grid>
+          </StackPanel>
+         
+        </Grid>
+        <Grid Grid.Column="3" >
+          
+        </Grid>
+      </Grid>
     </Grid>
     <!--right col-->
-    <Grid Grid.Column="2"></Grid>
+    <Grid Grid.Column="2"  RowDefinitions="0.8*,3*,*">
+      <Grid Grid.Row="0" ></Grid>
+      <Grid Grid.Row="1" >
+        <StackPanel Orientation="Vertical" HorizontalAlignment="Left" VerticalAlignment="Top" Spacing="5">
+          <!-- Right arrow -->
+          <Grid Height="14" Width="50"   Margin="0,0,0,15">
+            <Grid.Background>
+              <ImageBrush  Source="/Assets/LeftArrow.png"/>
+            </Grid.Background>
+          </Grid>
+          <!--Power Input-->
+          <Border  CornerRadius="0" VerticalAlignment="Top" Width="147" Height="125" Margin="3,0,0,0" Padding="5" Background="#F9F9F9">
+            <StackPanel>
+              <!-- Top label -->
+              <TextBlock Text="POWER INPUT"
+                         Foreground="#A4A2A3"
+                         FontSize="17"
+                         TextWrapping="Wrap"
+                         HorizontalAlignment="Center"
+                         
+                   />
+              <StackPanel Spacing="5">
+                <!-- First row: ACTIVE -->
+                <Border
+                  Width="141" Height="52"
+                        CornerRadius="4"
+                        Background="#E6E6E6"
+                  Padding="5,0,0,0"
+                >
+                  <Button Width="141" Height="52" Padding="0" Margin="0" HorizontalAlignment="Center" Background="Transparent">
+                    <Grid RowDefinitions="*,*,*">
+                      <Grid Grid.Row="0">
+                        <Grid>
+                          <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                          </Grid.ColumnDefinitions>
+                          <TextBlock Grid.Column="0" Foreground="#231F20" Text="VAC Ph1:" FontSize="16.5" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,0"/>
+                          <TextBlock Grid.Column="1" Text="220" FontSize="16.5" Foreground="#AF196F" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                          <TextBlock Grid.Column="2" Foreground="#231F20" Text="V" FontSize="16.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Grid>
+                      </Grid>
+                      <Grid Grid.Row="1">
+                        <Grid>
+                          <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                          </Grid.ColumnDefinitions>
+                          <TextBlock Grid.Column="0" Foreground="#231F20" Text="VAC Ph2:" FontSize="16.5" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,0"/>
+                          <TextBlock Grid.Column="1" Text="220" FontSize="16.5" Foreground="#AF196F" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                          <TextBlock Grid.Column="2" Foreground="#231F20" Text="V" FontSize="16.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Grid>
+                      </Grid>
+                      <Grid Grid.Row="2">
+                        <Grid>
+                          <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                          </Grid.ColumnDefinitions>
+                          <TextBlock Grid.Column="0" Foreground="#231F20" Text="VAC Ph3:" FontSize="16.5" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,0"/>
+                          <TextBlock Grid.Column="1" Text="220" FontSize="16.5" Foreground="#AF196F" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                          <TextBlock Grid.Column="2" Foreground="#231F20" Text="V" FontSize="16.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Grid>
+                      </Grid>
+                    </Grid>
+                    
+                  </Button>
+
+                </Border>
+
+                <!-- Second row: ACTIVE -->
+                <Border
+                  Width="141" Height="20"
+                        CornerRadius="4"
+                        Background="#E6E6E6"
+                  Padding="5,0,0,0"
+                >
+                  <StackPanel Orientation="Vertical" Spacing="-8">
+                    <Button Width="141" Height="20" Padding="0" Margin="" HorizontalAlignment="Center" Background="Transparent">
+                      <Grid>
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="Auto"/>
+                          <ColumnDefinition Width="*"/>
+                          <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Foreground="#231F20" Text="I-Neutral:" FontSize="16.5" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,0"/>
+                        <TextBlock Grid.Column="1" Text="8.3" FontSize="16.5" Foreground="#AF196F" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="2" Foreground="#231F20" Text="A" FontSize="16.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                      </Grid>
+                    </Button>
+                  </StackPanel>
+                </Border>
+                <!-- third row: ACTIVE -->
+                <Border
+                  Width="141" Height="20"
+                        CornerRadius="4"
+                        Background="#E6E6E6"
+                  Padding="5,0,0,0"
+                >
+                  <StackPanel Orientation="Vertical" Spacing="-8">
+                    <Button Width="141" Height="20" Padding="0" Margin="" HorizontalAlignment="Center" Background="Transparent">
+                      <Grid>
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="Auto"/>
+                          <ColumnDefinition Width="*"/>
+                          <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Foreground="#231F20" Text="Grid Freq:" FontSize="16.5" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,0"/>
+                        <TextBlock Grid.Column="1" Text="50.3" FontSize="16.5" Foreground="#AF196F" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="2" Foreground="#231F20" Text="Hz" FontSize="16.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                      </Grid>
+                    </Button>
+                  </StackPanel>
+                </Border>
+
+              </StackPanel>
+            </StackPanel>
+
+
+          
+
+
+
+
+
+          </Border><!--Error Falgs-->
+          <Border  CornerRadius="5" VerticalAlignment="Top" Width="148" Height="211" BorderBrush="#FF0000" BorderThickness="1" Margin="3,0,0,0" Padding="3" Background="#F9F9F9">
+            <StackPanel>
+              <!-- Top label -->
+              <TextBlock Text="BOARD FLAGS"
+                         FontSize="17"
+                         TextWrapping="Wrap"
+                         Foreground="#FF0000"
+                         HorizontalAlignment="Center"
+                   />
+              <StackPanel Spacing="2">
+                <!-- First row: ACTIVE -->
+                <Border
+                  Width="141" Height="36"
+                        CornerRadius="4"
+                        Background="#E6E6E6"
+                  Padding="5,0,0,0"
+                >
+                  <StackPanel Orientation="Vertical" Spacing="-8">
+                    <Button Width="141" Height="36" Padding="0" Margin="0" HorizontalAlignment="Center" Background="Transparent">
+                      <Grid RowDefinitions="*,*">
+                        <Grid Grid.Row="0">
+                          <Grid>
+                            <Grid.ColumnDefinitions>
+                              <ColumnDefinition Width="Auto"/>
+                              <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="ComPort1" Foreground="#020202"
+                          VerticalAlignment="Center" FontSize="17"/>
+                            <Rectangle Grid.Column="1" RadiusX="4" RadiusY="4" Width="12" Height="12" Fill="#666666" HorizontalAlignment="Right" Margin="0,0,5,0"  ></Rectangle>
+                          </Grid>
+                        </Grid>
+                        <Grid Grid.Row="1">
+                          <Grid>
+                            <Grid.ColumnDefinitions>
+                              <ColumnDefinition Width="Auto"/>
+                              <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="ComPort2" Foreground="#020202"
+                          VerticalAlignment="Center" FontSize="17"/>
+                            <Rectangle Grid.Column="1" RadiusX="4" RadiusY="4" Width="12" Height="12" Fill="#666666" HorizontalAlignment="Right" Margin="0,0,5,0"  ></Rectangle>
+                          </Grid>
+                        </Grid>
+                      </Grid>
+
+                    </Button>
+                  </StackPanel>
+                </Border>
+
+                <!-- Second row: ACTIVE -->
+                <Border
+                  Width="141" Height="20"
+                        CornerRadius="4"
+                        Background="#E6E6E6"
+                  Padding="5,0,0,0"
+                >
+                  <StackPanel Orientation="Vertical" Spacing="-8">
+                    <Button Width="141" Height="20" Padding="0" Margin="0" HorizontalAlignment="Center" Background="Transparent">
+                      <Grid RowDefinitions="*">
+                        <Grid Grid.Row="0">
+                          <Grid>
+                            <Grid.ColumnDefinitions>
+                              <ColumnDefinition Width="Auto"/>
+                              <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="NoExtPower" Foreground="#020202"
+                          VerticalAlignment="Center" FontSize="17"/>
+                            <Rectangle Grid.Column="1" RadiusX="4" RadiusY="4" Width="12" Height="12" Fill="#666666" HorizontalAlignment="Right" Margin="0,0,5,0"  ></Rectangle>
+                          </Grid>
+                        </Grid>
+                      </Grid>
+
+                    </Button>
+
+                  </StackPanel>
+                </Border>
+                <!-- third row: ACTIVE -->
+                <Border
+                  Width="141" Height="36"
+                        CornerRadius="4"
+                        Background="#E6E6E6"
+                  Padding="5,0,0,0"
+                >
+                  <StackPanel Orientation="Vertical" Spacing="-8">
+                    <Button Width="141" Height="36" Padding="0" Margin="0" HorizontalAlignment="Center" Background="Transparent">
+                      <Grid RowDefinitions="*,*">
+                        <Grid Grid.Row="0">
+                          <Grid>
+                            <Grid.ColumnDefinitions>
+                              <ColumnDefinition Width="Auto"/>
+                              <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="PhaseSequ" Foreground="#020202"
+                          VerticalAlignment="Center" FontSize="17"/>
+                            <Rectangle Grid.Column="1" RadiusX="4" RadiusY="4" Width="12" Height="12" Fill="#666666" HorizontalAlignment="Right" Margin="0,0,5,0"  ></Rectangle>
+                          </Grid>
+                        </Grid>
+                        <Grid Grid.Row="1">
+                          <Grid>
+                            <Grid.ColumnDefinitions>
+                              <ColumnDefinition Width="Auto"/>
+                              <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="PhaseLack" Foreground="#020202"
+                          VerticalAlignment="Center" FontSize="17"/>
+                            <Rectangle Grid.Column="1" RadiusX="4" RadiusY="4" Width="12" Height="12" Fill="#FF0000" HorizontalAlignment="Right" Margin="0,0,5,0"  ></Rectangle>
+                          </Grid>
+                        </Grid>
+                      </Grid>
+
+                    </Button>
+                  </StackPanel>
+                </Border>
+                <!-- forth row: ACTIVE -->
+                <Border
+                  Width="141" Height="52"
+                        CornerRadius="4"
+                        Background="#E6E6E6"
+                  Padding="5,0,0,0"
+                >
+                  <StackPanel Orientation="Vertical" Spacing="-8">
+                    <Button Width="141" Height="52" Padding="0" Margin="0" HorizontalAlignment="Center" Background="Transparent">
+                      <Grid RowDefinitions="*,*,*">
+                        <Grid Grid.Row="0">
+                          <Grid>
+                            <Grid.ColumnDefinitions>
+                              <ColumnDefinition Width="Auto"/>
+                              <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="HiCurrNeut" Foreground="#020202"
+                          VerticalAlignment="Center" FontSize="17"/>
+                            <Rectangle Grid.Column="1" RadiusX="4" RadiusY="4" Width="12" Height="12" Fill="#666666" HorizontalAlignment="Right" Margin="0,0,5,0"  ></Rectangle>
+                          </Grid>
+                        </Grid>
+                        <Grid Grid.Row="1">
+                          <Grid>
+                            <Grid.ColumnDefinitions>
+                              <ColumnDefinition Width="Auto"/>
+                              <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="HiCurrNeut1" Foreground="#020202"
+                          VerticalAlignment="Center" FontSize="17"/>
+                            <Rectangle Grid.Column="1" RadiusX="4" RadiusY="4" Width="12" Height="12" Fill="#666666" HorizontalAlignment="Right" Margin="0,0,5,0"  ></Rectangle>
+                          </Grid>
+                        </Grid>
+                        <Grid Grid.Row="2">
+                          <Grid>
+                            <Grid.ColumnDefinitions>
+                              <ColumnDefinition Width="Auto"/>
+                              <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="HiCurrNeut2" Foreground="#020202"
+                          VerticalAlignment="Center" FontSize="17"/>
+                            <Rectangle Grid.Column="1" RadiusX="4" RadiusY="4" Width="12" Height="12" Fill="#FF0000" HorizontalAlignment="Right" Margin="0,0,5,0"  ></Rectangle>
+                          </Grid>
+                        </Grid>
+                      </Grid>
+
+                    </Button>
+                  </StackPanel>
+                </Border><!--Rest Button-->
+                <Button Width="141" Height="30" Content="RESET ERRORS" Background="#FF0000" Padding="0"
+                        VerticalAlignment="Center"
+                        VerticalContentAlignment="Center"
+                        HorizontalContentAlignment="Center" 
+                        Foreground="#FFFFFF"  >
+                  <Button.Styles>
+                      <Style Selector="Button:pointerover /template/ContentPresenter">
+                        <Setter Property="Foreground" Value="#FFFFFF"></Setter>
+                        <Setter Property="Background" Value="#FF0000"></Setter>
+
+
+                      </Style>
+                  </Button.Styles>
+                 
+                  <TextBlock FontSize="16" >RESET ERRORS</TextBlock>
+                </Button>
+
+              </StackPanel>
+            </StackPanel>
+
+
+
+
+
+
+
+
+          </Border>
+        </StackPanel>
+      
+
+        
+      </Grid>
+      <Grid Grid.Row="2" ></Grid>
+    </Grid>
   </Grid>
 
 </UserControl>

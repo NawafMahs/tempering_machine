@@ -34,6 +34,7 @@ public partial class Admin : UserControl
         _mainWindow.RunInterfaceTrack.IsVisible = false;
         _mainWindow.RecipePanelTrack.IsVisible = false;
         _mainWindow.RecipeEditTrack.IsVisible = false;
+        _mainWindow.DiagnosticsTrack.IsVisible = false;
         _mainWindow.SettingTrack.IsVisible = true;
         _mainWindow.SettingPolygon.Stroke = Brush.Parse("#B01262"); ;
         _mainWindow.TitleBtn.IsVisible = false;

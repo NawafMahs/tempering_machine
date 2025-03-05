@@ -20,7 +20,7 @@
       </Grid>
       <Grid Grid.Column="0" RowDefinitions="Auto,*">
         <StackPanel Margin="10,50,0,10" Grid.Row="0" HorizontalAlignment="Center" >
-          <Label Foreground="Gray" FontSize="30" FontWeight="Normal"  x:Name="RecipeTitle">Recipe SELECTION</Label>
+          <Label Foreground="#333333" FontSize="40" FontWeight="Normal"  x:Name="RecipeTitle">Recipe SELECTION</Label>
         </StackPanel>
         <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Margin="0,0">
           <Grid x:Name="DynamicGrid">
@@ -88,7 +88,7 @@
                      BorderBrush="#CCC"
                      BorderThickness="1"
                      
-                     MaxLength="10"
+                     MaxLength="9"
                      
                      >
               <!-- Local styles for this specific TextBox -->

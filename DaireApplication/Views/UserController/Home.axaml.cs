@@ -213,9 +213,9 @@ public partial class Home : UserControl
             string inputText = InputTextBox.Text;
             foreach (var item in users)
             {
-                if (currentButton.Content is StackPanel stackPanel)
+                if (currentButton.Content is Grid grid)
                 {
-                    if (stackPanel.Children[0] is TextBlock textBlock)
+                    if (grid.Children[0] is TextBlock textBlock)
                     {
                         if (textBlock.Text == item.UserName && inputText == item.Password)
                         {
@@ -309,7 +309,7 @@ public partial class Home : UserControl
                 grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 
                 // Add content for each column
-                for (int col = 0; col < users.Count; col++)
+                for (int col = 0; col < 2; col++)
                 {
                     // StackPanel for the LED indicator dots
                     var indicatorPanel = new StackPanel
@@ -317,8 +317,9 @@ public partial class Home : UserControl
                         Orientation = Orientation.Horizontal,
                         HorizontalAlignment = HorizontalAlignment.Center,
                         Margin = new Thickness(10),
-                        Spacing=10
+                        Spacing = 10
                     };
+
                     // Adding the indicator dots dynamically
                     if (users[userIdex + col].IsAdmin)
                     {
@@ -332,13 +333,14 @@ public partial class Home : UserControl
                                 Fill = color,
                                 RadiusX = 3,
                                 RadiusY = 3,
-                                Margin = new Thickness(3)
+                                Margin = new Thickness(3),
+                                VerticalAlignment = VerticalAlignment.Bottom,
                             });
                         }
                     }
                     else if (users[userIdex + col].CanEdit)
                     {
-                        var colors = new[] {  Brush.Parse("#B01262"), Brush.Parse("#B01262") };
+                        var colors = new[] { Brush.Parse("#B01262"), Brush.Parse("#B01262") };
                         foreach (var color in colors)
                         {
                             indicatorPanel.Children.Add(new Rectangle
@@ -348,7 +350,8 @@ public partial class Home : UserControl
                                 Fill = color,
                                 RadiusX = 3,
                                 RadiusY = 3,
-                                Margin = new Thickness(3)
+                                Margin = new Thickness(3),
+                                VerticalAlignment = VerticalAlignment.Bottom,
                             });
                         }
                     }
@@ -364,32 +367,40 @@ public partial class Home : UserControl
                                 Fill = color,
                                 RadiusX = 3,
                                 RadiusY = 3,
-                                Margin = new Thickness(3)
+                                Margin = new Thickness(3),
+                                VerticalAlignment = VerticalAlignment.Bottom,
                             });
                         }
                     }
 
+                    // Create a Grid for button content with two rows:
+                    // Row 0 (star) holds the text (centered) and Row 1 (auto) holds the indicator dots at the bottom.
+                    var buttonContent = new Grid();
+                    buttonContent.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+                    buttonContent.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 
-                    // Main StackPanel to hold both text and indicators inside the button
-                    var buttonContent = new StackPanel
-                    {
-                        Orientation = Orientation.Vertical,
-                        HorizontalAlignment = HorizontalAlignment.Center,
-                        VerticalAlignment = VerticalAlignment.Center
-                    };
-                    var text = new TextBlock
+                    // TextBlock centered in first row
+                    var textBlock = new TextBlock
                     {
                         Padding = new Thickness(10),
                         Text = users[userIdex + col].UserName,
-                        VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
-                        HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
-                        FontSize = 35,
-                        Foreground = Avalonia.Media.Brushes.Black
-
+                        FontSize = 40,
+                        FontWeight = FontWeight.Normal,
+                        Foreground = Avalonia.Media.Brushes.Black,
+                        HorizontalAlignment = HorizontalAlignment.Center,
+                        VerticalAlignment = VerticalAlignment.Center,
                     };
-                    // Adding text and indicator panel to the button content
-                    buttonContent.Children.Add(text);
+
+                    // Place the text in the first row
+                    Grid.SetRow(textBlock, 0);
+                    // Place the indicator panel in the second row
+                    Grid.SetRow(indicatorPanel, 1);
+
+                    // Add both elements to the grid
+                    buttonContent.Children.Add(textBlock);
                     buttonContent.Children.Add(indicatorPanel);
+
+                    // Create the button with the new content layout
                     var button = new Button
                     {
                         Width = 290,
@@ -398,13 +409,11 @@ public partial class Home : UserControl
                         Content = buttonContent,
                         CornerRadius = new CornerRadius(10),
                         Background = Avalonia.Media.Brushes.White,
-                        HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
-                        VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
-
+                        HorizontalAlignment = HorizontalAlignment.Center,
+                        VerticalAlignment = VerticalAlignment.Bottom,
                     };
 
                     button.Click += OnUserButtonClick;
-
                     grid.Children.Add(button);
                     Grid.SetRow(button, i);
                     Grid.SetColumn(button, col);
@@ -428,8 +437,9 @@ public partial class Home : UserControl
                         Orientation = Orientation.Horizontal,
                         HorizontalAlignment = HorizontalAlignment.Center,
                         Margin = new Thickness(10),
-                        Spacing=10
+                        Spacing = 10
                     };
+
                     // Adding the indicator dots dynamically
                     if (users[userIdex + col].IsAdmin)
                     {
@@ -443,13 +453,14 @@ public partial class Home : UserControl
                                 Fill = color,
                                 RadiusX = 3,
                                 RadiusY = 3,
-                                Margin = new Thickness(3)
+                                Margin = new Thickness(3),
+                                VerticalAlignment = VerticalAlignment.Bottom,
                             });
                         }
                     }
                     else if (users[userIdex + col].CanEdit)
                     {
-                        var colors = new[] {  Brush.Parse("#B01262"), Brush.Parse("#B01262") };
+                        var colors = new[] { Brush.Parse("#B01262"), Brush.Parse("#B01262") };
                         foreach (var color in colors)
                         {
                             indicatorPanel.Children.Add(new Rectangle
@@ -459,7 +470,8 @@ public partial class Home : UserControl
                                 Fill = color,
                                 RadiusX = 3,
                                 RadiusY = 3,
-                                Margin = new Thickness(3)
+                                Margin = new Thickness(3),
+                                VerticalAlignment = VerticalAlignment.Bottom,
                             });
                         }
                     }
@@ -470,39 +482,45 @@ public partial class Home : UserControl
                         {
                             indicatorPanel.Children.Add(new Rectangle
                             {
-                                
                                 Width = 30,
                                 Height = 10,
                                 Fill = color,
                                 RadiusX = 3,
                                 RadiusY = 3,
-                                Margin = new Thickness(3)
+                                Margin = new Thickness(3),
+                                VerticalAlignment = VerticalAlignment.Bottom,
                             });
                         }
                     }
 
+                    // Create a Grid for button content with two rows:
+                    // Row 0 (star) holds the text (centered) and Row 1 (auto) holds the indicator dots at the bottom.
+                    var buttonContent = new Grid();
+                    buttonContent.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+                    buttonContent.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 
-                    // Main StackPanel to hold both text and indicators inside the button
-                    var buttonContent = new StackPanel
-                    {
-                        Orientation = Orientation.Vertical,
-                        HorizontalAlignment = HorizontalAlignment.Center,
-                        VerticalAlignment = VerticalAlignment.Center,
-                    };
-                    var text = new TextBlock
+                    // TextBlock centered in first row
+                    var textBlock = new TextBlock
                     {
                         Padding = new Thickness(10),
                         Text = users[userIdex + col].UserName,
-                        VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
-                        HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
-                        FontSize = 31,
-                        FontWeight=FontWeight.Normal,
+                        FontSize = 40,
+                        FontWeight = FontWeight.Normal,
                         Foreground = Avalonia.Media.Brushes.Black,
-
+                        HorizontalAlignment = HorizontalAlignment.Center,
+                        VerticalAlignment = VerticalAlignment.Center,
                     };
-                    // Adding text and indicator panel to the button content
-                    buttonContent.Children.Add(text);
+
+                    // Place the text in the first row
+                    Grid.SetRow(textBlock, 0);
+                    // Place the indicator panel in the second row
+                    Grid.SetRow(indicatorPanel, 1);
+
+                    // Add both elements to the grid
+                    buttonContent.Children.Add(textBlock);
                     buttonContent.Children.Add(indicatorPanel);
+
+                    // Create the button with the new content layout
                     var button = new Button
                     {
                         Width = 290,
@@ -511,13 +529,11 @@ public partial class Home : UserControl
                         Content = buttonContent,
                         CornerRadius = new CornerRadius(10),
                         Background = Avalonia.Media.Brushes.White,
-                        HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
-                        VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
-
+                        HorizontalAlignment = HorizontalAlignment.Center,
+                        VerticalAlignment = VerticalAlignment.Bottom,
                     };
 
                     button.Click += OnUserButtonClick;
-
                     grid.Children.Add(button);
                     Grid.SetRow(button, i);
                     Grid.SetColumn(button, col);
@@ -541,7 +557,7 @@ public partial class Home : UserControl
                 users.Add(new UserTable
                 {
                     Id = 1,
-                    UserName = "Admin",
+                    UserName = "ADMIN",
                     Password = "1111",
                     CanEdit = true,
                     IsAdmin=true,
@@ -550,7 +566,7 @@ public partial class Home : UserControl
                 users.Add(new UserTable
                 {
                     Id = 2,
-                    UserName = "Cheff",
+                    UserName = "CHEF",
                     Password = "2222",
                     CanEdit = true,
                     IsAdmin = false,
@@ -559,7 +575,7 @@ public partial class Home : UserControl
                 users.Add(new UserTable
                 {
                     Id = 3,
-                    UserName = "Worker1",
+                    UserName = "OPERATOR1",
                     Password = "3333",
                     CanEdit = false,
                     IsAdmin = false,
@@ -569,7 +585,7 @@ public partial class Home : UserControl
                 users.Add(new UserTable
                 {
                     Id = 4,
-                    UserName = "Worker2",
+                    UserName = "OPERATOR2",
                     Password = "4444",
                     CanEdit = false,
                     IsAdmin = false,
@@ -599,7 +615,7 @@ public partial class Home : UserControl
             recipes.Add(new RecipeTable
             {
                 Id = 1,
-                Name = "Milk",
+                Name = "MILK",
 
             }
            );
@@ -625,6 +641,7 @@ public partial class Home : UserControl
         _mainWindow.RunInterfaceTrack.IsVisible = false;
         _mainWindow.SettingTrack.IsVisible = false;
         _mainWindow.TitleBtn.IsVisible = false;
+        _mainWindow.DiagnosticsTrack.IsVisible = false;
 
         //Set Footer
         _mainWindow.footerMsg.Text = "";

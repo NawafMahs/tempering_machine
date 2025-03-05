@@ -232,6 +232,11 @@ namespace DaireApplication.Views
             this.UserName.Content = "Select User";
             ContentArea.Content = new Home(this);
 
+        } 
+        private void DiagnosticsBtn(object? sender, RoutedEventArgs e)
+        {
+            ContentArea.Content = new Diagnostics(this);
+
         }  
         private void RecipeSelTrackBtn(object? sender, RoutedEventArgs e)
         {
@@ -240,7 +245,7 @@ namespace DaireApplication.Views
         } 
         private void SettingTrackBtn(object? sender, RoutedEventArgs e)
         {
-            ContentArea.Content = new Recipe(this, Program.currentUser);
+            ContentArea.Content = new Admin(this, Program.currentUser);
 
         }
 

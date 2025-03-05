@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Shapes;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
@@ -7,6 +8,7 @@ using Avalonia.Media;
 using AvaloniaApplication1.DataBase;
 using DaireApplication.Views;
 using System;
+using System.Drawing;
 
 namespace DaireApplication;
 
@@ -41,16 +43,49 @@ public partial class Settings : UserControl
         {
             var StackPanel = button.Content as StackPanel;
             var Label = StackPanel.Children;
+            var underLine = Label[2] as Avalonia.Controls.Shapes.Rectangle;
             if (Label[1] is Label targetLable)
             {
                 if (targetLable.Content == "ON")
                 {
                     targetLable.Content = "OFF";
+                    underLine.Fill = Brush.Parse("#666666");
 
                 }
                 else
                 {
                     targetLable.Content = "ON";
+                    underLine.Fill = Brush.Parse("#B01262");
+
+
+                }
+            }
+        }
+
+    } 
+    private void PedalBtn(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button button)
+        {
+            var StackPanel = button.Content as StackPanel;
+            var Label = StackPanel.Children;
+            var underLine = Label[1] as Avalonia.Controls.Shapes.Rectangle;
+            if (Label[0] is TextBlock targetLable)
+            {
+                if (targetLable.Text == "AUTO")
+                {
+                    targetLable.Text = "MANUAL";
+                    underLine.Fill = Brush.Parse("#666666");
+                    PedalAutoContainer.IsEnabled = false;
+
+                }
+                else
+                {
+                    targetLable.Text = "AUTO";
+                    underLine.Fill = Brush.Parse("#B01262");
+                    PedalAutoContainer.IsEnabled = true;
+
+
 
                 }
             }
@@ -74,6 +109,7 @@ public partial class Settings : UserControl
         _mainWindow.RecipePanelTrack.IsVisible = false;
         _mainWindow.RecipeEditTrack.IsVisible = false;
         _mainWindow.SettingTrack.IsVisible = false;
+        _mainWindow.DiagnosticsTrack.IsVisible = false;
         _mainWindow.TitleBtn.IsVisible = true;
         _mainWindow.Title.Text = _recipeTable.Name;
 
