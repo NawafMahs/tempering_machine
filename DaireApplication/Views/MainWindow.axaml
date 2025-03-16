@@ -7,13 +7,12 @@
         Icon="/Assets/avalonia-logo.ico"
         Title="DaireApplication"
          Background="#B3B3B3" 
-           FontFamily="avares://DaireApplication/Assets/Fonts/Helvetica.ttf#Helvetica"
+        FontFamily="Helvetica"
         Width="1280" Height="800">
-  
 
   <Grid RowDefinitions="Auto,2*,Auto">
     <!-- Titel Bar-->
-    <Grid x:Name="TitelBar" Grid.Row="0" Background="WhiteSmoke" Height="90" >
+    <Grid x:Name="TitelBar" Grid.Row="0" Background="WhiteSmoke" Height="90" Margin="0">
       <Grid.Styles>
         <Style Selector="Button">
           <Setter Property="Background" Value="Transparent"></Setter>
@@ -157,38 +156,48 @@
     <!-- Main Area-->
 
 
-    <ContentControl Padding="0,20,0,20" Grid.Row="1" x:Name="ContentArea" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
+    <ContentControl Padding="0" Margin="0"  Grid.Row="1" x:Name="ContentArea"  Height="620" />
 
 <!--Footer-->
-    <Grid Grid.Row="2" Margin="0,0,0,0" ColumnDefinitions="*,4*,1.2*"  Background="White"  x:Name="footer" Height="90">
+    <Grid Grid.Row="2" Margin="0,0,0,0" ColumnDefinitions="Auto,*,Auto"  Background="White"  x:Name="footer" Height="90" >
       <Grid.Styles>
-        <Style Selector="Button:pointerover /template/ContentPresenter">
+        <Style Selector="Button.RecipeStart:pointerover /template/ContentPresenter">
           <Setter Property="Foreground" Value="White"></Setter>
-          <Setter Property="Background" Value="#D22B69"></Setter>
-          <Setter Property="CornerRadius" Value="10"></Setter>
-          <Setter Property="RenderTransform" Value="scale(1.11)"></Setter>
+          <Setter Property="Background" Value="#008000"></Setter>
+        </Style>
+        <Style Selector="Button.PreHeating:pointerover /template/ContentPresenter">
+          <Setter Property="Foreground" Value="White"></Setter>
+          <Setter Property="Background" Value="#d45500"></Setter>
         </Style>
       </Grid.Styles>
-      <StackPanel Grid.Column="0" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Spacing="20" Height="80">
-        <StackPanel.Styles>
-          <Style Selector="Button:pointerover /template/ContentPresenter">
-            <Setter Property="Background" Value="Green"></Setter>
+      <StackPanel Grid.Column="0" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Spacing="20" Height="80" Margin="20,0,0,0">
 
-          </Style>
-        </StackPanel.Styles>
-        <!-- START Button -->
 
-        <Button Content="START" Width="166" Height="60" FontSize="40" FontWeight="Medium"
-                Background="Green" Foreground="White" BorderBrush="Green"
-                CornerRadius="10" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                VerticalAlignment="Center" Padding="0,0,0,0" Margin="40,0,0,0" x:Name="footerStartBtn" IsVisible="False"/>
+        <StackPanel x:Name="footerStartBtn" Orientation="Horizontal" Spacing="20" IsVisible="False">
+          <!-- START Button -->
+
+          <Button Content="RECIPE START" Classes="RecipeStart"   Width="320" Height="60" FontSize="40"
+                  Background="#008000" Foreground="White" BorderBrush="#008000"
+                  CornerRadius="10" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                  VerticalAlignment="Center" Padding="0,0,0,0" Margin="0,0,0,0" Click="RecipeStartBtn"  />
+          
+          <!--PRE-HEATING Button-->
+
+          <Button Content="PRE-HEATING" x:Name="PreHeatingBtn" Classes="PreHeating" Width="320" Height="60" FontSize="40"
+                 Background="#d45500" Foreground="White" BorderBrush="#d45500"
+                 CornerRadius="10" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                 VerticalAlignment="Center" Padding="0,0,0,0" Margin="0,0,0,0"
+                 Click="PreHeatingClick" />
+          
+        </StackPanel>
+
 
    
 
 
       </StackPanel>
       <StackPanel x:Name="adminBtns" IsVisible="False" Grid.Column="0" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Spacing="20" Height="80">
-        <!-- START Button -->
+        <!-- DIAGNOSTICS Button -->
         <StackPanel.Styles>
           <Style Selector="Button:pointerover /template/ContentPresenter">
             <Setter Property="Foreground" Value="Black"></Setter>
@@ -208,7 +217,7 @@
         <Button Content="SOFTWARE" Width="240" Height="60" FontSize="28" FontWeight="Normal"
              Background="LightGray" Foreground="Black" BorderBrush="LightGray"
              CornerRadius="10" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-             VerticalAlignment="Center"  Margin="40,0,0,0" IsVisible="True"/>
+             VerticalAlignment="Center"  Margin="40,0,0,0" IsVisible="True" Click="SoftwareBtn"/>
 
         <!-- EDIT Button -->
         <!--
@@ -220,17 +229,17 @@
 
       </StackPanel>
       
-      <Grid Grid.Column="1" x:Name="TextCenter"  VerticalAlignment="Center" HorizontalAlignment="Center">
+      <Grid Grid.Column="1" x:Name="TextCenter" Margin=""   >
         <StackPanel   VerticalAlignment="Center">
-          <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" 
-                   FontSize="40" Foreground="Green"  Padding="0,0,0,0" x:Name="footerMsg" 
-                    IsVisible="True">qqqqq</TextBlock>
+          <TextBlock  HorizontalAlignment="Center" VerticalAlignment="Center" 
+                   FontSize="35" Foreground="Green"   x:Name="footerMsg" 
+                    IsVisible="True" Padding="0,0,0,0" LineSpacing="0"  TextWrapping="Wrap">Ready</TextBlock>
 
         </StackPanel>
         
 
       </Grid>
-      <Grid Grid.Column="2" RowDefinitions="*,*" x:Name="footerDateContainer"   IsVisible="" Height="55" Width="138" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,25,0" >
+      <Grid Grid.Column="2"  RowDefinitions="*,*" x:Name="footerDateContainer"   IsVisible="" Height="55"   VerticalAlignment="Center" Margin="0,0,10,0" >
         <StackPanel Grid.Row="0"  >
           <TextBlock VerticalAlignment="Bottom"
                    FontSize="28" Foreground="Black"   HorizontalAlignment="Right"
@@ -239,7 +248,7 @@
         </StackPanel>
         <StackPanel Grid.Row="1"  >
           <TextBlock HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                   FontSize="28" Foreground="Black" Padding="0,0,10,0" Margin="-30,0,0,-10" x:Name="footerDate">20/02/2025</TextBlock>
+                   FontSize="28" Foreground="Black" Padding="0,0,0,0" Margin="0,0,0,0" x:Name="footerDate">20/02/2025</TextBlock>
 
         </StackPanel>
       </Grid>

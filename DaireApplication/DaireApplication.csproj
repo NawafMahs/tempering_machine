@@ -20,9 +20,12 @@
   <ItemGroup>
     <None Remove="Assets\AdminGraph.png" />
     <None Remove="Assets\AdminMachine.png" />
+    <None Remove="Assets\bluePlug.png" />
     <None Remove="Assets\Board.png" />
     <None Remove="Assets\Fonts\Helvetica.ttf" />
+    <None Remove="Assets\greenPlug.png" />
     <None Remove="Assets\Home.png" />
+    <None Remove="Assets\homeTrack.png" />
     <None Remove="Assets\icons8-green-circle-48.png" />
     <None Remove="Assets\icons8-red-circle-48.png" />
     <None Remove="Assets\LeftArrow.png" />
@@ -30,7 +33,10 @@
     <None Remove="Assets\Logo.png" />
     <None Remove="Assets\Machine.png" />
     <None Remove="Assets\Manual.png" />
+    <None Remove="Assets\orangePlug.png" />
     <None Remove="Assets\Plus.png" />
+    <None Remove="Assets\purplePlug.png" />
+    <None Remove="Assets\redPlug.png" />
     <None Remove="Assets\Settings.png" />
     <None Remove="Assets\TemperingGraphics.png" />
     <None Remove="Assets\TemperingMachine.png" />

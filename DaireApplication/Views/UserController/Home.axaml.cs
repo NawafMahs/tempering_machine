@@ -1,20 +1,15 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
-using Avalonia.Controls.Templates;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
-using Avalonia.Markup.Xaml;
 using Avalonia.Media;
-using Avalonia.VisualTree;
 using AvaloniaApplication1.DataBase;
-using AvaloniaApplication1.ViewModels;
+using DaireApplication.DataBase;
 using DaireApplication.Views;
-using SkiaSharp;
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Threading;
 
 namespace DaireApplication;
 
@@ -41,6 +36,9 @@ public partial class Home : UserControl
         setDefaultSettings();
         setDefaultUsers();
         setDefaultRecipe();
+        setDefaultMachine();
+        setDefaultHVO();
+
 
         addDynamicButtons();
         var port= MainWindow._port;
@@ -610,7 +608,7 @@ public partial class Home : UserControl
 
         if (!File.Exists(filePath))
         {
-            string csvHeader = "ID,Name,TankTemp,Mixer,Pedal,FountainTemp,Fountain,Vibration,Heater";
+            string csvHeader = "ID,Name,TankTemp,FountainTemp,Mixer,Fountain,MoldHeater,Vibration,VibHeater,Pedal,PedalOnTime,PedalOffTime,HeatingGoal,CoolingGoal,PouringGoal";
 
             recipes.Add(new RecipeTable
             {
@@ -622,19 +620,58 @@ public partial class Home : UserControl
             List<string> lines = new List<string>();
             foreach (var item in recipes)
             {
-                lines.Add(string.Join(",", [item.Id, item.Name, item.TankTemp, item.Mixer ? "1" : "0",item.Pedal,item.FountainTemp, item.Fountain ? "1" : "0", item.Vibration ? "1" : "0", item.Heater ? "1" : "0"]));
+                lines.Add(string.Join(",", [ 1, item.Name, item.TankTemp, item.FountainTemp, item.Mixer.Value ? "1" : "0", item.Fountain.Value ? "1" : "0", item.MoldHeater.Value ? "1" : "0", item.Vibration.Value ? "1" : "0", item.VibHeater.Value ? "1" : "0", item.Pedal.Value ? "1" : "0", item.PedalOnTime, item.PedalOffTime, item.HeatingGoal, item.CoolingGoal, item.PouringGoal]));
             }
             File.WriteAllLines(filePath, new string[] { csvHeader });
             File.AppendAllLines(filePath, lines);
         }
+    }
 
+    private void setDefaultMachine()
+    {
+        string filePath = "Machine.csv";
+        MachineTable machine = new MachineTable();
+
+        if (!File.Exists(filePath))
+        {
+            string csvHeader = "ID,TankMaxHeat,PumbMaxHeat,PumbDelay,MixerDelay,HeatingDelay,CoolingDelay,PouringDelay";
+
+            string line = "";
+        
+            line=(string.Join(",", ["1", machine.TankMaxHeat, machine.PumbMaxHeat, machine.PumbDelay, machine.MixerDelay, machine.HeatingDelay, machine.CoolingDelay, machine.PouringDelay]));
+
+        
+
+            File.WriteAllLines(filePath, new string[] { csvHeader });
+            File.AppendAllText(filePath, line);
+        }
+    }
+    private void setDefaultHVO()
+    {
+        string filePath = "HVO.csv";
+
+        if (!File.Exists(filePath))
+        {
+            // CSV header for HVO.csv
+            string csvHeader = "Id,Name,bitNumbers,RegisterAddress";
+
+            // Create default records using string.Join for consistency
+            string line1 = string.Join(",", "1", "TANK HEATER", "0", "40002");
+            string line2 = string.Join(",", "2", "PUMP HEATER", "1", "40002");
+            string line3 = string.Join(",", "3", "MOLD HEATER", "2", "40002");
+            string line4 = string.Join(",", "4", "VIBRATION", "3", "40002");
+            string line5 = string.Join(",", "5", "PUMP", "4", "40002");
+
+            // Write the header and default lines to the file
+            File.WriteAllLines(filePath, new string[] { csvHeader, line1, line2, line3, line4, line5 });
+        }
     }
 
     private void setDefaultSettings()
     {
         //Set Track Up
         _mainWindow.HomeTrack.IsVisible = true;
-        _mainWindow.HomePolygon.Stroke = Brush.Parse("#B01262");
+        //_mainWindow.HomePolygon.Stroke = Brush.Parse("#B01262");
         _mainWindow.RecipeSelTrack.IsVisible = false;
         _mainWindow.RecipeEditTrack.IsVisible = false;
         _mainWindow.RecipePanelTrack.IsVisible = false;

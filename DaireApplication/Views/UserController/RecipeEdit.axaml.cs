@@ -66,7 +66,14 @@ public partial class RecipeEdit : UserControl
     }
     private void EnterClick(object? sender, RoutedEventArgs e)
     {
-
+        RecipeTable recipe = new RecipeTable();
+        recipe.Id = _recipeTable.Id;
+        recipe.Mixer = null;
+        recipe.Fountain = null;
+        recipe.MoldHeater = null;
+        recipe.Vibration = null;
+        recipe.VibHeater = null;
+        recipe.Pedal = null;
         //getting the btn value
         var heatingStackPanel = heatingBtn.Content as StackPanel;
         var heatingLabel = heatingStackPanel.Children; 
@@ -100,11 +107,16 @@ public partial class RecipeEdit : UserControl
                     }
                     else
                     {
+                        recipe.CoolingGoal = 0;
+                        recipe.PouringGoal = 0;
+                        recipe.HeatingGoal = value;
+                        _recipeTable.UpdateRecipe(recipe);
                         tempErrorMsg.Text = "";
                         heatingBtn.IsEnabled = true;
                         coolingBtn.IsEnabled = true;
                         pouringBtn.IsEnabled = true;
                         PopupOverlay.IsVisible = false;
+                        setDefaultSettings();
 
                     }
                 }
@@ -128,11 +140,16 @@ public partial class RecipeEdit : UserControl
                     }
                     else
                     {
+                        recipe.HeatingGoal = 0;
+                        recipe.CoolingGoal = 0;
+                        recipe.PouringGoal = value;
+                        _recipeTable.UpdateRecipe(recipe);
                         tempErrorMsg.Text = "";
                         heatingBtn.IsEnabled = true;
                         coolingBtn.IsEnabled = true;
                         pouringBtn.IsEnabled = true;
                         PopupOverlay.IsVisible = false;
+                        setDefaultSettings();
 
                     }
                 }
@@ -155,11 +172,16 @@ public partial class RecipeEdit : UserControl
                     }
                     else
                     {
+                        recipe.HeatingGoal = 0;
+                        recipe.PouringGoal = 0;
+                        recipe.CoolingGoal = value;
+                        _recipeTable.UpdateRecipe(recipe);
                         tempErrorMsg.Text = "";
                         heatingBtn.IsEnabled = true;
                         coolingBtn.IsEnabled = true;
                         pouringBtn.IsEnabled = true;
                         PopupOverlay.IsVisible = false;
+                        setDefaultSettings();
 
                     }
                 }
@@ -212,11 +234,14 @@ public partial class RecipeEdit : UserControl
     private void setDefaultSettings()
     {
         //set Values
-        //heatingValue.Text=_recipeTable.TankTemp.ToString();
+        _recipeTable = _recipeTable.ReadRecipesById(_recipeTable.Id.ToString());
+        heatingValue.Text = _recipeTable?.HeatingGoal.ToString();
+        coolingValue.Text = _recipeTable?.CoolingGoal.ToString();
+        pouringValue.Text = _recipeTable?.PouringGoal.ToString();
 
         //Set Track Up
         _mainWindow.HomeTrack.IsVisible = true;
-        _mainWindow.HomePolygon.Stroke = Avalonia.Media.Brushes.Black;
+        //_mainWindow.HomePolygon.Stroke = Avalonia.Media.Brushes.Black;
         _mainWindow.RecipePanelTrack.IsVisible = true;
         _mainWindow.RecipePanelPolygon.Stroke = Avalonia.Media.Brushes.Black;
         _mainWindow.RecipeEditTrack.IsVisible = true;

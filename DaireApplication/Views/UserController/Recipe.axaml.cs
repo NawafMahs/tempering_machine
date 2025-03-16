@@ -200,7 +200,7 @@ public partial class Recipe : UserControl
             _mainWindow.RecipeSelTrack.IsVisible = true;
             _mainWindow.RecipeSelPolygon.Stroke = Brush.Parse("#B01262");
         }
-        _mainWindow.HomePolygon.Stroke = Avalonia.Media.Brushes.Black;
+        //_mainWindow.HomePolygon.Stroke = Avalonia.Media.Brushes.Black;
       
         _mainWindow.RecipeEditTrack.IsVisible = false;
         _mainWindow.RunInterfaceTrack.IsVisible = false;

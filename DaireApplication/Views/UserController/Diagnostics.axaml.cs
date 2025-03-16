@@ -30,7 +30,7 @@ public partial class Diagnostics : UserControl
 
         //Set Track Up
         _mainWindow.HomeTrack.IsVisible = true;
-        _mainWindow.HomePolygon.Stroke = Avalonia.Media.Brushes.Black;
+        //_mainWindow.HomePolygon.Stroke = Avalonia.Media.Brushes.Black;
         _mainWindow.RecipeSelTrack.IsVisible = false;
         _mainWindow.RunInterfaceTrack.IsVisible = false;
         _mainWindow.RecipePanelTrack.IsVisible = false;

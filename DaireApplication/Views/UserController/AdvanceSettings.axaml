@@ -1,0 +1,750 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             x:Class="DaireApplication.AdvanceSettings"
+             Background="#b3b3b3"
+             Width="1280" Height="620">
+
+  <UserControl.Styles>
+    <!-- Style for ComboBox with no visible arrow -->
+    <Style Selector="ComboBox.noArrow">
+      <Setter Property="Template">
+        <ControlTemplate TargetType="ComboBox">
+          <Grid>
+      
+            <ToggleButton x:Name="PART_Button"
+                          Focusable="False"
+                          ClickMode="Press"
+                          IsChecked="{Binding IsDropDownOpen, 
+                                              RelativeSource={RelativeSource TemplatedParent}, 
+                                              Mode=TwoWay}"
+                          Background="#E6E6E6"
+                          Width="210" Height="40">
+              <Border Background="#E6E6E6"
+                      
+                      CornerRadius="8"
+                      Padding="0,0"
+                      
+                      >
+                <!-- Display the selected item in pink/magenta, centered, bold -->
+                <ContentPresenter x:Name="PART_SelectionBoxPresenter"
+                                  Content="{TemplateBinding SelectionBoxItem}"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Center"
+                                  FontSize="22.5"
+                                  Foreground="#000000"
+                                 />
+              </Border>
+            </ToggleButton>
+
+            <!-- 
+              PART_Popup is also required. We bind IsOpen to IsDropDownOpen 
+              on the TemplatedParent, again with Mode=TwoWay.
+            -->
+            <Popup x:Name="PART_Popup"
+                   PlacementTarget="{Binding #PART_Button}"
+                   Placement="Bottom"
+                   IsOpen="{Binding IsDropDownOpen, 
+                                    RelativeSource={RelativeSource TemplatedParent}, 
+                                    Mode=TwoWay}"
+                   >
+              <Border Background="White"
+                      BorderBrush="Gray"
+                      BorderThickness="1">
+                <ScrollViewer>
+                  <ItemsPresenter />
+                </ScrollViewer>
+              </Border>
+            </Popup>
+          </Grid>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+  </UserControl.Styles>
+  <Grid RowDefinitions="*">
+    <Border Padding="5">
+      <Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,Auto,*">
+        <!--col 1-->
+        <Grid Grid.Column="0" >
+          <Border Width="356" Height="592" CornerRadius="10" Background="#F9F9F9" Margin="5" Padding="5">
+            <StackPanel Orientation="Vertical" Spacing="6">
+              <TextBlock HorizontalAlignment="Center" FontSize="20.5" Foreground="#918F90">
+                INs/OUTs MAPPING
+              </TextBlock>
+              
+<!--IN-->
+              <!--line-->
+              <StackPanel Orientation="Horizontal">
+                <Border Width="85" Height="40" Background="#E6E6E6"  CornerRadius="5">
+                  <TextBlock FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">IN-1
+                  </TextBlock>
+                </Border>
+                <Image Source="/Assets/greenPlug.png" Width="50" Height="20"></Image>
+                <!-- Apply the #PedalComboBox style by giving it that Name -->
+  <ComboBox Classes="noArrow 30002" Margin="0" SelectedIndex="0" >
+    <ComboBoxItem Content="PEDAL"/>
+    <ComboBoxItem Content="COVER SENSOR"/>
+    <ComboBoxItem Content="-"/>
+  </ComboBox>
+
+              </StackPanel>
+
+              <!--line-->
+              <StackPanel Orientation="Horizontal">
+                <Border Width="85" Height="40" Background="#E6E6E6" CornerRadius="5">
+                  <TextBlock FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
+                    IN-2
+                  </TextBlock>
+                </Border>
+                <Image Source="/Assets/greenPlug.png" Width="50" Height="20"></Image>
+                <!-- Apply the #PedalComboBox style by giving it that Name -->
+  <ComboBox Classes="noArrow"  Margin="0" SelectedIndex="1" >
+    <ComboBoxItem Content="PEDAL"/>
+    <ComboBoxItem Content="COVER SENSOR"/>
+    <ComboBoxItem Content="-"/>
+  </ComboBox>
+
+              </StackPanel>
+              <!--line-->
+              <StackPanel Orientation="Horizontal">
+                <Border Width="85" Height="40" Background="#E6E6E6" CornerRadius="5">
+                  <TextBlock FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
+                    IN-3
+                  </TextBlock>
+                </Border>
+                <Image Source="/Assets/greenPlug.png" Width="50" Height="20"></Image>
+                <!-- Apply the #PedalComboBox style by giving it that Name -->
+                <ComboBox Classes="noArrow"  Margin="0" SelectedIndex="2" >
+                  <ComboBoxItem Content="PEDAL"/>
+                  <ComboBoxItem Content="COVER SENSOR"/>
+                  <ComboBoxItem Content="-"/>
+                </ComboBox>
+
+              </StackPanel>
+              <!--line-->
+              <StackPanel Orientation="Horizontal">
+                <Border Width="85" Height="40" Background="#E6E6E6" CornerRadius="5">
+                  <TextBlock FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
+                    IN-4
+                  </TextBlock>
+                </Border>
+                <Image Source="/Assets/greenPlug.png" Width="50" Height="20"></Image>
+                <!-- Apply the #PedalComboBox style by giving it that Name -->
+                <ComboBox Classes="noArrow"  Margin="0" SelectedIndex="2" >
+                  <ComboBoxItem Content="PEDAL"/>
+                  <ComboBoxItem Content="COVER SENSOR"/>
+                  <ComboBoxItem Content="-"/>
+                </ComboBox>
+
+              </StackPanel>
+              <!--line-->
+              <StackPanel Orientation="Horizontal">
+                <Border Width="85" Height="40" Background="#E6E6E6" CornerRadius="5">
+                  <TextBlock FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
+                    IN-5
+                  </TextBlock>
+                </Border>
+                <Image Source="/Assets/greenPlug.png" Width="50" Height="20"></Image>
+                <!-- Apply the #PedalComboBox style by giving it that Name -->
+                <ComboBox Classes="noArrow"  Margin="0" SelectedIndex="2" >
+                  <ComboBoxItem Content="PEDAL"/>
+                  <ComboBoxItem Content="COVER SENSOR"/>
+                  <ComboBoxItem Content="-"/>
+                </ComboBox>
+
+              </StackPanel>
+              <!--line-->
+              <StackPanel Orientation="Horizontal">
+                <Border Width="85" Height="40" Background="#E6E6E6" CornerRadius="5">
+                  <TextBlock FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
+                    IN-6
+                  </TextBlock>
+                </Border>
+                <Image Source="/Assets/greenPlug.png" Width="50" Height="20"></Image>
+                <!-- Apply the #PedalComboBox style by giving it that Name -->
+                <ComboBox Classes="noArrow"  Margin="0" SelectedIndex="2" >
+                  <ComboBoxItem Content="PEDAL"/>
+                  <ComboBoxItem Content="COVER SENSOR"/>
+                  <ComboBoxItem Content="-"/>
+                </ComboBox>
+
+              </StackPanel>
+
+<!--LOV-->
+              
+              <!--line-->
+              <StackPanel Orientation="Horizontal">
+                <Border Width="85" Height="40" Background="#E6E6E6"  CornerRadius="5">
+                  <TextBlock FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
+                    LOV-1
+                  </TextBlock>
+                </Border>
+                <Image Source="/Assets/yellowPlug.png" Width="50" Height="20"></Image>
+                <!-- Apply the #PedalComboBox style by giving it that Name -->
+                <ComboBox Classes="noArrow"  Margin="0" SelectedIndex="0" >
+                  <ComboBoxItem Content="VIBR. HEATER"/>
+                  <ComboBoxItem Content="ALARM"/>
+                  <ComboBoxItem Content="-"/>
+                </ComboBox>
+
+              </StackPanel>
+
+              <!--line-->
+              <StackPanel Orientation="Horizontal">
+                <Border Width="85" Height="40" Background="#E6E6E6"  CornerRadius="5">
+                  <TextBlock FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
+                    LOV-2
+                  </TextBlock>
+                </Border>
+                <Image Source="/Assets/yellowPlug.png" Width="50" Height="20"></Image>
+                <!-- Apply the #PedalComboBox style by giving it that Name -->
+                <ComboBox Classes="noArrow"  Margin="0" SelectedIndex="1" >
+                  <ComboBoxItem Content="VIBR. HEATER"/>
+                  <ComboBoxItem Content="ALARM"/>
+                  <ComboBoxItem Content="-"/>
+                </ComboBox>
+
+              </StackPanel>
+
+              <!--line-->
+              <StackPanel Orientation="Horizontal">
+                <Border Width="85" Height="40" Background="#E6E6E6"  CornerRadius="5">
+                  <TextBlock FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
+                    LOV-3
+                  </TextBlock>
+                </Border>
+                <Image Source="/Assets/yellowPlug.png" Width="50" Height="20"></Image>
+                <!-- Apply the #PedalComboBox style by giving it that Name -->
+                <ComboBox Classes="noArrow"  Margin="0" SelectedIndex="2" >
+                  <ComboBoxItem Content="VIBR. HEATER"/>
+                  <ComboBoxItem Content="ALARM"/>
+                  <ComboBoxItem Content="-"/>
+                </ComboBox>
+
+              </StackPanel>
+
+              <!--line-->
+              <StackPanel Orientation="Horizontal">
+                <Border Width="85" Height="40" Background="#E6E6E6"  CornerRadius="5">
+                  <TextBlock FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
+                    LOV-4
+                  </TextBlock>
+                </Border>
+                <Image Source="/Assets/yellowPlug.png" Width="50" Height="20"></Image>
+                <!-- Apply the #PedalComboBox style by giving it that Name -->
+                <ComboBox Classes="noArrow"  Margin="0" SelectedIndex="2" >
+                  <ComboBoxItem Content="VIBR. HEATER"/>
+                  <ComboBoxItem Content="ALARM"/>
+                  <ComboBoxItem Content="-"/>
+                </ComboBox>
+
+              </StackPanel>
+
+              <!--line-->
+              <StackPanel Orientation="Horizontal">
+                <Border Width="85" Height="40" Background="#E6E6E6"  CornerRadius="5">
+                  <TextBlock FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
+                    LOV-5
+                  </TextBlock>
+                </Border>
+                <Image Source="/Assets/yellowPlug.png" Width="50" Height="20"></Image>
+                <!-- Apply the #PedalComboBox style by giving it that Name -->
+                <ComboBox Classes="noArrow"  Margin="0" SelectedIndex="2" >
+                  <ComboBoxItem Content="VIBR. HEATER"/>
+                  <ComboBoxItem Content="ALARM"/>
+                  <ComboBoxItem Content="-"/>
+                </ComboBox>
+
+              </StackPanel>
+
+              <!--line-->
+              <StackPanel Orientation="Horizontal">
+                <Border Width="85" Height="40" Background="#E6E6E6"  CornerRadius="5">
+                  <TextBlock FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
+                    LOV-6
+                  </TextBlock>
+                </Border>
+                <Image Source="/Assets/yellowPlug.png" Width="50" Height="20"></Image>
+                <!-- Apply the #PedalComboBox style by giving it that Name -->
+                <ComboBox Classes="noArrow"  Margin="0" SelectedIndex="2" >
+                  <ComboBoxItem Content="VIBR. HEATER"/>
+                  <ComboBoxItem Content="ALARM"/>
+                  <ComboBoxItem Content="-"/>
+                </ComboBox>
+
+              </StackPanel>
+
+
+            </StackPanel>
+
+          </Border>
+        </Grid>
+        <!--col 2-->
+        <Grid Grid.Column="1" >
+          <Border Width="356" Height="592" CornerRadius="10" Background="#F9F9F9" Margin="5" Padding="5">
+            <StackPanel Orientation="Vertical" Spacing="6">
+              <TextBlock HorizontalAlignment="Center" FontSize="20.5" Foreground="#918F90">
+                INs/OUTs MAPPING
+              </TextBlock>
+
+              <!--T-->
+              <!--line-->
+              <StackPanel Orientation="Horizontal">
+                <Border Width="85" Height="40" Background="#E6E6E6"  CornerRadius="5">
+                  <TextBlock FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
+                    T-1
+                  </TextBlock>
+                </Border>
+                <Image Source="/Assets/redPlug.png" Width="50" Height="20"></Image>
+                <!-- Apply the #PedalComboBox style by giving it that Name -->
+                <ComboBox Classes="noArrow"  Margin="0" SelectedIndex="0" >
+                  <ComboBoxItem Content="TANK TEMP."/>
+                  <ComboBoxItem Content="PUMP TEMP."/>
+                  <ComboBoxItem Content="FOUNTAIN TEMP."/>
+                  <ComboBoxItem Content="PROTECT. TEMP."/>
+                </ComboBox>
+
+              </StackPanel>
+
+              <!--line-->
+              <StackPanel Orientation="Horizontal">
+                <Border Width="85" Height="40" Background="#E6E6E6"  CornerRadius="5">
+                  <TextBlock FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
+                    T-2
+                  </TextBlock>
+                </Border>
+                <Image Source="/Assets/redPlug.png" Width="50" Height="20"></Image>
+                <!-- Apply the #PedalComboBox style by giving it that Name -->
+                <ComboBox Classes="noArrow"  Margin="0" SelectedIndex="1" >
+                  <ComboBoxItem Content="TANK TEMP."/>
+                  <ComboBoxItem Content="PUMP TEMP."/>
+                  <ComboBoxItem Content="FOUNTAIN TEMP."/>
+                  <ComboBoxItem Content="PROTECT. TEMP."/>
+                </ComboBox>
+
+              </StackPanel>
+
+              <!--line-->
+              <StackPanel Orientation="Horizontal">
+                <Border Width="85" Height="40" Background="#E6E6E6"  CornerRadius="5">
+                  <TextBlock FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
+                    T-3
+                  </TextBlock>
+                </Border>
+                <Image Source="/Assets/redPlug.png" Width="50" Height="20"></Image>
+                <!-- Apply the #PedalComboBox style by giving it that Name -->
+                <ComboBox Classes="noArrow"  Margin="0" SelectedIndex="2" >
+                  <ComboBoxItem Content="TANK TEMP."/>
+                  <ComboBoxItem Content="PUMP TEMP."/>
+                  <ComboBoxItem Content="FOUNTAIN TEMP."/>
+                  <ComboBoxItem Content="PROTECT. TEMP."/>
+                </ComboBox>
+
+              </StackPanel>
+
+              <!--line-->
+              <StackPanel Orientation="Horizontal">
+                <Border Width="85" Height="40" Background="#E6E6E6"  CornerRadius="5">
+                  <TextBlock FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
+                    T-4
+                  </TextBlock>
+                </Border>
+                <Image Source="/Assets/redPlug.png" Width="50" Height="20"></Image>
+                <!-- Apply the #PedalComboBox style by giving it that Name -->
+                <ComboBox Classes="noArrow"  Margin="0" SelectedIndex="3" >
+                  <ComboBoxItem Content="TANK TEMP."/>
+                  <ComboBoxItem Content="PUMP TEMP."/>
+                  <ComboBoxItem Content="FOUNTAIN TEMP."/>
+                  <ComboBoxItem Content="PROTECT. TEMP."/>
+                </ComboBox>
+
+              </StackPanel>
+
+              <!--HVO-->
+
+              <!--line-->
+              <StackPanel Orientation="Horizontal">
+                <Border Width="85" Height="40" Background="#E6E6E6" CornerRadius="5">
+                  <TextBlock FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
+                    HVO-1
+                  </TextBlock>
+                </Border>
+                <Image Source="/Assets/orangePlug.png" Width="50" Height="20"></Image>
+                <!-- Apply the #PedalComboBox style by giving it that Name -->
+                <ComboBox Classes="noArrow"  Margin="0" SelectedIndex="0" Tag="0" SelectionChanged="HVOChanged">
+                  <ComboBoxItem Content="TANK HEATER"/>
+                  <ComboBoxItem Content="PUMP HEATER"/>
+                  <ComboBoxItem Content="MOLD HEATER"/>
+                  <ComboBoxItem Content="VIBRATION"/>
+                  <ComboBoxItem Content="PUMP"/>
+                  <ComboBoxItem Content="-"/>
+                </ComboBox>
+
+              </StackPanel>
+              <!--line-->
+              <StackPanel Orientation="Horizontal">
+                <Border Width="85" Height="40" Background="#E6E6E6" CornerRadius="5">
+                  <TextBlock FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
+                    HVO-2
+                  </TextBlock>
+                </Border>
+                <Image Source="/Assets/orangePlug.png" Width="50" Height="20"></Image>
+                <!-- Apply the #PedalComboBox style by giving it that Name -->
+                <ComboBox Classes="noArrow"  Margin="0" SelectedIndex="1" Tag="1"
+                       SelectionChanged="HVOChanged">
+                  <ComboBoxItem Content="TANK HEATER"/>
+                  <ComboBoxItem Content="PUMP HEATER"/>
+                  <ComboBoxItem Content="MOLD HEATER"/>
+                  <ComboBoxItem Content="VIBRATION"/>
+                  <ComboBoxItem Content="PUMP"/>
+                  <ComboBoxItem Content="-"/>
+                </ComboBox>
+
+              </StackPanel>
+
+              <!--line-->
+              <StackPanel Orientation="Horizontal">
+                <Border Width="85" Height="40" Background="#E6E6E6" CornerRadius="5">
+                  <TextBlock FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
+                    HVO-3
+                  </TextBlock>
+                </Border>
+                <Image Source="/Assets/orangePlug.png" Width="50" Height="20"></Image>
+                <!-- Apply the #PedalComboBox style by giving it that Name -->
+                <ComboBox Classes="noArrow"  Margin="0" SelectedIndex="2" Tag="2" SelectionChanged="HVOChanged" >
+                  <ComboBoxItem Content="TANK HEATER"/>
+                  <ComboBoxItem Content="PUMP HEATER"/>
+                  <ComboBoxItem Content="MOLD HEATER"/>
+                  <ComboBoxItem Content="VIBRATION"/>
+                  <ComboBoxItem Content="PUMP"/>
+                  <ComboBoxItem Content="-"/>
+                </ComboBox>
+
+              </StackPanel>
+              <!--line-->
+              <StackPanel Orientation="Horizontal">
+                <Border Width="85" Height="40" Background="#E6E6E6" CornerRadius="5">
+                  <TextBlock FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
+                    HVO-4
+                  </TextBlock>
+                </Border>
+                <Image Source="/Assets/orangePlug.png" Width="50" Height="20"></Image>
+                <!-- Apply the #PedalComboBox style by giving it that Name -->
+                <ComboBox Classes="noArrow"  Margin="0" SelectedIndex="3"  Tag="3" SelectionChanged="HVOChanged">
+                  <ComboBoxItem Content="TANK HEATER"/>
+                  <ComboBoxItem Content="PUMP HEATER"/>
+                  <ComboBoxItem Content="MOLD HEATER"/>
+                  <ComboBoxItem Content="VIBRATION"/>
+                  <ComboBoxItem Content="PUMP"/>
+                  <ComboBoxItem Content="-"/>
+                </ComboBox>
+
+              </StackPanel>
+              <!--line-->
+              <StackPanel Orientation="Horizontal">
+                <Border Width="85" Height="40" Background="#E6E6E6" CornerRadius="5">
+                  <TextBlock FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
+                    HVO-5
+                  </TextBlock>
+                </Border>
+                <Image Source="/Assets/orangePlug.png" Width="50" Height="20"></Image>
+                <!-- Apply the #PedalComboBox style by giving it that Name -->
+                <ComboBox Classes="noArrow"  Margin="0" SelectedIndex="4" Tag="4" SelectionChanged="HVOChanged">
+                  <ComboBoxItem Content="TANK HEATER"/>
+                  <ComboBoxItem Content="PUMP HEATER"/>
+                  <ComboBoxItem Content="MOLD HEATER"/>
+                  <ComboBoxItem Content="VIBRATION"/>
+                  <ComboBoxItem Content="PUMP"/>
+                  <ComboBoxItem Content="-"/>
+                </ComboBox>
+
+              </StackPanel>
+              <!--line-->
+              <StackPanel Orientation="Horizontal">
+                <Border Width="85" Height="40" Background="#E6E6E6" CornerRadius="5">
+                  <TextBlock FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
+                    HVO-6
+                  </TextBlock>
+                </Border>
+                <Image Source="/Assets/orangePlug.png" Width="50" Height="20"></Image>
+                <!-- Apply the #PedalComboBox style by giving it that Name -->
+                <ComboBox Classes="noArrow"  Margin="0" SelectedIndex="5" Tag="5" SelectionChanged="HVOChanged" >
+                  <ComboBoxItem Content="TANK HEATER"/>
+                  <ComboBoxItem Content="PUMP HEATER"/>
+                  <ComboBoxItem Content="MOLD HEATER"/>
+                  <ComboBoxItem Content="VIBRATION"/>
+                  <ComboBoxItem Content="PUMP"/>
+                  <ComboBoxItem Content="-"/>
+                </ComboBox>
+
+              </StackPanel>
+             
+              <!--MOT-->
+              <!--line-->
+              <StackPanel Orientation="Horizontal">
+                <Border Width="85" Height="40" Background="#E6E6E6"  CornerRadius="5">
+                  <TextBlock FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
+                    MOT-1
+                  </TextBlock>
+                </Border>
+                <Image Source="/Assets/bluePlug.png" Width="50" Height="20"></Image>
+                <!-- Apply the #PedalComboBox style by giving it that Name -->
+                <ComboBox Classes="noArrow"  Margin="0" SelectedIndex="0" >
+                  <ComboBoxItem Content="MIXER MOTOR"/>
+                  <ComboBoxItem Content="PUMP MOTOR"/>
+                  <ComboBoxItem Content="-"/>
+                </ComboBox>
+
+              </StackPanel>
+
+              <!--line-->
+              <StackPanel Orientation="Horizontal">
+                <Border Width="85" Height="40" Background="#E6E6E6"  CornerRadius="5">
+                  <TextBlock FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
+                    MOT-2
+                  </TextBlock>
+                </Border>
+                <Image Source="/Assets/bluePlug.png" Width="50" Height="20"></Image>
+                <!-- Apply the #PedalComboBox style by giving it that Name -->
+                <ComboBox Classes="noArrow"  Margin="0" SelectedIndex="1" >
+                  <ComboBoxItem Content="MIXER MOTOR"/>
+                  <ComboBoxItem Content="PUMP MOTOR"/>
+                  <ComboBoxItem Content="-"/>
+                </ComboBox>
+
+              </StackPanel>
+
+
+            </StackPanel>
+
+          </Border>
+        </Grid>
+        <!--col 3-->
+        <Grid Grid.Column="2" >
+          <StackPanel Orientation="Vertical" Margin="0,5"
+           Spacing="40">
+            <Border Width="356" Height="132" CornerRadius="10" Background="#F9F9F9" Margin="5" Padding="5" >
+              <StackPanel Orientation="Vertical" Spacing="6">
+                <TextBlock HorizontalAlignment="Center" FontSize="20.5" Foreground="#918F90">
+                  INs/OUTs MAPPING
+                </TextBlock>
+
+                <!--AN-->
+                <!--line-->
+                <StackPanel Orientation="Horizontal">
+                  <Border Width="85" Height="40" Background="#E6E6E6"  CornerRadius="5">
+                    <TextBlock FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
+                      AN-1
+                    </TextBlock>
+                  </Border>
+                  <Image Source="/Assets/purplePlug.png" Width="50" Height="20"></Image>
+                  <!-- Apply the #PedalComboBox style by giving it that Name -->
+                  <ComboBox Classes="noArrow"  Margin="0" SelectedIndex="0" >
+                    <ComboBoxItem Content="-"/>
+                  </ComboBox>
+
+                </StackPanel>
+
+                <!--line-->
+                <StackPanel Orientation="Horizontal">
+                  <Border Width="85" Height="40" Background="#E6E6E6"  CornerRadius="5">
+                    <TextBlock FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
+                      AN-2
+                    </TextBlock>
+                  </Border>
+                  <Image Source="/Assets/purplePlug.png" Width="50" Height="20"></Image>
+                  <!-- Apply the #PedalComboBox style by giving it that Name -->
+                  <ComboBox Classes="noArrow"  Margin="0" SelectedIndex="0" >
+                    <ComboBoxItem Content="-"/>
+                  </ComboBox>
+
+                </StackPanel>
+
+
+
+
+              </StackPanel>
+
+            </Border>
+<!--Values-->
+            <Border
+              Width="222"
+              Height="404"
+              Background="#f9f9f9"
+              CornerRadius="10"
+              Padding="5"
+              Margin="5">
+              <StackPanel
+                Orientation="Vertical"
+                Spacing="6">
+                <!--VALUES-->
+                <TextBlock
+                  HorizontalAlignment="Center"
+                  FontSize="20.5"
+                  Foreground="#918f90">VALUES</TextBlock>
+                <!--row 1-->
+    <Border
+                  Width="210"
+                  Height="40"
+                  Background="#e6e6e6"
+                  CornerRadius="5" Padding="5">
+                  <Grid RowDefinitions="*">
+                    <Grid
+                      Grid.Row="0"
+                      ColumnDefinitions="*,Auto">
+                      <TextBlock
+                        Grid.Column="0"
+                        FontSize="22.5"
+                        Foreground="#231f20">GRID FREQ</TextBlock>
+                      <TextBlock
+                        Grid.Column="1"
+                        FontSize="22.5"
+                        Foreground="#af196f">50Hz</TextBlock>
+                    </Grid>
+                  </Grid>
+                </Border>
+                <!--row 2-->
+                <Border
+                              Width="210"
+                              Height="40"
+                              Background="#e6e6e6"
+                              CornerRadius="5" Padding="5">
+                  <Grid RowDefinitions="*">
+                    <Grid
+                      Grid.Row="0"
+                      ColumnDefinitions="*,Auto">
+                      <TextBlock
+                        Grid.Column="0"
+                        FontSize="22.5"
+                        Foreground="#231f20">
+                        MAX I-NEUT
+                      </TextBlock>
+                      <TextBlock
+                        Grid.Column="1"
+                        FontSize="22.5"
+                        Foreground="#af196f">12A</TextBlock>
+                    </Grid>
+                  </Grid>
+                </Border>
+                <!--row 3-->
+                <Border
+                              Width="210"
+                              Height="40"
+                              Background="#e6e6e6"
+                              CornerRadius="5" Padding="5">
+                  <Grid RowDefinitions="*">
+                    <Grid
+                      Grid.Row="0"
+                      ColumnDefinitions="*,Auto">
+                      <TextBlock
+                        Grid.Column="0"
+                        FontSize="22.5"
+                        Foreground="#231f20">
+                        MAX I-MOT1
+                      </TextBlock>
+                      <TextBlock
+                        Grid.Column="1"
+                        FontSize="22.5"
+                        Foreground="#af196f">3A</TextBlock>
+                    </Grid>
+                  </Grid>
+                </Border>
+                <!--row 4-->
+                <Border
+                              Width="210"
+                              Height="40"
+                              Background="#e6e6e6"
+                              CornerRadius="5" Padding="5">
+                  <Grid RowDefinitions="*">
+                    <Grid
+                      Grid.Row="0"
+                      ColumnDefinitions="*,Auto">
+                      <TextBlock
+                        Grid.Column="0"
+                        FontSize="22.5"
+                        Foreground="#231f20">
+                        MAX I-MOT2
+                      </TextBlock>
+                      <TextBlock
+                        Grid.Column="1"
+                        FontSize="22.5"
+                        Foreground="#af196f">3A</TextBlock>
+                    </Grid>
+                  </Grid>
+                </Border>
+                <!--row 5-->
+                <Border
+                              Width="210"
+                              Height="40"
+                              Background="#e6e6e6"
+                              CornerRadius="5" Padding="5">
+
+                  <TextBlock
+                    Grid.Column="0"
+                    FontSize="22.5"
+                    Foreground="#231f20"
+                    HorizontalAlignment="Center">
+                    PID T-1 FACTORS
+                  </TextBlock>
+                </Border>
+                <!--row 6-->
+                <Border
+                              Width="210"
+                              Height="40"
+                              Background="#e6e6e6"
+                              CornerRadius="5" Padding="5">
+
+                  <TextBlock
+                    Grid.Column="0"
+                    FontSize="22.5"
+                    Foreground="#231f20"
+                    HorizontalAlignment="Center">
+                    PID T-2 FACTORS
+                  </TextBlock>
+                </Border>
+                <!--row 7-->
+                <Border
+                              Width="210"
+                              Height="40"
+                              Background="#e6e6e6"
+                              CornerRadius="5" Padding="5">
+
+                  <TextBlock
+                    Grid.Column="0"
+                    FontSize="22.5"
+                    Foreground="#231f20"
+                    HorizontalAlignment="Center">
+                    PID T-3 FACTORS
+                  </TextBlock>
+                </Border>
+                <!--row 8-->
+                <Border
+                              Width="210"
+                              Height="40"
+                              Background="#e6e6e6"
+                              CornerRadius="5" Padding="5">
+
+                  <TextBlock
+                    Grid.Column="0"
+                    FontSize="22.5"
+                    Foreground="#231f20"
+                    HorizontalAlignment="Center">
+                    PID T-4 FACTORS
+                  </TextBlock>
+                </Border>
+
+              </StackPanel>
+
+            </Border>
+          </StackPanel>
+
+        </Grid>
+        <!--col 4-->
+        <Grid Grid.Column="3"></Grid>
+      </Grid>
+    </Border>
+    
+  </Grid>
+  
+</UserControl>

@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
           
              x:Class="DaireApplication.Admin"  FontFamily="sans serif" 
+             Background="#b3b3b3"
              Width="1280" Height="620" >
   
   <Grid RowDefinitions="*">
@@ -53,14 +54,6 @@
                   <!-- Buttons + numeric -->
                 </Grid.RowDefinitions>
 
-                <!-- Three columns: minus button, numeric text, plus button -->
-                <Grid.ColumnDefinitions>
-                  <ColumnDefinition Width="Auto"/>
-                  <ColumnDefinition Width="Auto"/>
-                  <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-
-                <!-- Top label (spans all 3 columns) -->
                 <TextBlock Grid.Row="0" Grid.ColumnSpan="3"
                            Text="PUMP JACKET MAX HEATING TEMP."
                            TextWrapping="Wrap"
@@ -68,41 +61,59 @@
                            Foreground="#666666"
                            FontSize="15" Width="142" Margin="0,-5,0,0"
                            TextAlignment="Center"/>
-                <StackPanel Orientation="Horizontal" Grid.Row="2">
-                  <!-- Minus button -->
-                  <Button  Grid.Column="0"
-                         Content="–"
-                         Width="32" Height="32"
-                         Background="#E6E6E6"
-                         BorderThickness="0"
-                         CornerRadius="16"
-                         Foreground="#af196f"
-                         FontSize="25"
+                <Grid RowDefinitions="*" 
+                      Grid.Row="2"
+                      >
+               
+                  <Grid  ColumnDefinitions="Auto,*,Auto">
+                    <!-- Minus button -->
+                    <Button  Grid.Column="0"
+                           Content="–"
+                           Width="32" Height="32"
+                           Background="#E6E6E6"
+                           BorderThickness="0"
+                           CornerRadius="16"
+                           Foreground="#af196f"
+                           FontSize="25"
+                             FontWeight="Normal"
+                             Click="changeValue"
+                         />
+                    <StackPanel  Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center">
+                      <!-- Numeric text -->
+                      <TextBlock x:Name="fountainMaxTemp"  Grid.Column="1"
+                            Text="60.0"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            FontSize="23.5"
+                            FontWeight="Normal"
+                            Foreground="#231F20"
+                            Margin="0,0,0,0"/>
+
+                      <TextBlock  Grid.Column="1"
+                           Text="°C"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           FontSize="23.5"
                            FontWeight="Normal"
+                           Foreground="#231F20"
+                           Margin="0,0,0,0"/>
+                    </StackPanel>
+                    <!-- Plus button -->
+                    <Button  Grid.Column="2"
+                        Content="+"
+                        Width="32" Height="32"
+                        Background="#E6E6E6"
+                        BorderThickness="0"
+                        CornerRadius="16"
+                        Foreground="#af196f"
+                        FontSize="25"
+                          FontWeight="Normal"
+                             Click="changeValue"
                          />
+                  </Grid>
 
-                  <!-- Numeric text -->
-                  <TextBlock  Grid.Column="1"
-                        Text="60.0°C"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        FontSize="23.5"
-                        FontWeight="Normal"
-                        Foreground="#231F20"
-                        Margin="16,0"/>
-
-                  <!-- Plus button -->
-                  <Button  Grid.Column="0"
-                      Content="+"
-                      Width="32" Height="32"
-                      Background="#E6E6E6"
-                      BorderThickness="0"
-                      CornerRadius="16"
-                      Foreground="#af196f"
-                      FontSize="25"
-                        FontWeight="Normal"
-                         />
-                </StackPanel>
+                </Grid>
+                
 
 
               </Grid>
@@ -130,14 +141,7 @@
                   <!-- Buttons + numeric -->
                 </Grid.RowDefinitions>
 
-                <!-- Three columns: minus button, numeric text, plus button -->
-                <Grid.ColumnDefinitions>
-                  <ColumnDefinition Width="Auto"/>
-                  <ColumnDefinition Width="Auto"/>
-                  <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
 
-                <!-- Top label (spans all 3 columns) -->
                 <TextBlock Grid.Row="0" Grid.ColumnSpan="3"
                            Text="TANK JACKET MAX HEATING TEMP."
                            TextWrapping="Wrap"
@@ -145,41 +149,54 @@
                            Foreground="#666666"
                            FontSize="15" Width="142" Margin="0,-5,0,0"
                            TextAlignment="Center"/>
-                <StackPanel Orientation="Horizontal" Grid.Row="2">
-                  <!-- Minus button -->
-                  <Button  Grid.Column="0"
-                         Content="–"
-                         Width="32" Height="32"
-                         Background="#E6E6E6"
-                         BorderThickness="0"
-                         CornerRadius="16"
-                         Foreground="#af196f"
-                         FontSize="25"
-                           FontWeight="Normal"
+                <Grid RowDefinitions="*" Grid.Row="2" >
+                  <Grid  ColumnDefinitions="Auto,*,Auto">
+                    <!-- Minus button -->
+                    <Button  Grid.Column="0"
+                           Content="–"
+                           Width="32" Height="32"
+                           Background="#E6E6E6"
+                           BorderThickness="0"
+                           CornerRadius="16"
+                           Foreground="#af196f"
+                           FontSize="25"
+                             FontWeight="Normal"
+                             Click="changeValue"
                          />
-
-                  <!-- Numeric text -->
-                  <TextBlock  Grid.Column="1"
-                        Text="60.0°C"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        FontSize="23.5"
-                        FontWeight="Normal"
-                        Foreground="#231F20"
-                        Margin="16,0"/>
-
-                  <!-- Plus button -->
-                  <Button  Grid.Column="0"
-                      Content="+"
-                      Width="32" Height="32"
-                      Background="#E6E6E6"
-                      BorderThickness="0"
-                      CornerRadius="16"
-                      Foreground="#af196f"
-                      FontSize="25"
-                        FontWeight="Normal"
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center">
+                      <!-- Numeric text -->
+                      <TextBlock x:Name="tankMaxTemp" Grid.Column="1"
+                            Text="60.0"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            FontSize="23.5"
+                            FontWeight="Normal"
+                            Foreground="#231F20"
+                            Margin="16,0,0,0"/>
+                      <TextBlock  Grid.Column="1"
+                          Text="°C"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Center"
+                          FontSize="23.5"
+                          FontWeight="Normal"
+                          Foreground="#231F20"
+                          Margin="0,0,16,0"/>
+                    </StackPanel>
+                    <!-- Plus button -->
+                    <Button  Grid.Column="2"
+                        Content="+"
+                        Width="32" Height="32"
+                        Background="#E6E6E6"
+                        BorderThickness="0"
+                        CornerRadius="16"
+                        Foreground="#af196f"
+                        FontSize="25"
+                          FontWeight="Normal"
+                             Click="changeValue"
                          />
-                </StackPanel>
+                  </Grid>
+
+                </Grid>
 
 
               </Grid>
@@ -224,14 +241,6 @@
                   <!-- Buttons + numeric -->
                 </Grid.RowDefinitions>
 
-                <!-- Three columns: minus button, numeric text, plus button -->
-                <Grid.ColumnDefinitions>
-                  <ColumnDefinition Width="Auto"/>
-                  <ColumnDefinition Width="Auto"/>
-                  <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-
-                <!-- Top label (spans all 3 columns) -->
                 <TextBlock Grid.Row="0" Grid.ColumnSpan="3"
                            Text="PUMP-ON DELAY AFTER PRE-HEATING"
                            TextWrapping="Wrap"
@@ -239,41 +248,58 @@
                            Foreground="#666666"
                            FontSize="15" Width="142" Margin="0,-5,0,0"
                            TextAlignment="Center"/>
-                <StackPanel Orientation="Horizontal" Grid.Row="2">
-                  <!-- Minus button -->
-                  <Button  Grid.Column="0"
-                         Content="–"
-                         Width="32" Height="32"
-                         Background="#E6E6E6"
-                         BorderThickness="0"
-                         CornerRadius="16"
-                         Foreground="#af196f"
-                         FontSize="25"
-                           FontWeight="Normal"
+                <Grid RowDefinitions="*" Grid.Row="2" >
+                  <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto">
+                    <!-- Minus button -->
+                    <Button  Grid.Column="0"
+                           Content="–"
+                           Width="32" Height="32"
+                           Background="#E6E6E6"
+                           BorderThickness="0"
+                           CornerRadius="16"
+                           Foreground="#af196f"
+                           FontSize="25"
+                             FontWeight="Normal"
+                             Click="changeValue"
                          />
 
-                  <!-- Numeric text -->
-                  <TextBlock  Grid.Column="1"
-                        Text="140 S"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        FontSize="23.5"
-                        FontWeight="Normal"
-                        Foreground="#231F20"
-                        Margin="16,0"/>
+                    <StackPanel 
+                      Grid.Column="1"
+                      Orientation="Horizontal" HorizontalAlignment="Center">
+                      <!-- Numeric text -->
+                      <TextBlock x:Name="pumbDelay" Grid.Column="1"
+                            Text="140"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            FontSize="23.5"
+                            FontWeight="Normal"
+                            Foreground="#231F20"
+                            Margin="16,0,0,0"/>
+                      <TextBlock  Grid.Column="1"
+                         Text=" S"
+                         HorizontalAlignment="Center"
+                         VerticalAlignment="Center"
+                         FontSize="23.5"
+                         FontWeight="Normal"
+                         Foreground="#231F20"
+                         Margin="0,0,16,0"/>
+                    </StackPanel>
 
-                  <!-- Plus button -->
-                  <Button  Grid.Column="0"
-                      Content="+"
-                      Width="32" Height="32"
-                      Background="#E6E6E6"
-                      BorderThickness="0"
-                      CornerRadius="16"
-                      Foreground="#af196f"
-                      FontSize="25"
-                        FontWeight="Normal"
+
+                    <!-- Plus button -->
+                    <Button  Grid.Column="2"
+                        Content="+"
+                        Width="32" Height="32"
+                        Background="#E6E6E6"
+                        BorderThickness="0"
+                        CornerRadius="16"
+                        Foreground="#af196f"
+                        FontSize="25"
+                          FontWeight="Normal"
+                             Click="changeValue"
                          />
-                </StackPanel>
+                  </Grid>
+                </Grid>
 
 
               </Grid>
@@ -301,14 +327,6 @@
                   <!-- Buttons + numeric -->
                 </Grid.RowDefinitions>
 
-                <!-- Three columns: minus button, numeric text, plus button -->
-                <Grid.ColumnDefinitions>
-                  <ColumnDefinition Width="Auto"/>
-                  <ColumnDefinition Width="Auto"/>
-                  <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-
-                <!-- Top label (spans all 3 columns) -->
                 <TextBlock Grid.Row="0" Grid.ColumnSpan="3"
                            Text="MIXER-ON DELAY AFTER PRE-HEATING"
                            TextWrapping="Wrap"
@@ -316,43 +334,56 @@
                            Foreground="#666666"
                            FontSize="15" Width="142" Margin="0,-5,0,0"
                            TextAlignment="Center"/>
-                <StackPanel Orientation="Horizontal" Grid.Row="2">
-                  <!-- Minus button -->
-                  <Button  Grid.Column="0"
-                         Content="–"
-                         Width="32" Height="32"
-                         Background="#E6E6E6"
-                         BorderThickness="0"
-                         CornerRadius="16"
-                         Foreground="#af196f"
-                         FontSize="25"
-                           FontWeight="Normal"
+                <Grid RowDefinitions="*" Grid.Row="2">
+                  <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto">
+                    <!-- Minus button -->
+                    <Button  Grid.Column="0"
+                           Content="–"
+                           Width="32" Height="32"
+                           Background="#E6E6E6"
+                           BorderThickness="0"
+                           CornerRadius="16"
+                           Foreground="#af196f"
+                           FontSize="25"
+                             FontWeight="Normal"
+                             Click="changeValue"
                          />
 
-                  <!-- Numeric text -->
-                  <TextBlock  Grid.Column="1"
-                        Text="120 S"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        FontSize="23.5"
-                        FontWeight="Normal"
-                        Foreground="#231F20"
-                        Margin="16,0"/>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center">
+                      <!-- Numeric text -->
+                      <TextBlock x:Name="mixerDelay" Grid.Column="1"
+                            Text="120"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            FontSize="23.5"
+                            FontWeight="Normal"
+                            Foreground="#231F20"
+                            Margin="16,0,0,0"/>
+                      <TextBlock  Grid.Column="1"
+                            Text=" S"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            FontSize="23.5"
+                            FontWeight="Normal"
+                            Foreground="#231F20"
+                            Margin="0,0,16,0"/>
+                    </StackPanel>
 
-                  <!-- Plus button -->
-                  <Button  Grid.Column="0"
-                      Content="+"
-                      Width="32" Height="32"
-                      Background="#E6E6E6"
-                      BorderThickness="0"
-                      CornerRadius="16"
-                      Foreground="#af196f"
-                      FontSize="25"
-                        FontWeight="Normal"
+
+                    <!-- Plus button -->
+                    <Button  Grid.Column="2"
+                        Content="+"
+                        Width="32" Height="32"
+                        Background="#E6E6E6"
+                        BorderThickness="0"
+                        CornerRadius="16"
+                        Foreground="#af196f"
+                        FontSize="25"
+                          FontWeight="Normal"
+                             Click="changeValue"
                          />
-                </StackPanel>
-
-
+                  </Grid>
+                </Grid>
               </Grid>
             </Border>
           </StackPanel>
@@ -401,14 +432,6 @@
                       <!-- Buttons + numeric -->
                     </Grid.RowDefinitions>
 
-                    <!-- Three columns: minus button, numeric text, plus button -->
-                    <Grid.ColumnDefinitions>
-                      <ColumnDefinition Width="Auto"/>
-                      <ColumnDefinition Width="Auto"/>
-                      <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-
-                    <!-- Top label (spans all 3 columns) -->
                     <TextBlock Grid.Row="0" Grid.ColumnSpan="3"
                                Text="PRE-POURING PAUSE"
                                TextWrapping="Wrap"
@@ -416,42 +439,56 @@
                                Foreground="#666666"
                                FontSize="15" Width="142" Margin="0,-5,0,0"
                                TextAlignment="Center"/>
-                    <StackPanel Orientation="Horizontal" Grid.Row="2">
-                      <!-- Minus button -->
-                      <Button  Grid.Column="0"
-                             Content="–"
-                             Width="32" Height="32"
-                             Background="#E6E6E6"
-                             BorderThickness="0"
-                             CornerRadius="16"
-                             Foreground="#af196f"
-                             FontSize="25"
-                               FontWeight="Normal"
+                    <Grid RowDefinitions="*" Grid.Row="2">
+                      <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto">
+                        <!-- Minus button -->
+                        <Button  Grid.Column="0"
+                               Content="–"
+                               Width="32" Height="32"
+                               Background="#E6E6E6"
+                               BorderThickness="0"
+                               CornerRadius="16"
+                               Foreground="#af196f"
+                               FontSize="25"
+                                 FontWeight="Normal"
+                                 Click="changeValue"
                          />
-
-                      <!-- Numeric text -->
-                      <TextBlock  Grid.Column="1"
-                            Text="40 S"
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center">
+                          <!-- Numeric text -->
+                          <TextBlock  x:Name="pouringPause" Grid.Column="1"
+                                Text="40"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                FontSize="23.5"
+                                FontWeight="Normal"
+                                Foreground="#231F20"
+                                Margin="16,0,0,0"/>
+                          <TextBlock  Grid.Column="1"
+                            Text=" S"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center"
                             FontSize="23.5"
                             FontWeight="Normal"
                             Foreground="#231F20"
-                            Margin="16,0"/>
+                            Margin="0,0,16,0"/>
+                        </StackPanel>
 
-                      <!-- Plus button -->
-                      <Button  Grid.Column="0"
-                          Content="+"
-                          Width="32" Height="32"
-                          Background="#E6E6E6"
-                          BorderThickness="0"
-                          CornerRadius="16"
-                          Foreground="#af196f"
-                          FontSize="25"
-                            FontWeight="Normal"
+
+
+                        <!-- Plus button -->
+                        <Button  Grid.Column="2"
+                            Content="+"
+                            Width="32" Height="32"
+                            Background="#E6E6E6"
+                            BorderThickness="0"
+                            CornerRadius="16"
+                            Foreground="#af196f"
+                            FontSize="25"
+                              FontWeight="Normal"
+                                 Click="changeValue"
                          />
-                    </StackPanel>
-
+                      </Grid>
+                    </Grid>
 
                   </Grid>
                 </Border>
@@ -482,15 +519,6 @@
                       <RowDefinition Height="Auto" />
                       <!-- Buttons + numeric -->
                     </Grid.RowDefinitions>
-
-                    <!-- Three columns: minus button, numeric text, plus button -->
-                    <Grid.ColumnDefinitions>
-                      <ColumnDefinition Width="Auto"/>
-                      <ColumnDefinition Width="Auto"/>
-                      <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-
-                    <!-- Top label (spans all 3 columns) -->
                     <TextBlock Grid.Row="0" Grid.ColumnSpan="3"
                                Text="POST-HEATING PAUSE"
                                TextWrapping="Wrap"
@@ -498,41 +526,57 @@
                                Foreground="#666666"
                                FontSize="15" Width="142" Margin="0,-5,0,0"
                                TextAlignment="Center"/>
-                    <StackPanel Orientation="Horizontal" Grid.Row="2">
-                      <!-- Minus button -->
-                      <Button  Grid.Column="0"
-                             Content="–"
-                             Width="32" Height="32"
-                             Background="#E6E6E6"
-                             BorderThickness="0"
-                             CornerRadius="16"
-                             Foreground="#af196f"
-                             FontSize="25"
-                               FontWeight="Normal"
+                    <Grid RowDefinitions="*" Grid.Row="2">
+                      <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto">
+                        <!-- Minus button -->
+                        <Button  Grid.Column="0"
+                               Content="–"
+                               Width="32" Height="32"
+                               Background="#E6E6E6"
+                               BorderThickness="0"
+                               CornerRadius="16"
+                               Foreground="#af196f"
+                               FontSize="25"
+                                 FontWeight="Normal"
+                                 Click="changeValue"
                          />
 
-                      <!-- Numeric text -->
-                      <TextBlock  Grid.Column="1"
-                            Text="10 S"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Center"
-                            FontSize="23.5"
-                            FontWeight="Normal"
-                            Foreground="#231F20"
-                            Margin="16,0"/>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center">
+                          <!-- Numeric text -->
+                          <TextBlock  x:Name="heatingPause" Grid.Column="1"
+                                Text="10"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                FontSize="23.5"
+                                FontWeight="Normal"
+                                Foreground="#231F20"
+                                Margin="16,0,0,0"/>
+                          <TextBlock  Grid.Column="1"
+                          Text=" S"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Center"
+                          FontSize="23.5"
+                          FontWeight="Normal"
+                          Foreground="#231F20"
+                          Margin="0,0,16,0"/>
+                        </StackPanel>
 
-                      <!-- Plus button -->
-                      <Button  Grid.Column="0"
-                          Content="+"
-                          Width="32" Height="32"
-                          Background="#E6E6E6"
-                          BorderThickness="0"
-                          CornerRadius="16"
-                          Foreground="#af196f"
-                          FontSize="25"
-                            FontWeight="Normal"
+
+                        <!-- Plus button -->
+                        <Button  Grid.Column="2"
+                            Content="+"
+                            Width="32" Height="32"
+                            Background="#E6E6E6"
+                            BorderThickness="0"
+                            CornerRadius="16"
+                            Foreground="#af196f"
+                            FontSize="25"
+                              FontWeight="Normal"
+                                 Click="changeValue"
                          />
-                    </StackPanel>
+                      </Grid>
+                    </Grid>
+            
 
 
                   </Grid>
@@ -571,14 +615,6 @@
                   <!-- Buttons + numeric -->
                 </Grid.RowDefinitions>
 
-                <!-- Three columns: minus button, numeric text, plus button -->
-                <Grid.ColumnDefinitions>
-                  <ColumnDefinition Width="Auto"/>
-                  <ColumnDefinition Width="Auto"/>
-                  <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-
-                <!-- Top label (spans all 3 columns) -->
                 <TextBlock Grid.Row="0" Grid.ColumnSpan="3"
                            Text="POST-COOLING PAUSE"
                            TextWrapping="Wrap"
@@ -586,46 +622,58 @@
                            Foreground="#666666"
                            FontSize="15" Width="142" Margin="0,-5,0,0"
                            TextAlignment="Center"/>
-                <StackPanel Orientation="Horizontal" Grid.Row="2">
-                  <!-- Minus button -->
-                  <Button  Grid.Column="0"
-                         Content="–"
-                         Width="32" Height="32"
-                         Background="#E6E6E6"
-                         BorderThickness="0"
-                         CornerRadius="16"
-                         Foreground="#af196f"
-                         FontSize="25"
+                <Grid Grid.Row="2" RowDefinitions="*">
+                  <Grid Grid.Row="0" ColumnDefinitions="*,Auto,*">
+                    <!-- Minus button -->
+                    <Button  Grid.Column="0"
+                           Content="–"
+                           Width="32" Height="32"
+                           Background="#E6E6E6"
+                           BorderThickness="0"
+                           CornerRadius="16"
+                           Foreground="#af196f"
+                           FontSize="25"
+                             FontWeight="Normal"
+                             Click="changeValue"
+                         />
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center">
+                      <!-- Numeric text -->
+                      <TextBlock x:Name="coolingPause" Grid.Column="1"
+                            Text="20"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            FontSize="23.5"
+                            FontWeight="Normal"
+                            Foreground="#231F20"
+                            Margin="16,0,0,0"/>
+                      <TextBlock  Grid.Column="1"
+                           Text=" S"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           FontSize="23.5"
                            FontWeight="Normal"
+                           Foreground="#231F20"
+                           Margin="0,0,16,0"/>
+
+                    </StackPanel>
+
+                    <!-- Plus button -->
+                    <Button  Grid.Column="2"
+                        Content="+"
+                        Width="32" Height="32"
+                        Background="#E6E6E6"
+                        BorderThickness="0"
+                        CornerRadius="16"
+                        Foreground="#af196f"
+                        FontSize="25"
+                          FontWeight="Normal"
+                             Click="changeValue"
                          />
-
-                  <!-- Numeric text -->
-                  <TextBlock  Grid.Column="1"
-                        Text="20 S"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        FontSize="23.5"
-                        FontWeight="Normal"
-                        Foreground="#231F20"
-                        Margin="16,0"/>
-
-                  <!-- Plus button -->
-                  <Button  Grid.Column="0"
-                      Content="+"
-                      Width="32" Height="32"
-                      Background="#E6E6E6"
-                      BorderThickness="0"
-                      CornerRadius="16"
-                      Foreground="#af196f"
-                      FontSize="25"
-                        FontWeight="Normal"
-                         />
-                </StackPanel>
-
-
+                  </Grid>
+                </Grid>
               </Grid>
             </Border>
-            <!--second card-->
 
           </StackPanel>
         </Grid>

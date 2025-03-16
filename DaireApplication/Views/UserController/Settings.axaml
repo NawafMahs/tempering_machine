@@ -3,7 +3,8 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              Width="1200"
-             Height="650"
+             Height="620"
+             Background="#b3b3b3"
              x:Class="DaireApplication.Settings" FontFamily="Helvetica"  >
   <Grid RowDefinitions="*">
     <!-- Main Area-->
@@ -48,15 +49,22 @@
                 <StackPanel  Width="150" Height="90">
                   <Label  CornerRadius="25"  FontSize="15.5"
                  FontWeight="Normal" Foreground="#8D8D8D" HorizontalContentAlignment="Center" >TANK TEMP</Label>
-                  <Label FontSize="47" FontWeight="Normal" HorizontalContentAlignment="Center" Margin="0,-5,0,0"  >45°C</Label>
+                  <StackPanel 
+                    Orientation="Horizontal"
+                    Margin="0,-5,0,0"
+                    HorizontalAlignment="Center">
+                    <Label x:Name="TankTempValue" FontSize="47" FontWeight="Normal">45</Label>
+                    <Label FontSize="47" FontWeight="Normal" >°C</Label>
+                  </StackPanel>
+                  
                 </StackPanel>
               </Button>
             </StackPanel>
             <!--Mixer  -->
             <StackPanel Orientation="Horizontal"   >
            
-              <Button Click="toggelOnOffClick"  CornerRadius="10"  Margin="10" >
-                <StackPanel>
+              <Button x:Name="mixerBtn"  CornerRadius="10"  Margin="10" >
+                <StackPanel x:Name="MixerSP">
                   <Label FontSize="15.5" FontWeight="Normal"  HorizontalContentAlignment="Center" Foreground="#8D8D8D">MIXER</Label>
                   <Label FontSize="47" FontWeight="Normal" HorizontalContentAlignment="Center" Foreground="#231F20" Margin="0,-15,0,0">OFF</Label>
                   <!-- Underline -->
@@ -65,14 +73,27 @@
               </Button>
             </StackPanel>
             <!--Recipe Setting  -->
-            <StackPanel Orientation="Horizontal"  >
+            <StackPanel Orientation="Horizontal" x:Name="recipeSettings" >
  
               <Button  CornerRadius="10" Margin="10" >
                 <StackPanel Spacing="-7">
                   <Label FontSize="15"  HorizontalContentAlignment="Center" Foreground="#AF196F"  Margin="0,0,0,1">RECIPE SETTINGS</Label>
-                  <Label FontSize="15" FontWeight="Normal" HorizontalContentAlignment="Center" Foreground="#000000">Heating: 47.0 °C</Label>
-                  <Label FontSize="15" FontWeight="Normal" HorizontalContentAlignment="Center" Foreground="#000000">Pouring: 47.0 °C</Label>
-                  <Label FontSize="15" FontWeight="Normal"  HorizontalContentAlignment="Center" Foreground="#000000">Cooling: 47.0 °C</Label>
+                  <StackPanel Orientation="Horizontal">
+                    <Label FontSize="15" FontWeight="Normal" HorizontalContentAlignment="Center" Foreground="#000000">Heating:</Label>
+                    <Label x:Name="heatingValue" FontSize="15" FontWeight="Normal" HorizontalContentAlignment="Center" Foreground="#000000">47.0</Label>
+                    <Label FontSize="15" FontWeight="Normal" HorizontalContentAlignment="Center" Foreground="#000000">°C</Label>
+                  </StackPanel>
+
+                  <StackPanel Orientation="Horizontal">
+                    <Label FontSize="15" FontWeight="Normal" HorizontalContentAlignment="Center" Foreground="#000000">Pouring:</Label>
+                    <Label x:Name="pouringValue" FontSize="15" FontWeight="Normal" HorizontalContentAlignment="Center" Foreground="#000000">47.0</Label>
+                    <Label FontSize="15" FontWeight="Normal" HorizontalContentAlignment="Center" Foreground="#000000">°C</Label>
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal">
+                    <Label FontSize="15" FontWeight="Normal" HorizontalContentAlignment="Center" Foreground="#000000">Cooling:</Label>
+                    <Label x:Name="coolingValue" FontSize="15" FontWeight="Normal" HorizontalContentAlignment="Center" Foreground="#000000">47.0</Label>
+                    <Label FontSize="15" FontWeight="Normal" HorizontalContentAlignment="Center" Foreground="#000000">°C</Label>
+                  </StackPanel>
                 </StackPanel>
               </Button>
             </StackPanel>
@@ -88,7 +109,7 @@
 
                   <!-- Auto Mode Button -->
                   <Button Background="#E6E6E6" CornerRadius="5" HorizontalAlignment="Center" Padding="0" Width="130" Height="50" Click="PedalBtn">
-                    <StackPanel Width="130">
+                    <StackPanel Width="130" x:Name="PedalSP">
                       <TextBlock Text="AUTO" Foreground="#231F20" FontSize="26.5" FontWeight="Normal" HorizontalAlignment="Center"/>
                       <!-- Underline -->
                       <Rectangle Fill="#B01262" Height="5" Width="90" Margin="0,-3,0,0"/>
@@ -96,6 +117,7 @@
                   </Button>
 
 
+                
 
                   <StackPanel x:Name="PedalAutoContainer" >
                     <!-- Pedal On Time -->
@@ -110,24 +132,40 @@
 
                       </Style>
                     </StackPanel.Styles>
+
+                   
                     <TextBlock Text="PEDAL ON TIME" Foreground="Gray" FontSize="15" FontWeight="Normal" HorizontalAlignment="Center"/>
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10">
-                      <Button Content="−" Background="#E6E6E6" Foreground="#B01262"
-                              Width="35" Height="35" CornerRadius="18" FontSize="16"/>
-                      <TextBlock Text="4.0s" FontSize="23.5" FontWeight="Normal" Foreground="Black" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                      <Button Content="+" Background="#E6E6E6" Foreground="#B01262"
-                              Width="35" Height="35" CornerRadius="18" FontSize="16"/>
-                    </StackPanel>
+                    <Grid RowDefinitions="*" Margin="5,0">
+                      <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto">
+                        <Button Classes="PedalOn"  Grid.Column="0" Content="−" Background="#E6E6E6" Foreground="#B01262"
+        Width="35" Height="35" CornerRadius="18" FontSize="16"
+                  Click="adjustPedalTime"/>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center">
+                          <TextBlock x:Name="PedalOnTime" Text="4" FontSize="23.5" FontWeight="Normal" Foreground="Black" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                          <TextBlock Text="s" FontSize="23.5" FontWeight="Normal" Foreground="Black" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </StackPanel>
+
+                        <Button Classes="PedalOn"    Grid.Column="2" Content="+" Background="#E6E6E6" Foreground="#B01262"
+                                Width="35" Height="35" CornerRadius="18" FontSize="16" Click="adjustPedalTime"/>
+                      </Grid>
+                    </Grid>
 
                     <!-- Pedal Off Time -->
                     <TextBlock Text="PEDAL OFF TIME" Foreground="Gray" FontSize="15" FontWeight="Normal" HorizontalAlignment="Center"/>
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10">
-                      <Button Content="−" Background="#E6E6E6" Foreground="#B01262"
-                              Width="35" Height="35" CornerRadius="18" FontSize="16"/>
-                      <TextBlock Text="3.0s" FontSize="23.5" FontWeight="Normal" Foreground="Black" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                      <Button Content="+" Background="#E6E6E6" Foreground="#B01262"
-                              Width="35" Height="35" CornerRadius="18" FontSize="16"/>
-                    </StackPanel>
+                    <Grid RowDefinitions="*" Margin="5,0">
+                      <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto">
+                        <Button Classes="PedalOff" Grid.Column="0" Content="−" Background="#E6E6E6" Foreground="#B01262"
+        Width="35" Height="35" CornerRadius="18" FontSize="16" Click="adjustPedalTime"/>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center">
+                          <TextBlock x:Name="PedalOffTime" Text="4" FontSize="23.5" FontWeight="Normal" Foreground="Black" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                          <TextBlock Text=" s" FontSize="23.5" FontWeight="Normal" Foreground="Black" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </StackPanel>
+
+                        <Button Classes="PedalOff"  Grid.Column="2" Content="+" Background="#E6E6E6" Foreground="#B01262"
+                                Width="35" Height="35" CornerRadius="18" FontSize="16" Click="adjustPedalTime"/>
+                      </Grid>
+                    </Grid>
+
                   </StackPanel>
           
 
@@ -157,14 +195,20 @@
                 </Button.Styles>
                 <StackPanel>
                   <Label FontSize="14.5" FontWeight="Normal" HorizontalContentAlignment="Center" Foreground="#787878">FOUNTAIN TEMP</Label>
-                  <Label FontSize="47" Foreground="#262223" HorizontalContentAlignment="Center" VerticalAlignment="Center" Margin="0,-10,0,0">29°C</Label>
+                  <StackPanel 
+                    Orientation="Horizontal"
+                    Margin="0,-10,0,0" HorizontalAlignment="Center">
+                    <Label x:Name="FountainTempValue" FontSize="47" Foreground="#262223" VerticalAlignment="Center" >29</Label>
+                    <Label FontSize="47" Foreground="#262223" VerticalAlignment="Center" >°C</Label>
+                  </StackPanel>
+
                 </StackPanel>
               </Button>
               
 
             </StackPanel>
-            <Button Click="toggelOnOffClick" Margin="10" Content="on" Width="150" Height="90" CornerRadius="10">
-              <StackPanel >
+            <Button x:Name="fountainBtn" Margin="10" Content="on" Width="150" Height="90" CornerRadius="10">
+              <StackPanel x:Name="FountainSP">
                 <Label FontSize="15" FontWeight="Normal" HorizontalContentAlignment="Center" Foreground="#666666">FOUNTAIN</Label>
                 <Label FontSize="47" FontWeight="Normal" HorizontalContentAlignment="Center" Margin="0,-15,0,0" Foreground="#231F20">ON</Label>
                 <!-- Underline -->
@@ -175,8 +219,10 @@
               
             </Button>
 
-            <Button Click="toggelOnOffClick" Margin="10" Content="on" Width="150" Height="90" CornerRadius="10">
-              <StackPanel >
+            <!--MOLD HEATER-->
+            <Button x:Name="moldHeaterBtn"  Margin="10" Content="on" Width="150" Height="90" CornerRadius="10"
+                    Click="toggelOnOffClick">
+              <StackPanel x:Name="MoldHeaterSP">
                 <Label FontSize="15" FontWeight="Normal" HorizontalContentAlignment="Center" Foreground="#666666">MOLD HEATER</Label>
                 <Label FontSize="47" FontWeight="Normal" HorizontalContentAlignment="Center" Margin="0,-15,0,0" Foreground="#231F20">ON</Label>
                 <!-- Underline -->
@@ -186,9 +232,10 @@
 
 
             </Button>
-            
-            <Button Click="toggelOnOffClick" Margin="10" Content="on" Width="150" Height="90" CornerRadius="10">
-              <StackPanel >
+            <!--Vibration-->
+            <Button x:Name="vibrationBtn"  Margin="10" Content="on" Width="150" Height="90" CornerRadius="10"
+                    Click="toggelOnOffClick">
+              <StackPanel x:Name="VibrationSP">
                 <Label FontSize="15" FontWeight="Normal" HorizontalContentAlignment="Center" Foreground="#666666">VIBRATION</Label>
                 <Label FontSize="47" FontWeight="Normal" HorizontalContentAlignment="Center" Margin="0,-15,0,0" Foreground="#231F20">ON</Label>
                 <!-- Underline -->
@@ -198,10 +245,12 @@
 
 
             </Button>
-            
-            <Button Click="toggelOnOffClick" Margin="10" Content="on" Width="150" Height="90" CornerRadius="10">
-              <StackPanel >
-                <Label FontSize="15" FontWeight="Normal" HorizontalContentAlignment="Center" Foreground="#666666">VIB. HEATER</Label>
+            <!--VIBHeater-->
+            <Button x:Name="vibHeaterBtn"  Margin="10" Content="on" Width="150" Height="90" CornerRadius="10"
+                    Click="toggelOnOffClick">
+              <StackPanel x:Name="VibHeaterSP">
+                <Label FontSize="15" FontWeight="Normal" HorizontalContentAlignment="Center" Foreground="#666666"
+                      >VIB. HEATER</Label>
                 <Label FontSize="47" FontWeight="Normal" HorizontalContentAlignment="Center" Margin="0,-15,0,0" Foreground="#231F20">ON</Label>
                 <!-- Underline -->
                 <Rectangle Fill="#B01262" Height="5" Width="110" Margin="0,-15,0,0"></Rectangle>
