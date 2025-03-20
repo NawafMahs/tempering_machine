@@ -15,6 +15,10 @@ namespace DaireApplication
         public static void Main(string[] args) => BuildAvaloniaApp()
             .StartWithClassicDesktopLifetime(args);
         public static UserTable? currentUser;
+
+        public static int pouringMinTemp = -5;
+        public static int absoluteMaxTemp = 70;
+        public static int absoluteMinTemp = -10;
         // Avalonia configuration, don't remove; also used by visual designer.
         public static AppBuilder BuildAvaloniaApp()
             => AppBuilder.Configure<App>()

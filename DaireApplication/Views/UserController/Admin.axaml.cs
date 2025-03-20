@@ -18,15 +18,69 @@ public partial class Admin : UserControl
     public Admin()
     {
         InitializeComponent();
+        _machine=new MachineTable();
+        _machine=_machine.ReadMachine();
     }
     private void changeValue(object? sender, RoutedEventArgs e)
     {
-        if (sender is Button button)
+            if (sender is Button button)
         {
-            if (button.Content=="-")
+
+            MachineTable data = new MachineTable();
+            data.Id=_machine.Id;
+           var gridParent= button.Parent as Grid;
+            var stack = gridParent.Children[1] as StackPanel;
+            var targetText= stack.Children[0] as TextBlock; 
+
+            if (button.Content== "–")
             {
+                if (int.Parse(targetText.Text)>0)
+                {
+                    targetText.Text = (int.Parse(targetText.Text) - 1).ToString();
+                 
+                }
+            }
+            else if (button.Content=="+")
+            {
+                targetText.Text = (int.Parse(targetText.Text) + 1).ToString();
 
             }
+            if (gridParent.Tag.ToString() == "pmt")
+            {
+                data.PumbMaxHeat = int.Parse(targetText.Text);
+                _machine.UpdateMachine(data);
+            }
+            if (gridParent.Tag.ToString() == "tmt")
+            {
+                data.TankMaxHeat = int.Parse(targetText.Text);
+                _machine.UpdateMachine(data);
+            }
+            if (gridParent.Tag.ToString() == "pd")
+            {
+                data.PumbDelay = int.Parse(targetText.Text);
+                _machine.UpdateMachine(data);
+            }
+            if (gridParent.Tag.ToString() == "md")
+            {
+                data.MixerDelay = int.Parse(targetText.Text);
+                _machine.UpdateMachine(data);
+            }
+            if (gridParent.Tag.ToString() == "pouring")
+            {
+                data.PouringDelay = int.Parse(targetText.Text);
+                _machine.UpdateMachine(data);
+            }
+            if (gridParent.Tag.ToString() == "cooling")
+            {
+                data.CoolingDelay = int.Parse(targetText.Text);
+                _machine.UpdateMachine(data);
+            }
+            if (gridParent.Tag.ToString() == "heating")
+            {
+                data.HeatingDelay = int.Parse(targetText.Text);
+                _machine.UpdateMachine(data);
+            }
+            _mainWindow._machine = _machine.ReadMachine();
         }
 
     }

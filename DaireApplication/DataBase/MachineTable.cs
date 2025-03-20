@@ -1,8 +1,10 @@
 ﻿using AvaloniaApplication1.DataBase;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -10,7 +12,6 @@ namespace DaireApplication.DataBase
 {
     public class MachineTable
     {
-
         public int Id { get; set; }
         public float TankMaxHeat { get; set; } = 0;
         public float PumbMaxHeat { get; set; } = 0;
@@ -56,6 +57,71 @@ namespace DaireApplication.DataBase
             else
             {
                 return null;
+            }
+        }
+
+        public bool UpdateMachine(MachineTable updatedMachine)
+        {
+            string filePath = "Machine.csv";
+
+            if (!File.Exists(filePath))
+                return false;
+
+            string[] lines = File.ReadAllLines(filePath);
+            bool machineFound = false;
+
+            for (int i = 1; i < lines.Length; i++)
+            {
+                string[] columns = lines[i].Split(',');
+
+                if (columns.Length < 8)
+                    continue;
+
+                if (int.Parse(columns[0]) == updatedMachine.Id)
+                {
+                    if (updatedMachine.TankMaxHeat != default(float))
+                    {
+                        columns[1] = updatedMachine.TankMaxHeat.ToString(CultureInfo.InvariantCulture);
+                    }
+                    if (updatedMachine.PumbMaxHeat != default(float))
+                    {
+                        columns[2] = updatedMachine.PumbMaxHeat.ToString(CultureInfo.InvariantCulture);
+                    }
+                    if (updatedMachine.PumbDelay != default(int))
+                    {
+                        columns[3] = updatedMachine.PumbDelay.ToString();
+                    }
+                    if (updatedMachine.MixerDelay != default(int))
+                    {
+                        columns[4] = updatedMachine.MixerDelay.ToString();
+                    }
+                    if (updatedMachine.HeatingDelay != default(int))
+                    {
+                        columns[5] = updatedMachine.HeatingDelay.ToString();
+                    }
+                    if (updatedMachine.CoolingDelay != default(int))
+                    {
+                        columns[6] = updatedMachine.CoolingDelay.ToString();
+                    }
+                    if (updatedMachine.PouringDelay != default(int))
+                    {
+                        columns[7] = updatedMachine.PouringDelay.ToString();
+                    }
+
+                    lines[i] = string.Join(",", columns);
+                    machineFound = true;
+                    break;
+                }
+            }
+
+            if (machineFound)
+            {
+                File.WriteAllLines(filePath, lines);
+                return true;
+            }
+            else
+            {
+                return false;
             }
         }
     }

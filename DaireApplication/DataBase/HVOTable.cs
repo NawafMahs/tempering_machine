@@ -119,5 +119,43 @@ namespace DaireApplication.DataBase
             return hvoList.FirstOrDefault(h => h.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
         }
 
+        public bool DeleteBitNumberFromHVO(int bitNumber)
+        {
+            string filePath = "HVO.csv";
+            if (!File.Exists(filePath))
+                return false;
+
+            List<HVOTable> hvoList = ReadHVORecords();
+            // Find the first record whose bitNumbers contains the specified bit number.
+            HVOTable record = hvoList.FirstOrDefault(h => h.bitNumbers != null && h.bitNumbers.Contains(bitNumber));
+
+            if (record != null)
+            {
+                // Remove the bit number from the record's list.
+                record.bitNumbers.Remove(bitNumber);
+
+                // Read the header from the original file.
+                string header;
+                using (StreamReader sr = new StreamReader(filePath))
+                {
+                    header = sr.ReadLine();
+                }
+
+                // Write the header and all updated records back to the file.
+                using (StreamWriter writer = new StreamWriter(filePath))
+                {
+                    writer.WriteLine(header);
+                    foreach (var hvo in hvoList)
+                    {
+                        string bitNumbersStr = hvo.bitNumbers != null ? string.Join(";", hvo.bitNumbers) : "";
+                        writer.WriteLine($"{hvo.Id},{hvo.Name},{bitNumbersStr},{hvo.RegisterAddress}");
+                    }
+                }
+                return true;
+            }
+            return false;
+        }
+
+
     }
 }

@@ -7,48 +7,36 @@
              Width="1280" Height="620">
 
   <UserControl.Styles>
-    <!-- Style for ComboBox with no visible arrow -->
     <Style Selector="ComboBox.noArrow">
       <Setter Property="Template">
         <ControlTemplate TargetType="ComboBox">
           <Grid>
-      
             <ToggleButton x:Name="PART_Button"
                           Focusable="False"
                           ClickMode="Press"
                           IsChecked="{Binding IsDropDownOpen, 
-                                              RelativeSource={RelativeSource TemplatedParent}, 
-                                              Mode=TwoWay}"
+                                            RelativeSource={RelativeSource TemplatedParent}, 
+                                            Mode=TwoWay}"
                           Background="#E6E6E6"
                           Width="210" Height="40">
               <Border Background="#E6E6E6"
-                      
                       CornerRadius="8"
-                      Padding="0,0"
-                      
-                      >
-                <!-- Display the selected item in pink/magenta, centered, bold -->
+                      Padding="0,0">
                 <ContentPresenter x:Name="PART_SelectionBoxPresenter"
                                   Content="{TemplateBinding SelectionBoxItem}"
                                   HorizontalAlignment="Center"
                                   VerticalAlignment="Center"
-                                  FontSize="22.5"
-                                  Foreground="#000000"
-                                 />
+                                  FontSize="20"
+                                  Foreground="#af196f"/>
               </Border>
             </ToggleButton>
 
-            <!-- 
-              PART_Popup is also required. We bind IsOpen to IsDropDownOpen 
-              on the TemplatedParent, again with Mode=TwoWay.
-            -->
             <Popup x:Name="PART_Popup"
                    PlacementTarget="{Binding #PART_Button}"
                    Placement="Bottom"
                    IsOpen="{Binding IsDropDownOpen, 
-                                    RelativeSource={RelativeSource TemplatedParent}, 
-                                    Mode=TwoWay}"
-                   >
+                                  RelativeSource={RelativeSource TemplatedParent}, 
+                                  Mode=TwoWay}">
               <Border Background="White"
                       BorderBrush="Gray"
                       BorderThickness="1">
@@ -61,7 +49,28 @@
         </ControlTemplate>
       </Setter>
     </Style>
+
+    <Style Selector="TextBlock.lbl">
+      <Setter Property="Foreground" Value="#000000"/>
+    </Style>
+    <Style Selector="ComboBoxItem">
+      <Setter Property="Foreground" Value="Black"/>
+      <Setter Property="Background" Value="Transparent"/>
+    </Style>
+
+    <Style Selector="ComboBoxItem:selectable:checked">
+      <Setter Property="Foreground" Value="#af196f"/>
+    </Style>
+
+    <Style Selector="ComboBoxItem:pointerover">
+      <Setter Property="Foreground" Value="#af196f"/>
+      <Setter Property="Background" Value="Transparent"/>
+    </Style>
+    
   </UserControl.Styles>
+
+
+
   <Grid RowDefinitions="*">
     <Border Padding="5">
       <Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,Auto,*">
@@ -77,7 +86,7 @@
               <!--line-->
               <StackPanel Orientation="Horizontal">
                 <Border Width="85" Height="40" Background="#E6E6E6"  CornerRadius="5">
-                  <TextBlock FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">IN-1
+                  <TextBlock Classes="lbl" FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">IN-1
                   </TextBlock>
                 </Border>
                 <Image Source="/Assets/greenPlug.png" Width="50" Height="20"></Image>
@@ -93,7 +102,7 @@
               <!--line-->
               <StackPanel Orientation="Horizontal">
                 <Border Width="85" Height="40" Background="#E6E6E6" CornerRadius="5">
-                  <TextBlock FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
+                  <TextBlock Classes="lbl" FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
                     IN-2
                   </TextBlock>
                 </Border>
@@ -109,7 +118,7 @@
               <!--line-->
               <StackPanel Orientation="Horizontal">
                 <Border Width="85" Height="40" Background="#E6E6E6" CornerRadius="5">
-                  <TextBlock FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
+                  <TextBlock Classes="lbl" FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
                     IN-3
                   </TextBlock>
                 </Border>
@@ -125,7 +134,7 @@
               <!--line-->
               <StackPanel Orientation="Horizontal">
                 <Border Width="85" Height="40" Background="#E6E6E6" CornerRadius="5">
-                  <TextBlock FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
+                  <TextBlock Classes="lbl" FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
                     IN-4
                   </TextBlock>
                 </Border>
@@ -141,7 +150,7 @@
               <!--line-->
               <StackPanel Orientation="Horizontal">
                 <Border Width="85" Height="40" Background="#E6E6E6" CornerRadius="5">
-                  <TextBlock FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
+                  <TextBlock Classes="lbl" FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
                     IN-5
                   </TextBlock>
                 </Border>
@@ -157,7 +166,7 @@
               <!--line-->
               <StackPanel Orientation="Horizontal">
                 <Border Width="85" Height="40" Background="#E6E6E6" CornerRadius="5">
-                  <TextBlock FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
+                  <TextBlock Classes="lbl" FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
                     IN-6
                   </TextBlock>
                 </Border>
@@ -176,7 +185,7 @@
               <!--line-->
               <StackPanel Orientation="Horizontal">
                 <Border Width="85" Height="40" Background="#E6E6E6"  CornerRadius="5">
-                  <TextBlock FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
+                  <TextBlock Classes="lbl" FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
                     LOV-1
                   </TextBlock>
                 </Border>
@@ -193,7 +202,7 @@
               <!--line-->
               <StackPanel Orientation="Horizontal">
                 <Border Width="85" Height="40" Background="#E6E6E6"  CornerRadius="5">
-                  <TextBlock FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
+                  <TextBlock Classes="lbl" FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
                     LOV-2
                   </TextBlock>
                 </Border>
@@ -210,7 +219,7 @@
               <!--line-->
               <StackPanel Orientation="Horizontal">
                 <Border Width="85" Height="40" Background="#E6E6E6"  CornerRadius="5">
-                  <TextBlock FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
+                  <TextBlock Classes="lbl" FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
                     LOV-3
                   </TextBlock>
                 </Border>
@@ -227,7 +236,7 @@
               <!--line-->
               <StackPanel Orientation="Horizontal">
                 <Border Width="85" Height="40" Background="#E6E6E6"  CornerRadius="5">
-                  <TextBlock FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
+                  <TextBlock Classes="lbl" FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
                     LOV-4
                   </TextBlock>
                 </Border>
@@ -244,7 +253,7 @@
               <!--line-->
               <StackPanel Orientation="Horizontal">
                 <Border Width="85" Height="40" Background="#E6E6E6"  CornerRadius="5">
-                  <TextBlock FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
+                  <TextBlock Classes="lbl" FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
                     LOV-5
                   </TextBlock>
                 </Border>
@@ -261,7 +270,7 @@
               <!--line-->
               <StackPanel Orientation="Horizontal">
                 <Border Width="85" Height="40" Background="#E6E6E6"  CornerRadius="5">
-                  <TextBlock FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
+                  <TextBlock Classes="lbl" FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
                     LOV-6
                   </TextBlock>
                 </Border>
@@ -292,7 +301,7 @@
               <!--line-->
               <StackPanel Orientation="Horizontal">
                 <Border Width="85" Height="40" Background="#E6E6E6"  CornerRadius="5">
-                  <TextBlock FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
+                  <TextBlock Classes="lbl" FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
                     T-1
                   </TextBlock>
                 </Border>
@@ -310,7 +319,7 @@
               <!--line-->
               <StackPanel Orientation="Horizontal">
                 <Border Width="85" Height="40" Background="#E6E6E6"  CornerRadius="5">
-                  <TextBlock FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
+                  <TextBlock Classes="lbl" FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
                     T-2
                   </TextBlock>
                 </Border>
@@ -328,7 +337,7 @@
               <!--line-->
               <StackPanel Orientation="Horizontal">
                 <Border Width="85" Height="40" Background="#E6E6E6"  CornerRadius="5">
-                  <TextBlock FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
+                  <TextBlock Classes="lbl" FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
                     T-3
                   </TextBlock>
                 </Border>
@@ -346,7 +355,7 @@
               <!--line-->
               <StackPanel Orientation="Horizontal">
                 <Border Width="85" Height="40" Background="#E6E6E6"  CornerRadius="5">
-                  <TextBlock FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
+                  <TextBlock Classes="lbl" FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
                     T-4
                   </TextBlock>
                 </Border>
@@ -366,18 +375,19 @@
               <!--line-->
               <StackPanel Orientation="Horizontal">
                 <Border Width="85" Height="40" Background="#E6E6E6" CornerRadius="5">
-                  <TextBlock FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
+                  <TextBlock Classes="lbl" FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
                     HVO-1
                   </TextBlock>
                 </Border>
                 <Image Source="/Assets/orangePlug.png" Width="50" Height="20"></Image>
                 <!-- Apply the #PedalComboBox style by giving it that Name -->
-                <ComboBox Classes="noArrow"  Margin="0" SelectedIndex="0" Tag="0" SelectionChanged="HVOChanged">
-                  <ComboBoxItem Content="TANK HEATER"/>
-                  <ComboBoxItem Content="PUMP HEATER"/>
-                  <ComboBoxItem Content="MOLD HEATER"/>
-                  <ComboBoxItem Content="VIBRATION"/>
-                  <ComboBoxItem Content="PUMP"/>
+                <ComboBox Classes="noArrow HVO"  Margin="0"  Tag="0" SelectionChanged="HVOChanged">
+                  <ComboBoxItem Content="Vibrator"/>
+                  <ComboBoxItem Content="Compressor Water"/>
+                  <ComboBoxItem Content="Compressor"/>
+                  <ComboBoxItem Content="Pump Heater"/>
+                  <ComboBoxItem Content="Tank Heater Bottom"/> 
+                  <ComboBoxItem Content="Tank Heater Wall"/>
                   <ComboBoxItem Content="-"/>
                 </ComboBox>
 
@@ -385,19 +395,20 @@
               <!--line-->
               <StackPanel Orientation="Horizontal">
                 <Border Width="85" Height="40" Background="#E6E6E6" CornerRadius="5">
-                  <TextBlock FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
+                  <TextBlock Classes="lbl" FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
                     HVO-2
                   </TextBlock>
                 </Border>
                 <Image Source="/Assets/orangePlug.png" Width="50" Height="20"></Image>
                 <!-- Apply the #PedalComboBox style by giving it that Name -->
-                <ComboBox Classes="noArrow"  Margin="0" SelectedIndex="1" Tag="1"
+                <ComboBox Classes="noArrow HVO"  Margin="0"  Tag="1"
                        SelectionChanged="HVOChanged">
-                  <ComboBoxItem Content="TANK HEATER"/>
-                  <ComboBoxItem Content="PUMP HEATER"/>
-                  <ComboBoxItem Content="MOLD HEATER"/>
-                  <ComboBoxItem Content="VIBRATION"/>
-                  <ComboBoxItem Content="PUMP"/>
+                  <ComboBoxItem Content="Vibrator"/>
+                  <ComboBoxItem Content="Compressor Water"/>
+                  <ComboBoxItem Content="Compressor"/>
+                  <ComboBoxItem Content="Pump Heater"/>
+                  <ComboBoxItem Content="Tank Heater Bottom"/>
+                  <ComboBoxItem Content="Tank Heater Wall"/>
                   <ComboBoxItem Content="-"/>
                 </ComboBox>
 
@@ -406,18 +417,19 @@
               <!--line-->
               <StackPanel Orientation="Horizontal">
                 <Border Width="85" Height="40" Background="#E6E6E6" CornerRadius="5">
-                  <TextBlock FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
+                  <TextBlock Classes="lbl" FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
                     HVO-3
                   </TextBlock>
                 </Border>
                 <Image Source="/Assets/orangePlug.png" Width="50" Height="20"></Image>
                 <!-- Apply the #PedalComboBox style by giving it that Name -->
-                <ComboBox Classes="noArrow"  Margin="0" SelectedIndex="2" Tag="2" SelectionChanged="HVOChanged" >
-                  <ComboBoxItem Content="TANK HEATER"/>
-                  <ComboBoxItem Content="PUMP HEATER"/>
-                  <ComboBoxItem Content="MOLD HEATER"/>
-                  <ComboBoxItem Content="VIBRATION"/>
-                  <ComboBoxItem Content="PUMP"/>
+                <ComboBox Classes="noArrow HVO"  Margin="0"  Tag="2" SelectionChanged="HVOChanged" >
+                  <ComboBoxItem Content="Vibrator"/>
+                  <ComboBoxItem Content="Compressor Water"/>
+                  <ComboBoxItem Content="Compressor"/>
+                  <ComboBoxItem Content="Pump Heater"/>
+                  <ComboBoxItem Content="Tank Heater Bottom"/>
+                  <ComboBoxItem Content="Tank Heater Wall"/>
                   <ComboBoxItem Content="-"/>
                 </ComboBox>
 
@@ -425,18 +437,19 @@
               <!--line-->
               <StackPanel Orientation="Horizontal">
                 <Border Width="85" Height="40" Background="#E6E6E6" CornerRadius="5">
-                  <TextBlock FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
+                  <TextBlock Classes="lbl" FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
                     HVO-4
                   </TextBlock>
                 </Border>
                 <Image Source="/Assets/orangePlug.png" Width="50" Height="20"></Image>
                 <!-- Apply the #PedalComboBox style by giving it that Name -->
-                <ComboBox Classes="noArrow"  Margin="0" SelectedIndex="3"  Tag="3" SelectionChanged="HVOChanged">
-                  <ComboBoxItem Content="TANK HEATER"/>
-                  <ComboBoxItem Content="PUMP HEATER"/>
-                  <ComboBoxItem Content="MOLD HEATER"/>
-                  <ComboBoxItem Content="VIBRATION"/>
-                  <ComboBoxItem Content="PUMP"/>
+                <ComboBox Classes="noArrow HVO"  Margin="0"   Tag="3" SelectionChanged="HVOChanged">
+                  <ComboBoxItem Content="Vibrator"/>
+                  <ComboBoxItem Content="Compressor Water"/>
+                  <ComboBoxItem Content="Compressor"/>
+                  <ComboBoxItem Content="Pump Heater"/>
+                  <ComboBoxItem Content="Tank Heater Bottom"/>
+                  <ComboBoxItem Content="Tank Heater Wall"/>
                   <ComboBoxItem Content="-"/>
                 </ComboBox>
 
@@ -444,18 +457,19 @@
               <!--line-->
               <StackPanel Orientation="Horizontal">
                 <Border Width="85" Height="40" Background="#E6E6E6" CornerRadius="5">
-                  <TextBlock FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
+                  <TextBlock Classes="lbl" FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
                     HVO-5
                   </TextBlock>
                 </Border>
                 <Image Source="/Assets/orangePlug.png" Width="50" Height="20"></Image>
                 <!-- Apply the #PedalComboBox style by giving it that Name -->
-                <ComboBox Classes="noArrow"  Margin="0" SelectedIndex="4" Tag="4" SelectionChanged="HVOChanged">
-                  <ComboBoxItem Content="TANK HEATER"/>
-                  <ComboBoxItem Content="PUMP HEATER"/>
-                  <ComboBoxItem Content="MOLD HEATER"/>
-                  <ComboBoxItem Content="VIBRATION"/>
-                  <ComboBoxItem Content="PUMP"/>
+                <ComboBox Classes="noArrow HVO"  Margin="0" Tag="4" SelectionChanged="HVOChanged">
+                  <ComboBoxItem Content="Vibrator"/>
+                  <ComboBoxItem Content="Compressor Water"/>
+                  <ComboBoxItem Content="Compressor"/>
+                  <ComboBoxItem Content="Pump Heater"/>
+                  <ComboBoxItem Content="Tank Heater Bottom"/>
+                  <ComboBoxItem Content="Tank Heater Wall"/>
                   <ComboBoxItem Content="-"/>
                 </ComboBox>
 
@@ -463,18 +477,19 @@
               <!--line-->
               <StackPanel Orientation="Horizontal">
                 <Border Width="85" Height="40" Background="#E6E6E6" CornerRadius="5">
-                  <TextBlock FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
+                  <TextBlock Classes="lbl" FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
                     HVO-6
                   </TextBlock>
                 </Border>
                 <Image Source="/Assets/orangePlug.png" Width="50" Height="20"></Image>
                 <!-- Apply the #PedalComboBox style by giving it that Name -->
-                <ComboBox Classes="noArrow"  Margin="0" SelectedIndex="5" Tag="5" SelectionChanged="HVOChanged" >
-                  <ComboBoxItem Content="TANK HEATER"/>
-                  <ComboBoxItem Content="PUMP HEATER"/>
-                  <ComboBoxItem Content="MOLD HEATER"/>
-                  <ComboBoxItem Content="VIBRATION"/>
-                  <ComboBoxItem Content="PUMP"/>
+                <ComboBox Classes="noArrow HVO"  Margin="0" Tag="5" SelectionChanged="HVOChanged">
+                  <ComboBoxItem Content="Vibrator"/>
+                  <ComboBoxItem Content="Compressor Water"/>
+                  <ComboBoxItem Content="Compressor"/>
+                  <ComboBoxItem Content="Pump Heater"/>
+                  <ComboBoxItem Content="Tank Heater Bottom"/>
+                  <ComboBoxItem Content="Tank Heater Wall"/>
                   <ComboBoxItem Content="-"/>
                 </ComboBox>
 
@@ -484,7 +499,7 @@
               <!--line-->
               <StackPanel Orientation="Horizontal">
                 <Border Width="85" Height="40" Background="#E6E6E6"  CornerRadius="5">
-                  <TextBlock FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
+                  <TextBlock Classes="lbl" FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
                     MOT-1
                   </TextBlock>
                 </Border>
@@ -501,7 +516,7 @@
               <!--line-->
               <StackPanel Orientation="Horizontal">
                 <Border Width="85" Height="40" Background="#E6E6E6"  CornerRadius="5">
-                  <TextBlock FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
+                  <TextBlock Classes="lbl" FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
                     MOT-2
                   </TextBlock>
                 </Border>
@@ -534,7 +549,7 @@
                 <!--line-->
                 <StackPanel Orientation="Horizontal">
                   <Border Width="85" Height="40" Background="#E6E6E6"  CornerRadius="5">
-                    <TextBlock FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <TextBlock Classes="lbl" FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
                       AN-1
                     </TextBlock>
                   </Border>
@@ -549,7 +564,7 @@
                 <!--line-->
                 <StackPanel Orientation="Horizontal">
                   <Border Width="85" Height="40" Background="#E6E6E6"  CornerRadius="5">
-                    <TextBlock FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <TextBlock Classes="lbl" FontSize="22.5" VerticalAlignment="Center" HorizontalAlignment="Center">
                       AN-2
                     </TextBlock>
                   </Border>
@@ -593,7 +608,7 @@
                     <Grid
                       Grid.Row="0"
                       ColumnDefinitions="*,Auto">
-                      <TextBlock
+                      <TextBlock 
                         Grid.Column="0"
                         FontSize="22.5"
                         Foreground="#231f20">GRID FREQ</TextBlock>

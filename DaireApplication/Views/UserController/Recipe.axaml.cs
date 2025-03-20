@@ -149,7 +149,13 @@ public partial class Recipe : UserControl
         {
             RecipeTable data = new RecipeTable();
             data.Name = NameInput.Text;
-           var result= _recipeTable.AddRecipe(data);
+            data.Mixer =false;
+            data.Fountain =false;
+            data.MoldHeater =false;
+            data.Vibration =false;
+            data.VibHeater =false;
+            data.Pedal =false;
+            var result= _recipeTable.AddRecipe(data);
             if (result)
             {
                 addDynamicButtons();

@@ -156,7 +156,7 @@
     <!-- Main Area-->
 
 
-    <ContentControl Padding="0" Margin="0"  Grid.Row="1" x:Name="ContentArea"  Height="620" />
+    <ContentControl Padding="0" Margin="0"  Grid.Row="1" x:Name="ContentArea"  Height="620" Background="#b3b3b3" />
 
 <!--Footer-->
     <Grid Grid.Row="2" Margin="0,0,0,0" ColumnDefinitions="Auto,*,Auto"  Background="White"  x:Name="footer" Height="90" >
@@ -233,7 +233,8 @@
         <StackPanel   VerticalAlignment="Center">
           <TextBlock  HorizontalAlignment="Center" VerticalAlignment="Center" 
                    FontSize="35" Foreground="Green"   x:Name="footerMsg" 
-                    IsVisible="True" Padding="0,0,0,0" LineSpacing="0"  TextWrapping="Wrap">Ready</TextBlock>
+                    IsVisible="True" Padding="0,0,0,0"
+                       MaxWidth="500"               TextWrapping="WrapWithOverflow">Ready</TextBlock>
 
         </StackPanel>
         

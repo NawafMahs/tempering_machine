@@ -10,6 +10,7 @@ using DaireApplication.Views;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 
 namespace DaireApplication;
 
@@ -37,7 +38,9 @@ public partial class Home : UserControl
         setDefaultUsers();
         setDefaultRecipe();
         setDefaultMachine();
-        setDefaultHVO();
+        SetDefaultMapping();
+        SetDefaultConfigration();
+        //setDefaultHVO();
 
 
         addDynamicButtons();
@@ -614,14 +617,25 @@ public partial class Home : UserControl
             {
                 Id = 1,
                 Name = "MILK",
+                Mixer = false,
+                Fountain = false,
+                MoldHeater = false,
+                Vibration = false,
+                VibHeater = false,
+                Pedal = false
 
             }
            );
             List<string> lines = new List<string>();
             foreach (var item in recipes)
             {
-                lines.Add(string.Join(",", [ 1, item.Name, item.TankTemp, item.FountainTemp, item.Mixer.Value ? "1" : "0", item.Fountain.Value ? "1" : "0", item.MoldHeater.Value ? "1" : "0", item.Vibration.Value ? "1" : "0", item.VibHeater.Value ? "1" : "0", item.Pedal.Value ? "1" : "0", item.PedalOnTime, item.PedalOffTime, item.HeatingGoal, item.CoolingGoal, item.PouringGoal]));
+                if (item!=null)
+                {
+                    lines.Add(string.Join(",", [1, item.Name, item.TankTemp, item.FountainTemp, item.Mixer.Value ? "1" : "0", item.Fountain.Value ? "1" : "0", item.MoldHeater.Value ? "1" : "0", item.Vibration.Value ? "1" : "0", item.VibHeater.Value ? "1" : "0", item.Pedal.Value ? "1" : "0", item.PedalOnTime, item.PedalOffTime, item.HeatingGoal, item.CoolingGoal, item.PouringGoal]));
+                }
+               
             }
+
             File.WriteAllLines(filePath, new string[] { csvHeader });
             File.AppendAllLines(filePath, lines);
         }
@@ -664,6 +678,61 @@ public partial class Home : UserControl
 
             // Write the header and default lines to the file
             File.WriteAllLines(filePath, new string[] { csvHeader, line1, line2, line3, line4, line5 });
+        }
+    }
+
+
+    private void SetDefaultMapping()
+    {
+        string filePath = "Mapping.csv";
+
+        if (!File.Exists(filePath))
+        {
+            string csvHeader = "Id,Name,Address,IsRead,BitNumbers";
+
+            string[] defaultMappings =
+            {
+            string.Join(",", "1", "Pedal", "30002", "1", "0"),
+            string.Join(",", "2", "Cover Sensor", "30002", "1", "1"),
+            string.Join(",", "3", "E-Stop", "30002", "1", "2"),
+            string.Join(",", "4", "Tank Bottom Temp", "30009", "1", ""),
+            string.Join(",", "5", "Tank Wall Temp", "30010", "1", ""),
+            string.Join(",", "6", "Pump Temp", "30011", "1", ""),
+            string.Join(",", "7", "Fountain Temp", "30012", "1", ""),
+            string.Join(",", "8", "Vibrator Heater", "40003", "0", "0"),
+            string.Join(",", "9", "Mold Heater", "40003", "0", "1"),
+            string.Join(",", "10", "Alarm", "40003", "0", "2"),
+            string.Join(",", "11", "Vibrator", "40002", "0", "0"),
+            string.Join(",", "12", "Compressor Water", "40002", "0", "1"),
+            string.Join(",", "13", "Compressor", "40002", "0", "2"),
+            string.Join(",", "14", "Pump Heater", "40002", "0", "3"),
+            string.Join(",", "15", "Tank Heater Bottom", "40002", "0", "4"),
+            string.Join(",", "16", "Tank Heater Wall", "40002", "0", "5"),
+            string.Join(",", "17", "Mixer", "40004", "0", "0"),
+            string.Join(",", "18", "Pump", "40004", "0", "1")
+        };
+
+            File.WriteAllLines(filePath, new[] { csvHeader }.Concat(defaultMappings));
+        }
+    }
+
+    private void SetDefaultConfigration()
+    {
+        string filePath = "Configration.csv";
+
+        if (!File.Exists(filePath))
+        {
+            string csvHeader = "Id,Max,Min,H_out,C_out,kp,ki,kd,kl";
+
+            string[] defaultConfigrations =
+            {
+            string.Join(",", "1", "70", "0", "5", "0", "0", "0", "0", "0"),
+            string.Join(",", "2", "70", "0", "6", "0", "0", "0", "0", "0"),
+            string.Join(",", "3", "70", "-10", "4", "3", "0", "0", "0", "0"),
+            string.Join(",", "4", "70", "0", "4|5|6", "3", "0", "0", "0", "0")
+        };
+
+            File.WriteAllLines(filePath, new[] { csvHeader }.Concat(defaultConfigrations));
         }
     }
 

@@ -225,7 +225,7 @@ namespace AvaloniaApplication1.ViewModels
         }
 
 
-        public async Task<byte[]> WriteMultipleRegisters(ushort startAddress, ushort[] values)
+        public async Task<byte[]> WriteMultipleRegisters(ushort startAddress, int[] values)
         {
             byte functionCode = 0x10; // Function code for writing multiple registers
             byte byteCount = (byte)(values.Length * 2); // Total number of bytes for values
@@ -241,8 +241,9 @@ namespace AvaloniaApplication1.ViewModels
 
             for (int i = 0; i < values.Length; i++)
             {
-                frame[7 + i * 2] = (byte)(values[i] >> 8);  // Register value high byte
-                frame[8 + i * 2] = (byte)(values[i] & 0xFF);  // Register value low byte
+                short val = unchecked((short)values[i]);
+                frame[7 + i * 2] = (byte)(val >> 8);  // Register value high byte
+                frame[8 + i * 2] = (byte)(val & 0xFF);  // Register value low byte1
             }
 
             // Calculate CRC and append it

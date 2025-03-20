@@ -77,8 +77,7 @@ public partial class Settings : UserControl
                         _mainWindow.vibHeaterMotor = 0;
 
                     }
-                    targetLable.Content = "OFF";
-                    underLine.Fill = Brush.Parse("#666666");
+                   
 
                 }
                 else
@@ -97,8 +96,7 @@ public partial class Settings : UserControl
                         _mainWindow.vibHeaterMotor = 1;
 
                     }
-                    targetLable.Content = "ON";
-                    underLine.Fill = Brush.Parse("#B01262");
+                   
 
 
                 }
@@ -123,6 +121,8 @@ public partial class Settings : UserControl
                     {
                         _mainWindow.pedalOnTimer.Change(Timeout.Infinite, Timeout.Infinite);
                         _mainWindow.pedalOffTimer.Change(Timeout.Infinite, Timeout.Infinite);
+                        _mainWindow.pedalOnSeconds = 0;
+                        _mainWindow.pedalOffSeconds = 0;
                     }
                     _mainWindow.pedalMotor = 0;
 
@@ -136,7 +136,8 @@ public partial class Settings : UserControl
                     _mainWindow.pedalMotor = 1;
                     _mainWindow.pedalState = -1;
                     _mainWindow.setPedalTimerOnce = 1;
-                    _mainWindow.pedalSeconds = 0;
+                    _mainWindow.pedalOnSeconds = 0;
+                    _mainWindow.pedalOffSeconds = 0;
                     targetLable.Text = "AUTO";
                     underLine.Fill = Brush.Parse("#B01262");
                     PedalAutoContainer.IsEnabled = true;
@@ -189,15 +190,45 @@ public partial class Settings : UserControl
                 recipe.PedalOnTime = Int32.Parse(PedalOnTime.Text);
                 _recipeTable.UpdateRecipe(recipe);
             }
-            
+                _recipeTable = _recipeTable.ReadRecipesById(_recipeTable.Id.ToString());
+
         }
 
     }
-   
-    
-    
 
-   
+    private async void OnIgnorePopupOverlayPointerPressed(object? sender, RoutedEventArgs e)
+    {
+        DeletePopupOverlay.IsVisible = false;
+
+
+
+    }
+    private async void YesBtnClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button button)
+        {
+            if (DeletePopupOverlay.Tag=="home")
+            {
+
+                _mainWindow.resetAll();
+                _mainWindow.UserName.Content = "Select User";
+                _mainWindow.footerMsg.Text = "";
+                _mainWindow.ContentArea.Content = new Home(_mainWindow);
+            }
+            else if (DeletePopupOverlay.Tag == "recipeSel")
+            {
+                _mainWindow.resetAll();
+                _mainWindow.footerMsg.Text = "";
+                _mainWindow.ContentArea.Content = new Recipe(_mainWindow, Program.currentUser);
+            }
+        }
+      
+
+
+    }
+
+
+
     private void setDefaultSettings()
     {
         //Set Track Up
