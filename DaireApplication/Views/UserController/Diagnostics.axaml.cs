@@ -1,16 +1,31 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Shapes;
+using Avalonia.Interactivity;
+using Avalonia.LogicalTree;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
 using AvaloniaApplication1.DataBase;
 using DaireApplication.Views;
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace DaireApplication;
 
 public partial class Diagnostics : UserControl
 {
     private MainWindow? _mainWindow;
+    public string GrayColor="#666666";
+    public string RedColor= "#FF0000";
+    public string GreenColor= "#71C837";
+    public string PinkColor= "#AF196F";
+    public string OrangeColor= "#FF6600";
+    public List<Rectangle> flagRectangles { get; set; }
+    public List<Control> InputesElements { get; set; }
+    public List<Control> MotoreState { get; set; }
+    public List<Control> hvoOutPuts { get; set; }
+    public List<Control> lvoOutPuts { get; set; }
 
     public Diagnostics()
     {
@@ -23,10 +38,134 @@ public partial class Diagnostics : UserControl
 
         InitializeComponent();
         setDefaultSettings();
+        getUiElementes();
+
+
     }
 
+    private void motorClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button button)
+        {
+            var grid= button.Content as Grid;
+            var stackPanel = grid.Children[0] as StackPanel;
+            var text = stackPanel.Children[1] as TextBlock;
+            if (text.Text=="ON")
+            {
+                _mainWindow.boardIsMotorOn = 0;
+                _mainWindow.boardMotorBitNumber = int.Parse(grid.Tag.ToString());
+
+            }
+            else if (text.Text == "OFF")
+            {
+                _mainWindow.boardIsMotorOn = 1;
+                _mainWindow.boardMotorBitNumber = int.Parse(grid.Tag.ToString());
+
+            }
+        }
+
+    } 
+    private void hvoClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button button)
+        {
+            var grid= button.Content as Grid;
+            var text = grid.Children[1] as TextBlock;
+            if (text.Text=="ON")
+            {
+                _mainWindow.boardIsHvoOn = 0;
+                _mainWindow.boardHvoBitNumber = int.Parse(grid.Tag.ToString());
+
+            }
+            else if (text.Text == "OFF")
+            {
+                _mainWindow.boardIsHvoOn = 1;
+                _mainWindow.boardHvoBitNumber = int.Parse(grid.Tag.ToString());
+
+            }
+        }
+
+    } 
+    private void lvoClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button button)
+        {
+            var grid= button.Content as Grid;
+            var stack= button.Content as StackPanel;
+            if (grid!=null)
+            {
+                var text = grid.Children[1] as TextBlock;
+                if (text.Text == "ON")
+                {
+                    _mainWindow.boardIsLvoOn = 0;
+                    _mainWindow.boardLvoBitNumber = int.Parse(grid.Tag.ToString());
+
+                }
+                else if (text.Text == "OFF")
+                {
+                    _mainWindow.boardIsLvoOn = 1;
+                    _mainWindow.boardLvoBitNumber = int.Parse(grid.Tag.ToString());
+
+                }
+            }
+            else if(stack != null)
+            {
+                var text = stack.Children[1] as TextBlock;
+                if (text.Text == "ON")
+                {
+                    _mainWindow.boardIsLvoOn = 0;
+                    _mainWindow.boardLvoBitNumber = int.Parse(stack.Tag.ToString());
+
+                }
+                else if (text.Text == "OFF")
+                {
+                    _mainWindow.boardIsLvoOn = 1;
+                    _mainWindow.boardLvoBitNumber = int.Parse(stack.Tag.ToString());
+
+                }
+            }
+           
+        }
+
+    }
+
+    private void resetErrorClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button button)
+        {
+           _mainWindow.resetError = true; ;
+        }
+
+    }
+    private void getUiElementes() 
+    {
+        flagRectangles = this.GetLogicalDescendants()
+               .OfType<Rectangle>()
+               .Where(cb => cb.Classes.Contains("flag"))
+               .ToList();
+
+         InputesElements = this.GetLogicalDescendants()
+                 .OfType<Control>()
+                 .Where(c => c.Classes.Contains("in") && (c is Grid || c is Ellipse))
+                 .ToList();
+        MotoreState = this.GetLogicalDescendants()
+                 .OfType<Control>()
+                 .Where(c => c.Classes.Contains("motorState") && (c is Grid || c is Ellipse))
+                 .ToList();
+        hvoOutPuts = this.GetLogicalDescendants()
+                 .OfType<Control>()
+                 .Where(c => c.Classes.Contains("hvo") && (c is Grid || c is Ellipse))
+                 .ToList();
+        lvoOutPuts = this.GetLogicalDescendants()
+                .OfType<Control>()
+                .Where(c => c.Classes.Contains("lvo") && (c is Grid||c is StackPanel || c is Ellipse))
+                .ToList();
+
+
+    }
     private void setDefaultSettings()
     {
+       
 
         //Set Track Up
         _mainWindow.HomeTrack.IsVisible = true;

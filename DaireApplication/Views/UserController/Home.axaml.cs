@@ -648,11 +648,11 @@ public partial class Home : UserControl
 
         if (!File.Exists(filePath))
         {
-            string csvHeader = "ID,TankMaxHeat,PumbMaxHeat,PumbDelay,MixerDelay,HeatingDelay,CoolingDelay,PouringDelay";
+            string csvHeader = "ID,TankMaxHeat,PumbMaxHeat,PumbDelay,MixerDelay,HeatingDelay,CoolingDelay,PouringDelay,PumbMinHeat,AbsMaxTemp,AbsMinTemp";
 
             string line = "";
         
-            line=(string.Join(",", ["1", machine.TankMaxHeat, machine.PumbMaxHeat, machine.PumbDelay, machine.MixerDelay, machine.HeatingDelay, machine.CoolingDelay, machine.PouringDelay]));
+            line=(string.Join(",", ["1", machine.TankMaxHeat, machine.PumbMaxHeat, machine.PumbDelay, machine.MixerDelay, machine.HeatingDelay, machine.CoolingDelay, machine.PouringDelay,machine.PumbMinHeat,machine.AbsMaxHeat,machine.AbsMinHeat]));
 
         
 
@@ -695,10 +695,10 @@ public partial class Home : UserControl
             string.Join(",", "1", "Pedal", "30002", "1", "0"),
             string.Join(",", "2", "Cover Sensor", "30002", "1", "1"),
             string.Join(",", "3", "E-Stop", "30002", "1", "2"),
-            string.Join(",", "4", "Tank Bottom Temp", "30009", "1", ""),
-            string.Join(",", "5", "Tank Wall Temp", "30010", "1", ""),
-            string.Join(",", "6", "Pump Temp", "30011", "1", ""),
-            string.Join(",", "7", "Fountain Temp", "30012", "1", ""),
+            string.Join(",", "4", "Tank Bottom Temp", "30009", "1", "30009"),
+            string.Join(",", "5", "Tank Wall Temp", "30010", "1", "30010"),
+            string.Join(",", "6", "Pump Temp", "30011", "1", "30011"),
+            string.Join(",", "7", "Fountain Temp", "30012", "1", "30012"),
             string.Join(",", "8", "Vibrator Heater", "40003", "0", "0"),
             string.Join(",", "9", "Mold Heater", "40003", "0", "1"),
             string.Join(",", "10", "Alarm", "40003", "0", "2"),
@@ -726,10 +726,10 @@ public partial class Home : UserControl
 
             string[] defaultConfigrations =
             {
-            string.Join(",", "1", "70", "0", "5", "0", "0", "0", "0", "0"),
-            string.Join(",", "2", "70", "0", "6", "0", "0", "0", "0", "0"),
-            string.Join(",", "3", "70", "-10", "4", "3", "0", "0", "0", "0"),
-            string.Join(",", "4", "70", "0", "4|5|6", "3", "0", "0", "0", "0")
+            string.Join(",", "1", $"{Program.absoluteMaxTemp}", "0", "0", "0", "0", "0", "0", "0","Tank Heater Bottom"),
+            string.Join(",", "2", $"{Program.absoluteMaxTemp}", "0", "0", "0", "0", "0", "0", "0","Tank Heater Wall"),
+            string.Join(",", "3", $"{Program.absoluteMaxTemp}", $"{Program.absoluteMinTemp}", "0", "0", "0", "0", "0", "0","Pump Heater"),
+            string.Join(",", "4", $"{Program.absoluteMaxTemp}", "0", "0", "0", "0", "0", "0", "0","")
         };
 
             File.WriteAllLines(filePath, new[] { csvHeader }.Concat(defaultConfigrations));

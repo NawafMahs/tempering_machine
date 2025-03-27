@@ -20,6 +20,9 @@ namespace DaireApplication.DataBase
         public int HeatingDelay { get; set; } = 0;
         public int CoolingDelay { get; set; } = 0;
         public int PouringDelay { get; set; } = 0;
+        public float PumbMinHeat { get; set; } = 0;
+        public float AbsMaxHeat { get; set; } = 0;
+        public float AbsMinHeat { get; set; } = 0;
 
 
 
@@ -47,6 +50,9 @@ namespace DaireApplication.DataBase
                         machine.HeatingDelay = int.Parse(columns[5]);
                         machine.CoolingDelay = int.Parse(columns[6]);
                         machine.PouringDelay = int.Parse(columns[7]);
+                        machine.PumbMinHeat = int.Parse(columns[8]);
+                        machine.AbsMaxHeat = int.Parse(columns[9]);
+                        machine.AbsMinHeat = int.Parse(columns[10]);
                         return machine;
                     }
                 }
@@ -106,6 +112,18 @@ namespace DaireApplication.DataBase
                     if (updatedMachine.PouringDelay != default(int))
                     {
                         columns[7] = updatedMachine.PouringDelay.ToString();
+                    }
+                    if (updatedMachine.PumbMinHeat != default(int))
+                    {
+                        columns[8] = updatedMachine.PumbMinHeat.ToString();
+                    }
+                    if (updatedMachine.AbsMaxHeat != default(int))
+                    {
+                        columns[9] = updatedMachine.AbsMaxHeat.ToString();
+                    }
+                    if (updatedMachine.AbsMinHeat != default(int))
+                    {
+                        columns[10] = updatedMachine.AbsMinHeat.ToString();
                     }
 
                     lines[i] = string.Join(",", columns);

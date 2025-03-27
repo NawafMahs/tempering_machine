@@ -15,39 +15,64 @@ public partial class Admin : UserControl
     private MainWindow? _mainWindow;
     private UserTable? _currentUser;
     private MachineTable _machine;
+    private ConfigrationTable _configration;
     public Admin()
     {
         InitializeComponent();
         _machine=new MachineTable();
         _machine=_machine.ReadMachine();
     }
+  
+    public Admin(MainWindow mainWindow, UserTable currentUser)
+    {
+        _currentUser = currentUser;
+        _mainWindow = mainWindow;
+        _machine=new MachineTable();
+        _machine=_machine.ReadMachine();
+        _configration = new();
+
+        InitializeComponent();
+        setDefaultSettings();
+        setDafaultValues();
+    }
+
     private void changeValue(object? sender, RoutedEventArgs e)
     {
-            if (sender is Button button)
+        if (sender is Button button)
         {
 
             MachineTable data = new MachineTable();
-            data.Id=_machine.Id;
-           var gridParent= button.Parent as Grid;
+            data.Id = _machine.Id;
+            var gridParent = button.Parent as Grid;
             var stack = gridParent.Children[1] as StackPanel;
-            var targetText= stack.Children[0] as TextBlock; 
+            var targetText = stack.Children[0] as TextBlock;
 
-            if (button.Content== "–")
+            if (button.Content == "–")
             {
-                if (int.Parse(targetText.Text)>0)
+                if (int.Parse(targetText.Text) > 0)
                 {
                     targetText.Text = (int.Parse(targetText.Text) - 1).ToString();
-                 
+
+                }
+                else if (gridParent.Tag.ToString() == "pMint" || gridParent.Tag.ToString() == "aMint")
+                {
+                    targetText.Text = (int.Parse(targetText.Text) - 1).ToString();
+
                 }
             }
-            else if (button.Content=="+")
+            else if (button.Content == "+")
             {
                 targetText.Text = (int.Parse(targetText.Text) + 1).ToString();
 
             }
-            if (gridParent.Tag.ToString() == "pmt")
+            if (gridParent.Tag.ToString() == "pMaxt")
             {
                 data.PumbMaxHeat = int.Parse(targetText.Text);
+                _machine.UpdateMachine(data);
+            }
+            if (gridParent.Tag.ToString() == "pMint")
+            {
+                data.PumbMinHeat = int.Parse(targetText.Text);
                 _machine.UpdateMachine(data);
             }
             if (gridParent.Tag.ToString() == "tmt")
@@ -80,21 +105,36 @@ public partial class Admin : UserControl
                 data.HeatingDelay = int.Parse(targetText.Text);
                 _machine.UpdateMachine(data);
             }
+            if (gridParent.Tag.ToString() == "aMaxt")
+            {
+                data.AbsMaxHeat = int.Parse(targetText.Text);
+                _machine.UpdateMachine(data);
+                _machine = _machine.ReadMachine();
+                var allConfigrations = _configration.ReadConfigrations();
+                foreach (var item in allConfigrations)
+                {
+                    item.Max =(int)_machine.AbsMaxHeat;
+                    _configration.UpdateConfigration(item);
+
+                }
+                _mainWindow.sendConfig = true;
+
+            }
+            if (gridParent.Tag.ToString() == "aMint")
+            {
+                data.AbsMinHeat = int.Parse(targetText.Text);
+                _machine.UpdateMachine(data);
+                _machine = _machine.ReadMachine();
+                var configration = _configration.ReadConfigrationById("3");
+                configration.Min =(int)_machine.AbsMinHeat;
+                _configration.UpdateConfigration(configration);
+                _mainWindow.sendConfig = true;
+
+            }
             _mainWindow._machine = _machine.ReadMachine();
         }
 
     }
-    public Admin(MainWindow mainWindow, UserTable currentUser)
-    {
-        _currentUser = currentUser;
-        _mainWindow = mainWindow;
-        _machine=new MachineTable();
-        _machine=_machine.ReadMachine();
-        InitializeComponent();
-        setDefaultSettings();
-        setDafaultValues();
-    }
-
     private void setDafaultValues()
     {
         fountainMaxTemp.Text = _machine.PumbMaxHeat.ToString();
@@ -104,6 +144,9 @@ public partial class Admin : UserControl
         heatingPause.Text = _machine.HeatingDelay.ToString();
         coolingPause.Text = _machine.CoolingDelay.ToString();
         pouringPause.Text = _machine.PouringDelay.ToString();
+        fountainMinTemp.Text=_machine.PumbMinHeat.ToString();
+        absMaxTemp.Text= _machine.AbsMaxHeat.ToString();
+        absMinTemp.Text= _machine.AbsMinHeat.ToString();
     }
     private void setDefaultSettings()
     {

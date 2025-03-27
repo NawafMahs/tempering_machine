@@ -12,7 +12,15 @@ public class Mapping
     public string Address { get; set; } = "";
     public bool IsRead { get; set; } = false;
     public List<int> BitNumbers { get; set; } = new();
+ 
 
+    public ushort getSetTempAddress(int tempAddress) 
+    {
+        string tAddress = "4000";
+        tempAddress -= 30004;
+        tAddress += tempAddress;
+        return ushort.Parse(tAddress);
+    }
     public List<Mapping> ReadMappings()
     {
         string filePath = "Mapping.csv";
@@ -113,11 +121,17 @@ public class Mapping
         if (File.Exists(filePath))
         {
             string[] lines = File.ReadAllLines(filePath);
+
             bool mappingFound = false;
 
             for (int i = 1; i < lines.Length; i++)
             {
                 string[] columns = lines[i].Split(',');
+                string isReadValue = columns[3].Trim().ToUpper();
+                if (isReadValue == "TRUE") columns[3] = "1";
+                else if (isReadValue == "FALSE") columns[3] = "0";
+                lines[i] = string.Join(",", columns);
+
 
                 if (columns.Length < 5)
                     continue;
@@ -137,7 +151,6 @@ public class Mapping
 
                     lines[i] = string.Join(",", columns);
                     mappingFound = true;
-                    break;
                 }
             }
 
@@ -175,14 +188,14 @@ public class Mapping
                 {
                     if (rec.Id==id)
                     {
-                         bitNumbersStr = record.BitNumbers.Count > 0 ? string.Join(";", record.BitNumbers) : "";
-                        writer.WriteLine($"{rec.Id},{bitNumbersStr}");
+                         bitNumbersStr = record.BitNumbers.Count > 0 ? string.Join("|", record.BitNumbers) : "";
+                        writer.WriteLine($"{rec.Id},{rec.Name},{rec.Address},{rec.IsRead},{bitNumbersStr}");
 
                     }
                     else
                     {
-                        bitNumbersStr = rec.BitNumbers.Count > 0 ? string.Join(";", rec.BitNumbers) : "";
-                        writer.WriteLine($"{rec.Id},{bitNumbersStr}");
+                        bitNumbersStr = rec.BitNumbers.Count > 0 ? string.Join("|", rec.BitNumbers) : "";
+                        writer.WriteLine($"{rec.Id},{rec.Name},{rec.Address},{rec.IsRead},{bitNumbersStr}");
                     }
                    
                 }

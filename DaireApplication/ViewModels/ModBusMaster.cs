@@ -159,7 +159,26 @@ namespace AvaloniaApplication1.ViewModels
             return fullFrame;
         }
         // Function to write multiple registers
+        public async Task<byte[]> WriteSingleRegister(ushort startAddress, int value)
+        {
+            byte functionCode = 0x06; // Function code for writing a single register
+            byte[] frame = new byte[6];  // Basic frame without CRC
 
+            frame[0] = slaveId;  // Slave address
+            frame[1] = functionCode;  // Function code
+            frame[2] = (byte)(startAddress >> 8);  // Start address high byte
+            frame[3] = (byte)(startAddress & 0xFF);  // Start address low byte
+            frame[4] = (byte)(value >> 8);  // Register value high byte
+            frame[5] = (byte)(value & 0xFF);  // Register value low byte
+
+            // Calculate CRC and append it
+            byte[] crc = CalculateCRC(frame);
+            byte[] fullFrame = new byte[frame.Length + crc.Length];
+            Array.Copy(frame, fullFrame, frame.Length);
+            Array.Copy(crc, 0, fullFrame, frame.Length, crc.Length);
+
+            return fullFrame;
+        }
         public async Task<byte[]> WriteSingleRegister(ushort startAddress, ushort value)
         {
             byte functionCode = 0x06; // Function code for writing a single register

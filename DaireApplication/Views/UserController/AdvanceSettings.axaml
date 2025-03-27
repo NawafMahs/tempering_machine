@@ -91,9 +91,11 @@
                 </Border>
                 <Image Source="/Assets/greenPlug.png" Width="50" Height="20"></Image>
                 <!-- Apply the #PedalComboBox style by giving it that Name -->
-  <ComboBox Classes="noArrow 30002" Margin="0" SelectedIndex="0" >
+  <ComboBox Classes="noArrow in" Margin="0" Tag="0"
+            SelectionChanged="InChanged" >
     <ComboBoxItem Content="PEDAL"/>
     <ComboBoxItem Content="COVER SENSOR"/>
+    <ComboBoxItem Content="E-Stop"/>
     <ComboBoxItem Content="-"/>
   </ComboBox>
 
@@ -108,9 +110,11 @@
                 </Border>
                 <Image Source="/Assets/greenPlug.png" Width="50" Height="20"></Image>
                 <!-- Apply the #PedalComboBox style by giving it that Name -->
-  <ComboBox Classes="noArrow"  Margin="0" SelectedIndex="1" >
+  <ComboBox Classes="noArrow in"  Margin="0" Tag="1"
+            SelectionChanged="InChanged">
     <ComboBoxItem Content="PEDAL"/>
     <ComboBoxItem Content="COVER SENSOR"/>
+    <ComboBoxItem Content="E-Stop"/>
     <ComboBoxItem Content="-"/>
   </ComboBox>
 
@@ -124,9 +128,10 @@
                 </Border>
                 <Image Source="/Assets/greenPlug.png" Width="50" Height="20"></Image>
                 <!-- Apply the #PedalComboBox style by giving it that Name -->
-                <ComboBox Classes="noArrow"  Margin="0" SelectedIndex="2" >
+                <ComboBox Classes="noArrow in"  Margin="0" Tag="2" SelectionChanged="InChanged" >
                   <ComboBoxItem Content="PEDAL"/>
                   <ComboBoxItem Content="COVER SENSOR"/>
+                  <ComboBoxItem Content="E-Stop"/>
                   <ComboBoxItem Content="-"/>
                 </ComboBox>
 
@@ -140,9 +145,11 @@
                 </Border>
                 <Image Source="/Assets/greenPlug.png" Width="50" Height="20"></Image>
                 <!-- Apply the #PedalComboBox style by giving it that Name -->
-                <ComboBox Classes="noArrow"  Margin="0" SelectedIndex="2" >
+                <ComboBox Classes="noArrow in"  Margin="0" Tag="3" 
+                          SelectionChanged="InChanged">
                   <ComboBoxItem Content="PEDAL"/>
                   <ComboBoxItem Content="COVER SENSOR"/>
+                  <ComboBoxItem Content="E-Stop"/>
                   <ComboBoxItem Content="-"/>
                 </ComboBox>
 
@@ -156,9 +163,11 @@
                 </Border>
                 <Image Source="/Assets/greenPlug.png" Width="50" Height="20"></Image>
                 <!-- Apply the #PedalComboBox style by giving it that Name -->
-                <ComboBox Classes="noArrow"  Margin="0" SelectedIndex="2" >
+                <ComboBox Classes="noArrow in"  Margin="0" Tag="4"  
+                          SelectionChanged="InChanged">
                   <ComboBoxItem Content="PEDAL"/>
                   <ComboBoxItem Content="COVER SENSOR"/>
+                  <ComboBoxItem Content="E-Stop"/>
                   <ComboBoxItem Content="-"/>
                 </ComboBox>
 
@@ -172,12 +181,13 @@
                 </Border>
                 <Image Source="/Assets/greenPlug.png" Width="50" Height="20"></Image>
                 <!-- Apply the #PedalComboBox style by giving it that Name -->
-                <ComboBox Classes="noArrow"  Margin="0" SelectedIndex="2" >
+                <ComboBox Classes="noArrow in"  Margin="0" Tag="5" 
+                          SelectionChanged="InChanged">
                   <ComboBoxItem Content="PEDAL"/>
                   <ComboBoxItem Content="COVER SENSOR"/>
+                  <ComboBoxItem Content="E-Stop"/>
                   <ComboBoxItem Content="-"/>
                 </ComboBox>
-
               </StackPanel>
 
 <!--LOV-->
@@ -191,10 +201,12 @@
                 </Border>
                 <Image Source="/Assets/yellowPlug.png" Width="50" Height="20"></Image>
                 <!-- Apply the #PedalComboBox style by giving it that Name -->
-                <ComboBox Classes="noArrow"  Margin="0" SelectedIndex="0" >
-                  <ComboBoxItem Content="VIBR. HEATER"/>
-                  <ComboBoxItem Content="ALARM"/>
-                  <ComboBoxItem Content="-"/>
+                <ComboBox Classes="noArrow lov"  Margin="0" Tag="0"
+                   SelectionChanged="LOVChanged">
+                  <ComboBoxItem Tag="Vibrator Heater" Content="VIBR. HEATER"/>
+                  <ComboBoxItem Tag="Mold Heater" Content="MOLD HEATER"/>
+                  <ComboBoxItem Tag="Alarm" Content="ALARM"/>
+                  <ComboBoxItem Tag="-" Content="-"/>
                 </ComboBox>
 
               </StackPanel>
@@ -208,10 +220,12 @@
                 </Border>
                 <Image Source="/Assets/yellowPlug.png" Width="50" Height="20"></Image>
                 <!-- Apply the #PedalComboBox style by giving it that Name -->
-                <ComboBox Classes="noArrow"  Margin="0" SelectedIndex="1" >
-                  <ComboBoxItem Content="VIBR. HEATER"/>
-                  <ComboBoxItem Content="ALARM"/>
-                  <ComboBoxItem Content="-"/>
+                <ComboBox Classes="noArrow lov"  Margin="0" Tag="1"
+                   SelectionChanged="LOVChanged">
+                  <ComboBoxItem Tag="Vibrator Heater" Content="VIBR. HEATER"/>
+                  <ComboBoxItem Tag="Mold Heater" Content="MOLD HEATER"/>
+                  <ComboBoxItem Tag="Alarm" Content="ALARM"/>
+                  <ComboBoxItem Tag="-" Content="-"/>
                 </ComboBox>
 
               </StackPanel>
@@ -225,10 +239,12 @@
                 </Border>
                 <Image Source="/Assets/yellowPlug.png" Width="50" Height="20"></Image>
                 <!-- Apply the #PedalComboBox style by giving it that Name -->
-                <ComboBox Classes="noArrow"  Margin="0" SelectedIndex="2" >
-                  <ComboBoxItem Content="VIBR. HEATER"/>
-                  <ComboBoxItem Content="ALARM"/>
-                  <ComboBoxItem Content="-"/>
+                <ComboBox Classes="noArrow lov"  Margin="0" Tag="2"
+                    SelectionChanged="LOVChanged">
+                  <ComboBoxItem Tag="Vibrator Heater" Content="VIBR. HEATER"/>
+                  <ComboBoxItem Tag="Mold Heater" Content="MOLD HEATER"/>
+                  <ComboBoxItem Tag="Alarm" Content="ALARM"/>
+                  <ComboBoxItem Tag="-" Content="-"/>
                 </ComboBox>
 
               </StackPanel>
@@ -242,10 +258,12 @@
                 </Border>
                 <Image Source="/Assets/yellowPlug.png" Width="50" Height="20"></Image>
                 <!-- Apply the #PedalComboBox style by giving it that Name -->
-                <ComboBox Classes="noArrow"  Margin="0" SelectedIndex="2" >
-                  <ComboBoxItem Content="VIBR. HEATER"/>
-                  <ComboBoxItem Content="ALARM"/>
-                  <ComboBoxItem Content="-"/>
+                <ComboBox Classes="noArrow lov"  Margin="0" Tag="3"
+                    SelectionChanged="LOVChanged">
+                  <ComboBoxItem Tag="Vibrator Heater" Content="VIBR. HEATER"/>
+                  <ComboBoxItem Tag="Mold Heater" Content="MOLD HEATER"/>
+                  <ComboBoxItem Tag="Alarm" Content="ALARM"/>
+                  <ComboBoxItem Tag="-" Content="-"/>
                 </ComboBox>
 
               </StackPanel>
@@ -259,10 +277,12 @@
                 </Border>
                 <Image Source="/Assets/yellowPlug.png" Width="50" Height="20"></Image>
                 <!-- Apply the #PedalComboBox style by giving it that Name -->
-                <ComboBox Classes="noArrow"  Margin="0" SelectedIndex="2" >
-                  <ComboBoxItem Content="VIBR. HEATER"/>
-                  <ComboBoxItem Content="ALARM"/>
-                  <ComboBoxItem Content="-"/>
+                <ComboBox Classes="noArrow lov"  Margin="0" Tag="4"
+                          SelectionChanged="LOVChanged">
+                  <ComboBoxItem Tag="Vibrator Heater" Content="VIBR. HEATER"/>
+                  <ComboBoxItem Tag="Mold Heater" Content="MOLD HEATER"/>
+                  <ComboBoxItem Tag="Alarm" Content="ALARM"/>
+                  <ComboBoxItem Tag="-" Content="-"/>
                 </ComboBox>
 
               </StackPanel>
@@ -276,10 +296,13 @@
                 </Border>
                 <Image Source="/Assets/yellowPlug.png" Width="50" Height="20"></Image>
                 <!-- Apply the #PedalComboBox style by giving it that Name -->
-                <ComboBox Classes="noArrow"  Margin="0" SelectedIndex="2" >
-                  <ComboBoxItem Content="VIBR. HEATER"/>
-                  <ComboBoxItem Content="ALARM"/>
-                  <ComboBoxItem Content="-"/>
+                <ComboBox Classes="noArrow lov"  Margin="0"
+                          Tag="5"
+                         SelectionChanged="LOVChanged">
+                  <ComboBoxItem Tag="Vibrator Heater" Content="VIBR. HEATER"/>
+                  <ComboBoxItem Tag="Mold Heater" Content="MOLD HEATER"/>
+                  <ComboBoxItem Tag="Alarm" Content="ALARM"/>
+                  <ComboBoxItem Tag="-" Content="-"/>
                 </ComboBox>
 
               </StackPanel>
@@ -307,11 +330,13 @@
                 </Border>
                 <Image Source="/Assets/redPlug.png" Width="50" Height="20"></Image>
                 <!-- Apply the #PedalComboBox style by giving it that Name -->
-                <ComboBox Classes="noArrow"  Margin="0" SelectedIndex="0" >
-                  <ComboBoxItem Content="TANK TEMP."/>
-                  <ComboBoxItem Content="PUMP TEMP."/>
-                  <ComboBoxItem Content="FOUNTAIN TEMP."/>
-                  <ComboBoxItem Content="PROTECT. TEMP."/>
+                <ComboBox Classes="noArrow T"  Margin="0"  Tag="30009" SelectionChanged="TChanged">
+                  <ComboBoxItem Tag="Tank Bottom Temp" Content="TANK BTN. TEMP."/>
+                  <ComboBoxItem Tag="Tank Wall Temp" Content="TANK WALL TEMP."/>
+                  <ComboBoxItem Tag="Pump Temp" Content="PUMP TEMP."/>
+                  <ComboBoxItem Tag="Fountain Temp" Content="FOUNTAIN TEMP."/>
+                  <ComboBoxItem Tag="-" Content="-"/>
+
                 </ComboBox>
 
               </StackPanel>
@@ -325,11 +350,13 @@
                 </Border>
                 <Image Source="/Assets/redPlug.png" Width="50" Height="20"></Image>
                 <!-- Apply the #PedalComboBox style by giving it that Name -->
-                <ComboBox Classes="noArrow"  Margin="0" SelectedIndex="1" >
-                  <ComboBoxItem Content="TANK TEMP."/>
-                  <ComboBoxItem Content="PUMP TEMP."/>
-                  <ComboBoxItem Content="FOUNTAIN TEMP."/>
-                  <ComboBoxItem Content="PROTECT. TEMP."/>
+                <ComboBox Classes="noArrow T"  Margin="0"  Tag="30010" SelectionChanged="TChanged">
+                  <ComboBoxItem Tag="Tank Bottom Temp" Content="TANK BTN. TEMP."/>
+                  <ComboBoxItem Tag="Tank Wall Temp" Content="TANK WALL TEMP."/>
+                  <ComboBoxItem Tag="Pump Temp" Content="PUMP TEMP."/>
+                  <ComboBoxItem Tag="Fountain Temp" Content="FOUNTAIN TEMP."/>
+                  <ComboBoxItem Tag="-" Content="-"/>
+
                 </ComboBox>
 
               </StackPanel>
@@ -343,11 +370,13 @@
                 </Border>
                 <Image Source="/Assets/redPlug.png" Width="50" Height="20"></Image>
                 <!-- Apply the #PedalComboBox style by giving it that Name -->
-                <ComboBox Classes="noArrow"  Margin="0" SelectedIndex="2" >
-                  <ComboBoxItem Content="TANK TEMP."/>
-                  <ComboBoxItem Content="PUMP TEMP."/>
-                  <ComboBoxItem Content="FOUNTAIN TEMP."/>
-                  <ComboBoxItem Content="PROTECT. TEMP."/>
+                <ComboBox Classes="noArrow T"  Margin="0"  Tag="30011" SelectionChanged="TChanged">
+                  <ComboBoxItem Tag="Tank Bottom Temp" Content="TANK BTN. TEMP."/>
+                  <ComboBoxItem Tag="Tank Wall Temp" Content="TANK WALL TEMP."/>
+                  <ComboBoxItem Tag="Pump Temp" Content="PUMP TEMP."/>
+                  <ComboBoxItem Tag="Fountain Temp" Content="FOUNTAIN TEMP."/>
+                  <ComboBoxItem Tag="-" Content="-"/>
+
                 </ComboBox>
 
               </StackPanel>
@@ -361,11 +390,13 @@
                 </Border>
                 <Image Source="/Assets/redPlug.png" Width="50" Height="20"></Image>
                 <!-- Apply the #PedalComboBox style by giving it that Name -->
-                <ComboBox Classes="noArrow"  Margin="0" SelectedIndex="3" >
-                  <ComboBoxItem Content="TANK TEMP."/>
-                  <ComboBoxItem Content="PUMP TEMP."/>
-                  <ComboBoxItem Content="FOUNTAIN TEMP."/>
-                  <ComboBoxItem Content="PROTECT. TEMP."/>
+                <ComboBox Classes="noArrow T"  Margin="0"  Tag="30012" SelectionChanged="TChanged">
+                  <ComboBoxItem Tag="Tank Bottom Temp" Content="TANK BTN. TEMP."/>
+                  <ComboBoxItem Tag="Tank Wall Temp" Content="TANK WALL TEMP."/>
+                  <ComboBoxItem Tag="Pump Temp" Content="PUMP TEMP."/>
+                  <ComboBoxItem Tag="Fountain Temp" Content="FOUNTAIN TEMP."/>
+                  <ComboBoxItem Tag="-" Content="-"/>
+
                 </ComboBox>
 
               </StackPanel>
@@ -505,9 +536,9 @@
                 </Border>
                 <Image Source="/Assets/bluePlug.png" Width="50" Height="20"></Image>
                 <!-- Apply the #PedalComboBox style by giving it that Name -->
-                <ComboBox Classes="noArrow"  Margin="0" SelectedIndex="0" >
-                  <ComboBoxItem Content="MIXER MOTOR"/>
-                  <ComboBoxItem Content="PUMP MOTOR"/>
+                <ComboBox Classes="noArrow mot"  Margin="0" Tag="0" SelectionChanged="MotChanged">
+                  <ComboBoxItem Tag="Mixer" Content="MIXER MOTOR"/>
+                  <ComboBoxItem Tag="Pump" Content="PUMP MOTOR"/>
                   <ComboBoxItem Content="-"/>
                 </ComboBox>
 
@@ -522,9 +553,9 @@
                 </Border>
                 <Image Source="/Assets/bluePlug.png" Width="50" Height="20"></Image>
                 <!-- Apply the #PedalComboBox style by giving it that Name -->
-                <ComboBox Classes="noArrow"  Margin="0" SelectedIndex="1" >
-                  <ComboBoxItem Content="MIXER MOTOR"/>
-                  <ComboBoxItem Content="PUMP MOTOR"/>
+                <ComboBox Classes="noArrow mot"  Margin="0" Tag="1" SelectionChanged="MotChanged" >
+                  <ComboBoxItem Tag="Mixer" Content="MIXER MOTOR"/>
+                  <ComboBoxItem Tag="Pump" Content="PUMP MOTOR"/>
                   <ComboBoxItem Content="-"/>
                 </ComboBox>
 
@@ -536,10 +567,10 @@
           </Border>
         </Grid>
         <!--col 3-->
-        <Grid Grid.Column="2" >
-          <StackPanel Orientation="Vertical" Margin="0,5"
-           Spacing="40">
-            <Border Width="356" Height="132" CornerRadius="10" Background="#F9F9F9" Margin="5" Padding="5" >
+        <Grid Grid.Column="2"  >
+          <StackPanel Orientation="Vertical" Margin="0,9" Spacing="5"
+           >
+            <Border Width="356" Height="132" CornerRadius="10" Background="#F9F9F9"  Padding="5" >
               <StackPanel Orientation="Vertical" Spacing="6">
                 <TextBlock HorizontalAlignment="Center" FontSize="20.5" Foreground="#918F90">
                   INs/OUTs MAPPING
@@ -585,11 +616,12 @@
 <!--Values-->
             <Border
               Width="222"
-              Height="404"
+              Height="450"
               Background="#f9f9f9"
               CornerRadius="10"
               Padding="5"
-              Margin="5">
+              Margin="5"
+              HorizontalAlignment="Left">
               <StackPanel
                 Orientation="Vertical"
                 Spacing="6">
@@ -611,6 +643,50 @@
                       <TextBlock 
                         Grid.Column="0"
                         FontSize="22.5"
+                        Foreground="#231f20">Ext Power?</TextBlock>
+                      <TextBlock
+                        Grid.Column="1"
+                        FontSize="22.5"
+                        Foreground="#af196f">Yes</TextBlock>
+                    </Grid>
+                  </Grid>
+                </Border>
+                <!--row 2-->
+                <Border
+                              Width="210"
+                              Height="40"
+                              Background="#e6e6e6"
+                              CornerRadius="5" Padding="5">
+                  <Grid RowDefinitions="*">
+                    <Grid
+                      Grid.Row="0"
+                      ColumnDefinitions="*,Auto">
+                      <TextBlock
+                        Grid.Column="0"
+                        FontSize="22.5"
+                        Foreground="#231f20">
+                        Supply
+                      </TextBlock>
+                      <TextBlock
+                        Grid.Column="1"
+                        FontSize="22.5"
+                        Foreground="#af196f">3-Phases</TextBlock>
+                    </Grid>
+                  </Grid>
+                </Border>
+                <!--row 3-->
+                <Border
+                              Width="210"
+                              Height="40"
+                              Background="#e6e6e6"
+                              CornerRadius="5" Padding="5">
+                  <Grid RowDefinitions="*">
+                    <Grid
+                      Grid.Row="0"
+                      ColumnDefinitions="*,Auto">
+                      <TextBlock
+                        Grid.Column="0"
+                        FontSize="22.5"
                         Foreground="#231f20">GRID FREQ</TextBlock>
                       <TextBlock
                         Grid.Column="1"
@@ -619,7 +695,7 @@
                     </Grid>
                   </Grid>
                 </Border>
-                <!--row 2-->
+                <!--row 4-->
                 <Border
                               Width="210"
                               Height="40"
@@ -642,7 +718,7 @@
                     </Grid>
                   </Grid>
                 </Border>
-                <!--row 3-->
+                <!--row 5-->
                 <Border
                               Width="210"
                               Height="40"
@@ -664,8 +740,12 @@
                         Foreground="#af196f">3A</TextBlock>
                     </Grid>
                   </Grid>
+
+                 
+
+                
                 </Border>
-                <!--row 4-->
+                <!--row 6-->
                 <Border
                               Width="210"
                               Height="40"
@@ -687,36 +767,9 @@
                         Foreground="#af196f">3A</TextBlock>
                     </Grid>
                   </Grid>
-                </Border>
-                <!--row 5-->
-                <Border
-                              Width="210"
-                              Height="40"
-                              Background="#e6e6e6"
-                              CornerRadius="5" Padding="5">
 
-                  <TextBlock
-                    Grid.Column="0"
-                    FontSize="22.5"
-                    Foreground="#231f20"
-                    HorizontalAlignment="Center">
-                    PID T-1 FACTORS
-                  </TextBlock>
-                </Border>
-                <!--row 6-->
-                <Border
-                              Width="210"
-                              Height="40"
-                              Background="#e6e6e6"
-                              CornerRadius="5" Padding="5">
 
-                  <TextBlock
-                    Grid.Column="0"
-                    FontSize="22.5"
-                    Foreground="#231f20"
-                    HorizontalAlignment="Center">
-                    PID T-2 FACTORS
-                  </TextBlock>
+
                 </Border>
                 <!--row 7-->
                 <Border
@@ -725,28 +778,35 @@
                               Background="#e6e6e6"
                               CornerRadius="5" Padding="5">
 
-                  <TextBlock
-                    Grid.Column="0"
-                    FontSize="22.5"
-                    Foreground="#231f20"
-                    HorizontalAlignment="Center">
-                    PID T-3 FACTORS
-                  </TextBlock>
+                
                 </Border>
                 <!--row 8-->
+
                 <Border
                               Width="210"
                               Height="40"
                               Background="#e6e6e6"
                               CornerRadius="5" Padding="5">
 
-                  <TextBlock
-                    Grid.Column="0"
-                    FontSize="22.5"
-                    Foreground="#231f20"
-                    HorizontalAlignment="Center">
-                    PID T-4 FACTORS
-                  </TextBlock>
+
+                </Border>
+                <!--row 9-->
+                <Border
+                              Width="210"
+                              Height="40"
+                              Background="#e6e6e6"
+                              CornerRadius="5" Padding="5">
+
+                  <Button
+                   Padding="0"
+                   Grid.Column="0"
+                   FontSize="22.5"
+                   Foreground="#231f20"
+                   HorizontalAlignment="Center"
+                   Background="Transparent"
+                   Content="PID FACTORS"
+                   Click="showPidPopUp">
+                  </Button>
                 </Border>
 
               </StackPanel>
@@ -759,7 +819,215 @@
         <Grid Grid.Column="3"></Grid>
       </Grid>
     </Border>
-    
+
+
+
+
+
+    <!-- Overlay Background for Delet Popup -->
+    <Border x:Name="innerPidPopupOverlay" Background="#80000000" Grid.RowSpan="3" IsVisible="False" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" ZIndex="99"  PointerPressed="OnIgnoreInnerPidPopupOverlayPointerPressed">
+      <!-- Popup User Control -->
+
+      <!-- Module for Name Entry -->
+      <Grid  PointerPressed="" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="20" IsVisible="True">
+        <Border Background="White" CornerRadius="10" Padding="20" BorderThickness="1"  ZIndex="101" BorderBrush="#CCC">
+          <StackPanel Spacing="15">
+            <!-- Label for Text Input -->
+            <!-- Label -->
+
+
+            <TextBlock x:Name="header" Tag="0" Text="PID T-1  FACTORS"
+                 FontSize="20"
+                 FontWeight="Bold"
+                 Foreground="#D22B69"
+                 Margin="0,0,0,8" />
+            <StackPanel Spacing="5">
+              <TextBlock Text="KP"
+                FontSize="16"
+                FontWeight="Bold"
+                Foreground="#333"
+                Margin="5,0"/>
+              <TextBox Name="kp"></TextBox>
+              <TextBlock Text="KI"
+              FontSize="16"
+              FontWeight="Bold"
+              Foreground="#333"
+              Margin="5,0"/>
+              <TextBox Name="ki" ></TextBox>
+              <TextBlock Text="KD"
+              FontSize="16"
+              FontWeight="Bold"
+              Foreground="#333"
+              Margin="5,0"/>
+              <TextBox Name="kd" ></TextBox>
+              <TextBlock Text="KL"
+              FontSize="16"
+              FontWeight="Bold"
+              Foreground="#333"
+              Margin="5,0"/>
+              <TextBox Name="kl" ></TextBox>
+             
+            </StackPanel>
+
+
+
+
+
+            <!-- Button Panel -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10">
+              <!-- yes Button -->
+              <Button
+                      Content="OK"
+                      FontSize="16"
+                      Padding="10,5"
+                      Click="YesBtnClick"
+                      Width="75"
+                      Foreground="White"
+                      HorizontalContentAlignment="Center">
+                <Button.Background>
+                  <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="#D22B69" Offset="0" />
+                    <GradientStop Color="#D22B69" Offset="1" />
+                  </LinearGradientBrush>
+                </Button.Background>
+                <Button.Styles>
+                  <Style Selector="Button.SpecialButtonStyle:pointerover /template/ContentPresenter">
+                    <Setter Property="Background" Value="#D22B69"/>
+                    <Setter Property="Foreground" Value="White"/>
+                  </Style>
+                </Button.Styles>
+
+              </Button>
+              <!-- No Button -->
+              <Button
+                      Content="Cancel"
+                      FontSize="16"
+                      Padding="10,5"
+                      Background="Gray"
+                      Foreground="White"
+                      Width="75"
+                 Click="OnIgnoreInnerPidPopupOverlayPointerPressed">
+                <Button.Styles>
+                  <Style Selector="Button.SpecialButtonStyle:pointerover /template/ContentPresenter">
+                    <Setter Property="Background" Value="Gray"/>
+                    <Setter Property="Foreground" Value="White"/>
+                  </Style>
+                </Button.Styles>
+              </Button>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </Grid>
+    </Border>
+
+    <!-- Overlay Background for Delet Popup -->
+    <Border x:Name="pidPopupOverlay" Background="#80000000" Grid.RowSpan="3" IsVisible="False" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" ZIndex="99"  PointerPressed="OnIgnorePidPopupOverlayPointerPressed">
+      <!-- Popup User Control -->
+
+      <!-- Module for Name Entry -->
+      <Grid  PointerPressed="" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="20" IsVisible="True">
+        <Border Background="White" CornerRadius="10" Padding="20" BorderThickness="1"  ZIndex="101" BorderBrush="#CCC">
+          <StackPanel Spacing="15">
+            <!-- Label for Text Input -->
+            <!-- Label -->
+
+
+            <TextBlock x:Name="pidHeader" Text="Choose PID FACTOR"
+                 FontSize="20"
+                 FontWeight="Bold"
+                 Foreground="#D22B69"
+                 HorizontalAlignment="Center"
+                 Margin="0,0,0,8" />
+            <StackPanel Spacing="15">
+
+              <Border
+                   Width="210"
+                   Height="40"
+                   Background="#e6e6e6"
+                   CornerRadius="5" Padding="5">
+
+                <Button
+                 Padding="0"
+                 Grid.Column="0"
+                 FontSize="22.5"
+                 Foreground="#231f20"
+                 HorizontalAlignment="Center"
+                 Background="Transparent"
+                 Content="PID T-1 FACTORS"
+                 Tag="1"
+                 Click="showInnerPid">
+                </Button>
+              </Border>
+              <Border
+                                 Width="210"
+                                 Height="40"
+                                 Background="#e6e6e6"
+                                 CornerRadius="5" Padding="5">
+
+                <Button
+                 Padding="0"
+                 Grid.Column="0"
+                 FontSize="22.5"
+                 Foreground="#231f20"
+                 HorizontalAlignment="Center"
+                 Background="Transparent"
+                 Tag="2"
+                 Content="PID T-2 FACTORS"
+                 Click="showInnerPid">
+                </Button>
+              </Border>
+              <Border
+                   Width="210"
+                   Height="40"
+                   Background="#e6e6e6"
+                   CornerRadius="5" Padding="5">
+
+                <Button
+                 Padding="0"
+                 Grid.Column="0"
+                 FontSize="22.5"
+                 Foreground="#231f20"
+                 HorizontalAlignment="Center"
+                 Background="Transparent"
+                 Tag="3"
+                 Content="PID T-3 FACTORS"
+                 Click="showInnerPid">
+                </Button>
+                
+              </Border>
+              <Border
+                   Width="210"
+                   Height="40"
+                   Background="#e6e6e6"
+                   CornerRadius="5" Padding="5">
+
+                <Button
+                 Padding="0"
+                 Grid.Column="0"
+                 FontSize="22.5"
+                 Foreground="#231f20"
+                 HorizontalAlignment="Center"
+                 Background="Transparent"
+                 Tag="4"
+                 Content="PID T-4 FACTORS"
+                 Click="showInnerPid">
+                </Button>
+              </Border>
+            </StackPanel>
+
+
+
+
+
+            <!-- Button Panel -->
+            
+          </StackPanel>
+        </Border>
+      </Grid>
+    </Border>
   </Grid>
-  
+
+
+
+ 
 </UserControl>

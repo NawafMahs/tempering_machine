@@ -17,6 +17,7 @@ public class ConfigrationTable
     public int ki { get; set; } = 0;
     public int kd { get; set; } = 0;
     public int kl { get; set; } = 0;
+    public string name { get; set; } = "";
 
     public List<ConfigrationTable> ReadConfigrations()
     {
@@ -41,7 +42,8 @@ public class ConfigrationTable
                     kp = int.Parse(columns[5]),
                     ki = int.Parse(columns[6]),
                     kd = int.Parse(columns[7]),
-                    kl = int.Parse(columns[8])
+                    kl = int.Parse(columns[8]),
+                    name=columns[9],
                 });
             }
             return configrations;
@@ -83,7 +85,8 @@ public class ConfigrationTable
                         kp = int.Parse(columns[5]),
                         ki = int.Parse(columns[6]),
                         kd = int.Parse(columns[7]),
-                        kl = int.Parse(columns[8])
+                        kl = int.Parse(columns[8]),
+                        name=columns[9],
                     };
                 }
             }
@@ -105,7 +108,8 @@ public class ConfigrationTable
                 data.kp,
                 data.ki,
                 data.kd,
-                data.kl
+                data.kl,
+                data.name
             ]);
             File.AppendAllText(filePath, newEntry + Environment.NewLine);
             return true;
@@ -137,7 +141,7 @@ public class ConfigrationTable
             {
                 string[] columns = lines[i].Split(',');
 
-                if (columns.Length < 9)
+                if (columns.Length < 10)
                     continue;
 
                 if (int.Parse(columns[0]) == updatedConfig.Id)
@@ -165,6 +169,9 @@ public class ConfigrationTable
 
                     if (updatedConfig.kl != default(int))
                         columns[8] = updatedConfig.kl.ToString();
+                    if (!string.IsNullOrEmpty(updatedConfig.name))
+                        columns[9] = updatedConfig.name;
+
 
                     lines[i] = string.Join(",", columns);
                     configFound = true;
