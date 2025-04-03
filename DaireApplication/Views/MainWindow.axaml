@@ -29,7 +29,10 @@
 
       <Grid ColumnDefinitions="*,5*,4.2*">
         <StackPanel Width="160" Height="40" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left" Grid.Column="0" Margin="20,0,40,0">
-          <Image Source="/Assets/Logo.png" Width="160" Height="40" ></Image>
+          <Button x:Name="logoBtn">
+            <Image Source="/Assets/Logo.png" Width="160" Height="40" ></Image>
+          </Button>
+         
 
         </StackPanel>
         <StackPanel Background="Transparent" HorizontalAlignment="Left" Grid.Column="1" Orientation="Horizontal" Spacing="-10">
@@ -40,7 +43,7 @@
               <Polygon x:Name="HomePolygon" Points="20,0 120,0 140,25 120,50 20,50 20,0"
                        Stroke="Black" StrokeThickness="2" Fill="#E6E6E6"/>
               <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" >
-                <Image Source="/Assets/Home.png" Width="20" Height="20" Margin="5,0,5,5" />
+                <Image Source="/Assets/Home.png" Width="20" Height="20" Margin="5,0,5,0" />
                 <TextBlock Text="HOME" FontSize="18" FontWeight="Normal" Foreground="Black"
                            HorizontalAlignment="Center"
                            VerticalAlignment="Center"/>
@@ -92,7 +95,7 @@
             </Grid>
           </Button>
           <!-- Run Interface Button  -->
-          <Button x:Name="RunInterfaceTrack" BorderThickness="2" Width="200" Height="60" >
+          <Button x:Name="RunInterfaceTrack" BorderThickness="2" Width="200" Height="60" IsVisible="False">
             <Grid Width="200" Height="50">
               <Polygon x:Name="RunInterfacePolygon" Points="0,0 170,0 190,25 170,50 0,50 20,25" 
                        Stroke="#B01262" StrokeThickness="2" Fill="#E6E6E6"/>
@@ -107,18 +110,39 @@
             <Grid Width="170" Height="50">
               <Polygon x:Name="DiagnosticsPolygon" Points="0,0 150,0 170,25 150,50 0,50 20,25"
                        Stroke="#B01262" StrokeThickness="2" Fill="#E6E6E6"/>
-              <TextBlock Text="DIAGNOSTICS" FontSize="20" FontWeight="Normal" Margin="11,4,0,0"
+              <TextBlock Text="DIAGNOSTICS" FontSize="20" FontWeight="Normal" Margin="11,0,0,0"
                          Foreground="Black" HorizontalAlignment="Center"
                          VerticalAlignment="Center"/>
 
             </Grid>
           </Button>
+          <!-- ADVANCE SETTINGS Button  -->
+          <Button x:Name="AdvanceSettingsTrack" BorderThickness="2" Width="220" Height="60" Margin="0,0,0,0" IsVisible="False">
+            <Grid Width="220" Height="50">
+              <Polygon x:Name="AdvanceSettingsPolygon" Points="0,0 200,0 220,25 200,50 0,50 20,25"
+                       Stroke="#B01262" StrokeThickness="2" Fill="#E6E6E6"/>
+              <TextBlock Text="ADVANCE SETTINGS" FontSize="18" FontWeight="Normal" Margin="0,0,0,0"
+                         Foreground="Black" HorizontalAlignment="Center"
+                         VerticalAlignment="Center"/>
 
+            </Grid>
+          </Button>
+          <!-- SOFTWARE Button  -->
+          <Button x:Name="SoftwareTrack" BorderThickness="2" Width="170" Height="60" Margin="0,0,0,0" IsVisible="False">
+            <Grid Width="170" Height="50">
+              <Polygon x:Name="SoftwarePolygon" Points="0,0 150,0 170,25 150,50 0,50 20,25"
+                       Stroke="#B01262" StrokeThickness="2" Fill="#E6E6E6"/>
+              <TextBlock Text="SOFTWARE" FontSize="18" FontWeight="Normal" Margin="0,0,0,0"
+                         Foreground="Black" HorizontalAlignment="Center"
+                         VerticalAlignment="Center"/>
+
+            </Grid>
+          </Button>
         </StackPanel>
 
 
 
-        <StackPanel Grid.Column="2" HorizontalAlignment="Right" Orientation="Horizontal"  Margin="0,0,20,0">
+        <StackPanel Grid.Column="2" HorizontalAlignment="Right" Orientation="Horizontal"  Margin="0,0,20,0" >
           <!-- Recipe Button -->
           <Button x:Name="TitleBtn"   Background="#B01262" Foreground="White" 
                   Width="180" Height="50" CornerRadius="10" Margin="40,0,30,0"  VerticalContentAlignment="Center" HorizontalContentAlignment="Center"
@@ -234,7 +258,7 @@
           <TextBlock  HorizontalAlignment="Center" VerticalAlignment="Center" 
                    FontSize="35" Foreground="Green"   x:Name="footerMsg" 
                     IsVisible="True" Padding="0,0,0,0"
-                       MaxWidth="500"               TextWrapping="WrapWithOverflow">Ready</TextBlock>
+                                     TextWrapping="WrapWithOverflow">Ready</TextBlock>
 
         </StackPanel>
         

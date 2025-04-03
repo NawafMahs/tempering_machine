@@ -247,6 +247,7 @@ public partial class Settings : UserControl
 
         //Set Footer
         _mainWindow.footerMsg.Text = "Ready";
+        _mainWindow.footerMsg.MaxWidth = 500;
         _mainWindow.footer.Background = Avalonia.Media.Brushes.WhiteSmoke;
         _mainWindow.footerMsg.Foreground = Avalonia.Media.Brushes.Green;
         _mainWindow.footerDate.Text = DateTime.Now.ToString("dd/MM/yyyy");

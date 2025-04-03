@@ -47,6 +47,7 @@ public partial class Home : UserControl
         var port= MainWindow._port;
 
 
+
     }
     private async void OnUserButtonClick(object? sender, RoutedEventArgs e)
     {
@@ -748,9 +749,14 @@ public partial class Home : UserControl
         _mainWindow.SettingTrack.IsVisible = false;
         _mainWindow.TitleBtn.IsVisible = false;
         _mainWindow.DiagnosticsTrack.IsVisible = false;
+        _mainWindow.AdvanceSettingsTrack.IsVisible = false;
+        _mainWindow.SoftwareTrack.IsVisible = false;
+
+
 
         //Set Footer
         _mainWindow.footerMsg.Text = "";
+        _mainWindow.footerMsg.MaxWidth = 1000;
         _mainWindow.footer.Background = Avalonia.Media.Brushes.WhiteSmoke;
         _mainWindow.footerMsg.Foreground = Avalonia.Media.Brushes.Black;
         _mainWindow.footerDate.Text = DateTime.Now.ToString("dd/MM/yyyy");

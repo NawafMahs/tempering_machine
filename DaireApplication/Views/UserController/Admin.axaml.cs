@@ -34,8 +34,17 @@ public partial class Admin : UserControl
         InitializeComponent();
         setDefaultSettings();
         setDafaultValues();
+        _mainWindow.logoBtn.DoubleTapped += SoftwareView;
     }
+    private void SoftwareView(object? sender, RoutedEventArgs e)
+    {
+        if (_mainWindow.ContentArea.Content== this )
+        {
+            _mainWindow.ContentArea.Content = new Software(_mainWindow);
 
+        }
+
+    }
     private void changeValue(object? sender, RoutedEventArgs e)
     {
         if (sender is Button button)
@@ -159,6 +168,8 @@ public partial class Admin : UserControl
         _mainWindow.RecipePanelTrack.IsVisible = false;
         _mainWindow.RecipeEditTrack.IsVisible = false;
         _mainWindow.DiagnosticsTrack.IsVisible = false;
+        _mainWindow.AdvanceSettingsTrack.IsVisible = false;
+        _mainWindow.SoftwareTrack.IsVisible = false;
         _mainWindow.SettingTrack.IsVisible = true;
         _mainWindow.SettingPolygon.Stroke = Brush.Parse("#B01262"); ;
         _mainWindow.TitleBtn.IsVisible = false;

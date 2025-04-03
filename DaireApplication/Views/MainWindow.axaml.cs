@@ -149,7 +149,7 @@ namespace DaireApplication.Views
 
             _hVORecordes = _HVOTable.ReadHVORecords();
             _configrations = _config.ReadConfigrations();
-            _mapping=_map.ReadMappings();
+            _mapping = _map.ReadMappings();
             monitorThread = new Thread(MonitorPortsLoop) { IsBackground = true };
             monitorThread.Start();
 
@@ -238,7 +238,7 @@ namespace DaireApplication.Views
             //sending Configration
             if (_port == null)
             {
-                ConnectToSerialPort("COM4");
+                ConnectToSerialPort("COM1");
             }
             static int ConvertToDecimal(List<int> bitPositions)
             {
@@ -353,25 +353,13 @@ namespace DaireApplication.Views
                             byte[] resetReuest = await _modBusMaster.WriteMultipleRegisters(40002, [0, 0, 0, 0, 0, 0, 0]);
 
                             _port.Write(resetReuest, 0, resetReuest.Length);
-
-                            await Task.Delay(100);
-                            byte[] response = new byte[256];
-                            int bytesRead = _port.Read(response, 0, response.Length);
+                            var response = await ReadResponseAsync(8);
 
                             restBoard = false;
                         }
 
                         if (isReadingTemp)
                         {
-                            //_port.DiscardOutBuffer();
-                            //_port.DiscardInBuffer();
-                            //byte[] ignoreResponse = new byte[256];
-                            //if (_port.BytesToRead > 0)
-                            //{
-                            //    var ignore = _port.Read(ignoreResponse, 0, ignoreResponse.Length);
-
-
-                            //}
                             _mapping = _map.ReadMappings();
                             //reading Tank Bottom
                             tankBottom = _mapping.Find(x => x.Name == "Tank Bottom Temp");
@@ -388,12 +376,10 @@ namespace DaireApplication.Views
 
                                         _port.Write(requstReadingFrame, 0, requstReadingFrame.Length);
 
-                                        //await Task.Delay(100);
 
                                         // Buffer for the response (modbus slave response size can vary)
                                         tankeResponse = await ReadResponseAsync(7);
-                                        //tankeResponse = new byte[256];
-                                        //bytes = _port.Read(tankeResponse, 0, tankeResponse.Length);
+
                                         if (tankeResponse.Length != 1 && tankeResponse[0]!=0xFF)
                                         {
                                             tankTempValue += ((tankeResponse[3] << 8) | tankeResponse[4]);
@@ -422,7 +408,6 @@ namespace DaireApplication.Views
 
                                         _port.Write(requstReadingFrame, 0, requstReadingFrame.Length);
 
-                                        //await Task.Delay(100);
 
                                         // Buffer for the response (modbus slave response size can vary)
                                         fountainResponse = await ReadResponseAsync(7);
@@ -431,8 +416,6 @@ namespace DaireApplication.Views
                                             fountainTempValue += ((fountainResponse[3] << 8) | fountainResponse[4]);
 
                                         }
-                                        //fountainResponse = new byte[256];
-                                        //bytes = _port.Read(fountainResponse, 0, fountainResponse.Length);
 
                                     }
                                     fountainTempValue /= fountain.BitNumbers.Count;
@@ -930,10 +913,11 @@ namespace DaireApplication.Views
                                         {
                                             byte[] requstFrame = await _modBusMaster.WriteSingleRegister(_map.getSetTempAddress(item), (ushort)_machine.TankMaxHeat);
                                             _port.Write(requstFrame, 0, requstFrame.Length);
-
-                                            await Task.Delay(100);
-                                            byte[] response = new byte[256];
-                                            int bytesRead = _port.Read(response, 0, response.Length);
+                                            var response = await ReadResponseAsync(8);
+                                            if (response.Length == 1 && response[0]==0xff)
+                                            {
+                                                MessageBox.Show(this, "time out or wrong response", "warnning");
+                                            }
                                         }
 
                                     }
@@ -951,9 +935,11 @@ namespace DaireApplication.Views
                                             byte[] requstFrame = await _modBusMaster.WriteSingleRegister(_map.getSetTempAddress(item), (ushort)_machine.PumbMaxHeat);
                                             _port.Write(requstFrame, 0, requstFrame.Length);
 
-                                            await Task.Delay(100);
-                                            byte[] response = new byte[256];
-                                            int bytesRead = _port.Read(response, 0, response.Length);
+                                            var response = await ReadResponseAsync(8);
+                                            if (response.Length == 1 && response[0] == 0xff)
+                                            {
+                                                MessageBox.Show(this, "time out or wrong response", "warnning");
+                                            }
                                         }
                                     }
                                    
@@ -1007,10 +993,11 @@ namespace DaireApplication.Views
                                         {
                                             byte[] requstFrame = await _modBusMaster.WriteSingleRegister(_map.getSetTempAddress(item),0);
                                             _port.Write(requstFrame, 0, requstFrame.Length);
-
-                                            await Task.Delay(100);
-                                            byte[] response = new byte[256];
-                                            int bytesRead = _port.Read(response, 0, response.Length);
+                                            var response = await ReadResponseAsync(8);
+                                            if (response.Length == 1 && response[0] == 0xff)
+                                            {
+                                                MessageBox.Show(this, "time out or wrong response", "warnning");
+                                            }
                                         }
 
                                     }
@@ -1027,9 +1014,11 @@ namespace DaireApplication.Views
                                             byte[] requstFrame = await _modBusMaster.WriteSingleRegister(_map.getSetTempAddress(item), 0);
                                             _port.Write(requstFrame, 0, requstFrame.Length);
 
-                                            await Task.Delay(100);
-                                            byte[] response = new byte[256];
-                                            int bytesRead = _port.Read(response, 0, response.Length);
+                                            var response = await ReadResponseAsync(8);
+                                            if (response.Length == 1 && response[0] == 0xff)
+                                            {
+                                                MessageBox.Show(this, "time out or wrong response", "warnning");
+                                            }
                                         }
                                     }
                                
@@ -1101,10 +1090,15 @@ namespace DaireApplication.Views
                                         //turn the motor off and make the button stable
                                         byte[] requstFrame = await _modBusMaster.ReadHoldingRegister(ushort.Parse(mixer.Address), 1);
                                         _port.Write(requstFrame, 0, requstFrame.Length);
-
-                                        await Task.Delay(100);
-                                        byte[] response = new byte[256];
-                                        int bytesRead = _port.Read(response, 0, response.Length);
+                                        var response = await ReadResponseAsync(7);
+                                        if (response.Length == 1 && response[0] == 0xff)
+                                        {
+                                            MessageBox.Show(this, "time out or wrong response", "warnning");
+                                            sendComMixerMotor = -1;
+                                            startMixerMotorFlashing = -1;
+                                            break;
+                                        }
+                                    
 
                                         ushort registerValue = (ushort)((response[3] << 8) | response[4]);
 
@@ -1118,9 +1112,15 @@ namespace DaireApplication.Views
                                             .Address),
                                             registerValue);
                                         _port.Write(requstFrame, 0, requstFrame.Length);
-                                        await Task.Delay(100);
-                                        response = new byte[256];
-                                        bytesRead = _port.Read(response, 0, response.Length);
+                                         response = await ReadResponseAsync(8);
+                                        if (response.Length == 1 && response[0] == 0xff)
+                                        {
+                                            MessageBox.Show(this, "time out or wrong response", "warnning");
+                                            sendComMixerMotor = -1;
+                                            startMixerMotorFlashing = -1;
+                                            break;
+                                        }
+                                    
 
                                         Dispatcher.UIThread.Post(() =>
                                         {
@@ -1161,9 +1161,14 @@ namespace DaireApplication.Views
                                         byte[] requstFrame = await _modBusMaster.ReadHoldingRegister(ushort.Parse(mixer.Address), 1);
                                         _port.Write(requstFrame, 0, requstFrame.Length);
 
-                                        await Task.Delay(100);
-                                        byte[] response = new byte[256];
-                                        int bytesRead = _port.Read(response, 0, response.Length);
+                                        var response = await ReadResponseAsync(7);
+                                        if (response.Length == 1 && response[0] == 0xff)
+                                        {
+                                            MessageBox.Show(this, "time out or wrong response", "warnning");
+                                            sendComMixerMotor = -1;
+
+                                            break;
+                                        }
 
                                         ushort registerValue = (ushort)((response[3] << 8) | response[4]);
 
@@ -1177,9 +1182,14 @@ namespace DaireApplication.Views
                                             .Address),
                                             registerValue);
                                         _port.Write(requstFrame, 0, requstFrame.Length);
-                                        await Task.Delay(100);
-                                        response = new byte[256];
-                                        bytesRead = _port.Read(response, 0, response.Length);
+                                         response = await ReadResponseAsync(8);
+                                        if (response.Length == 1 && response[0] == 0xff)
+                                        {
+                                            MessageBox.Show(this, "time out or wrong response", "warnning");
+                                            sendComMixerMotor = -1;
+
+                                            break;
+                                        }
 
                                         Dispatcher.UIThread.Post(() =>
                                         {
@@ -1224,9 +1234,15 @@ namespace DaireApplication.Views
                                     byte[] requstFrame = await _modBusMaster.ReadHoldingRegister(ushort.Parse(mixer.Address), 1);
                                     _port.Write(requstFrame, 0, requstFrame.Length);
 
-                                    await Task.Delay(100);
-                                    byte[] response = new byte[256];
-                                    int bytesRead = _port.Read(response, 0, response.Length);
+                                   var response = await ReadResponseAsync(7);
+                                    if (response.Length == 1 && response[0] == 0xff)
+                                    {
+                                        MessageBox.Show(this, "time out or wrong response", "warnning");
+                                        startMixerMotorFlashing = -1;
+                                        sendComMixerMotor = -1;
+
+                                        break;
+                                    }
 
                                     ushort registerValue = (ushort)((response[3] << 8) | response[4]);
                                     foreach (var bit in mixer.BitNumbers)
@@ -1239,9 +1255,15 @@ namespace DaireApplication.Views
                                         .Address),
                                         registerValue);
                                     _port.Write(requstFrame, 0, requstFrame.Length);
-                                    await Task.Delay(100);
-                                    response = new byte[256];
-                                    bytesRead = _port.Read(response, 0, response.Length);
+                                     response = await ReadResponseAsync(8);
+                                    if (response.Length == 1 && response[0] == 0xff)
+                                    {
+                                        MessageBox.Show(this, "time out or wrong response", "warnning");
+                                        startMixerMotorFlashing = -1;
+                                        sendComMixerMotor = -1;
+
+                                        break;
+                                    }
                                     Dispatcher.UIThread.Post(() =>
                                     {
                                         if (ContentArea.Content is Settings result)
@@ -1322,10 +1344,16 @@ namespace DaireApplication.Views
                                         //turn the motor off and make the button stable
                                         byte[] requstFrame = await _modBusMaster.ReadHoldingRegister(ushort.Parse(fount.Address), 1);
                                         _port.Write(requstFrame, 0, requstFrame.Length);
+                                        var response = await ReadResponseAsync(7);
+                                        if (response.Length == 1 && response[0] == 0xff)
+                                        {
+                                            MessageBox.Show(this, "time out or wrong response", "warnning");
 
-                                        await Task.Delay(100);
-                                        byte[] response = new byte[256];
-                                        int bytesRead = _port.Read(response, 0, response.Length);
+                                            sendComFountainMotor = -1;
+                                            startFountainMotorFlashing = -1;
+                                            break;
+                                        }
+                                        
 
                                         ushort registerValue = (ushort)((response[3] << 8) | response[4]);
 
@@ -1338,9 +1366,15 @@ namespace DaireApplication.Views
                                         requstFrame = await _modBusMaster.WriteSingleRegister(ushort.Parse(fount.Address),
                                             registerValue);
                                         _port.Write(requstFrame, 0, requstFrame.Length);
-                                        await Task.Delay(100);
-                                        response = new byte[256];
-                                        bytesRead = _port.Read(response, 0, response.Length);
+                                         response = await ReadResponseAsync(8);
+                                        if (response.Length == 1 && response[0] == 0xff)
+                                        {
+                                            MessageBox.Show(this, "time out or wrong response", "warnning");
+
+                                            sendComFountainMotor = -1;
+                                            startFountainMotorFlashing = -1;
+                                            break;
+                                        }
                                         Dispatcher.UIThread.Post(() =>
                                         {
                                             if (ContentArea.Content is Settings result)
@@ -1378,9 +1412,15 @@ namespace DaireApplication.Views
                                         byte[] requstFrame = await _modBusMaster.ReadHoldingRegister(ushort.Parse(fount.Address), 1);
                                         _port.Write(requstFrame, 0, requstFrame.Length);
 
-                                        await Task.Delay(100);
-                                        byte[] response = new byte[256];
-                                        int bytesRead = _port.Read(response, 0, response.Length);
+                                       var response = await ReadResponseAsync(7);
+                                        if (response.Length == 1 && response[0] == 0xff)
+                                        {
+                                            MessageBox.Show(this, "time out or wrong response", "warnning");
+
+                                            sendComFountainMotor = -1;
+
+                                            break;
+                                        }
 
                                         ushort registerValue = (ushort)((response[3] << 8) | response[4]);
 
@@ -1393,9 +1433,15 @@ namespace DaireApplication.Views
                                         requstFrame = await _modBusMaster.WriteSingleRegister(ushort.Parse(fount.Address),
                                             registerValue);
                                         _port.Write(requstFrame, 0, requstFrame.Length);
-                                        await Task.Delay(100);
-                                        response = new byte[256];
-                                        bytesRead = _port.Read(response, 0, response.Length);
+                                        response = await ReadResponseAsync(8);
+                                        if (response.Length == 1 && response[0] == 0xff)
+                                        {
+                                            MessageBox.Show(this, "time out or wrong response", "warnning");
+
+                                            sendComFountainMotor = -1;
+
+                                            break;
+                                        }
                                         Dispatcher.UIThread.Post(() =>
                                         {
                                             footerMsg.Text = "waiting for target temperature";
@@ -1441,9 +1487,16 @@ namespace DaireApplication.Views
                                     byte[] requstFrame = await _modBusMaster.ReadHoldingRegister(ushort.Parse(fount.Address), 1);
                                     _port.Write(requstFrame, 0, requstFrame.Length);
 
-                                    await Task.Delay(100);
-                                    byte[] response = new byte[256];
-                                    int bytesRead = _port.Read(response, 0, response.Length);
+                                    var response = await ReadResponseAsync(7);
+                                    if (response.Length == 1 && response[0] == 0xff)
+                                    {
+                                        MessageBox.Show(this, "time out or wrong response", "warnning");
+
+                                        startFountainMotorFlashing = -1;
+                                        sendComFountainMotor = -1;
+
+                                        break;
+                                    }
 
                                     ushort registerValue = (ushort)((response[3] << 8) | response[4]);
                                     foreach (var bit in fount.BitNumbers)
@@ -1455,9 +1508,16 @@ namespace DaireApplication.Views
                                     requstFrame = await _modBusMaster.WriteSingleRegister(ushort.Parse(fount.Address),
                                         registerValue);
                                     _port.Write(requstFrame, 0, requstFrame.Length);
-                                    await Task.Delay(100);
-                                    response = new byte[256];
-                                    bytesRead = _port.Read(response, 0, response.Length);
+                                     response = await ReadResponseAsync(8);
+                                    if (response.Length == 1 && response[0] == 0xff)
+                                    {
+                                        MessageBox.Show(this, "time out or wrong response", "warnning");
+
+                                        startFountainMotorFlashing = -1;
+                                        sendComFountainMotor = -1;
+
+                                        break;
+                                    }
                                     Dispatcher.UIThread.Post(() =>
                                     {
                                         if (ContentArea.Content is Settings result)
@@ -1502,9 +1562,16 @@ namespace DaireApplication.Views
                                     byte[] requstFrame = await _modBusMaster.ReadHoldingRegister(ushort.Parse(moldHeater.Address), 1);
                                     _port.Write(requstFrame, 0, requstFrame.Length);
 
-                                    await Task.Delay(100);
-                                    byte[] response = new byte[256];
-                                    int bytesRead = _port.Read(response, 0, response.Length);
+                                   var response = await ReadResponseAsync(7);
+                                    if (response.Length == 1 && response[0] == 0xff)
+                                    {
+                                        MessageBox.Show(this, "time out or wrong response", "warnning");
+
+                                        moldHeaterMotor = -1;
+
+
+                                        break;
+                                    }
 
                                     ushort registerValue = (ushort)((response[3] << 8) | response[4]);
 
@@ -1517,9 +1584,16 @@ namespace DaireApplication.Views
                                     requstFrame = await _modBusMaster.WriteSingleRegister(ushort.Parse(moldHeater.Address),
                                         registerValue);
                                     _port.Write(requstFrame, 0, requstFrame.Length);
-                                    await Task.Delay(100);
-                                    response = new byte[256];
-                                    bytesRead = _port.Read(response, 0, response.Length);
+                                    response = await ReadResponseAsync(8);
+                                    if (response.Length == 1 && response[0] == 0xff)
+                                    {
+                                        MessageBox.Show(this, "time out or wrong response", "warnning");
+
+                                        moldHeaterMotor = -1;
+
+
+                                        break;
+                                    }
                                     Dispatcher.UIThread.Post(() =>
                                     {
                                         if (ContentArea.Content is Settings result)
@@ -1562,9 +1636,16 @@ namespace DaireApplication.Views
                                     byte[] requstFrame = await _modBusMaster.ReadHoldingRegister(ushort.Parse(moldHeater.Address), 1);
                                     _port.Write(requstFrame, 0, requstFrame.Length);
 
-                                    await Task.Delay(100);
-                                    byte[] response = new byte[256];
-                                    int bytesRead = _port.Read(response, 0, response.Length);
+                                    var response = await ReadResponseAsync(7);
+                                    if (response.Length == 1 && response[0] == 0xff)
+                                    {
+                                        MessageBox.Show(this, "time out or wrong response", "warnning");
+
+                                        moldHeaterMotor = -1;
+
+
+                                        break;
+                                    }
                                     ushort registerValue = (ushort)((response[3] << 8) | response[4]);
                                     foreach (var bit in moldHeater.BitNumbers)
                                     {
@@ -1575,9 +1656,14 @@ namespace DaireApplication.Views
                                     requstFrame = await _modBusMaster.WriteSingleRegister(ushort.Parse(moldHeater.Address),
                                         registerValue);
                                     _port.Write(requstFrame, 0, requstFrame.Length);
-                                    await Task.Delay(100);
-                                    response = new byte[256];
-                                    bytesRead = _port.Read(response, 0, response.Length);
+                                     response = await ReadResponseAsync(8);
+                                    if (response.Length == 1 && response[0] == 0xff)
+                                    {
+                                        MessageBox.Show(this, "time out or wrong response", "warnning");
+
+                                        moldHeaterMotor = -1;
+                                        break;
+                                    }
                                     Dispatcher.UIThread.Post(() =>
                                     {
                                         if (ContentArea.Content is Settings result)
@@ -1623,9 +1709,15 @@ namespace DaireApplication.Views
                                     byte[] requstFrame = await _modBusMaster.ReadHoldingRegister(ushort.Parse(vibrator.Address), 1);
                                     _port.Write(requstFrame, 0, requstFrame.Length);
 
-                                    await Task.Delay(100);
-                                    byte[] response = new byte[256];
-                                    int bytesRead = _port.Read(response, 0, response.Length);
+                                   var response = await ReadResponseAsync(7);
+                                    if (response.Length == 1 && response[0] == 0xff)
+                                    {
+                                        MessageBox.Show(this, "time out or wrong response", "warnning");
+
+                                        vibrationMotor = -1;
+
+                                        break;
+                                    }
 
                                     ushort registerValue = (ushort)((response[3] << 8) | response[4]);
 
@@ -1638,9 +1730,15 @@ namespace DaireApplication.Views
                                     requstFrame = await _modBusMaster.WriteSingleRegister(ushort.Parse(vibrator.Address),
                                         registerValue);
                                     _port.Write(requstFrame, 0, requstFrame.Length);
-                                    await Task.Delay(100);
-                                    response = new byte[256];
-                                    bytesRead = _port.Read(response, 0, response.Length);
+                                     response = await ReadResponseAsync(8);
+                                    if (response.Length == 1 && response[0] == 0xff)
+                                    {
+                                        MessageBox.Show(this, "time out or wrong response", "warnning");
+
+                                        vibrationMotor = -1;
+
+                                        break;
+                                    }
 
                                     Dispatcher.UIThread.Post(() =>
                                     {
@@ -1686,9 +1784,15 @@ namespace DaireApplication.Views
                                     byte[] requstFrame = await _modBusMaster.ReadHoldingRegister(ushort.Parse(vibrator.Address), 1);
                                     _port.Write(requstFrame, 0, requstFrame.Length);
 
-                                    await Task.Delay(100);
-                                    byte[] response = new byte[256];
-                                    int bytesRead = _port.Read(response, 0, response.Length);
+                                    var response = await ReadResponseAsync(7);
+                                    if (response.Length == 1 && response[0] == 0xff)
+                                    {
+                                        MessageBox.Show(this, "time out or wrong response", "warnning");
+
+                                        vibrationMotor = -1;
+
+                                        break;
+                                    }
                                     ushort registerValue = (ushort)((response[3] << 8) | response[4]);
                                     foreach (var bit in vibrator.BitNumbers)
                                     {
@@ -1699,9 +1803,15 @@ namespace DaireApplication.Views
                                     requstFrame = await _modBusMaster.WriteSingleRegister(ushort.Parse(vibrator.Address),
                                         registerValue);
                                     _port.Write(requstFrame, 0, requstFrame.Length);
-                                    await Task.Delay(100);
-                                    response = new byte[256];
-                                    bytesRead = _port.Read(response, 0, response.Length);
+                                     response = await ReadResponseAsync(8);
+                                    if (response.Length == 1 && response[0] == 0xff)
+                                    {
+                                        MessageBox.Show(this, "time out or wrong response", "warnning");
+
+                                        vibrationMotor = -1;
+
+                                        break;
+                                    }
 
                                     Dispatcher.UIThread.Post(() =>
                                     {
@@ -1750,9 +1860,16 @@ namespace DaireApplication.Views
                                     byte[] requstFrame = await _modBusMaster.ReadHoldingRegister(ushort.Parse(vibHeater.Address), 1);
                                     _port.Write(requstFrame, 0, requstFrame.Length);
 
-                                    await Task.Delay(100);
-                                    byte[] response = new byte[256];
-                                    int bytesRead = _port.Read(response, 0, response.Length);
+                                   var response = await ReadResponseAsync(7);
+                                    if (response.Length == 1 && response[0] == 0xff)
+                                    {
+                                        MessageBox.Show(this, "time out or wrong response", "warnning");
+
+                                        vibHeaterMotor = -1;
+
+
+                                        break;
+                                    }
 
                                     ushort registerValue = (ushort)((response[3] << 8) | response[4]);
 
@@ -1764,9 +1881,16 @@ namespace DaireApplication.Views
                                     requstFrame = await _modBusMaster.WriteSingleRegister(ushort.Parse(vibHeater.Address),
                                         registerValue);
                                     _port.Write(requstFrame, 0, requstFrame.Length);
-                                    await Task.Delay(100);
-                                    response = new byte[256];
-                                    bytesRead = _port.Read(response, 0, response.Length);
+                                    response = await ReadResponseAsync(8);
+                                    if (response.Length == 1 && response[0] == 0xff)
+                                    {
+                                        MessageBox.Show(this, "time out or wrong response", "warnning");
+
+                                        vibHeaterMotor = -1;
+
+
+                                        break;
+                                    }
                                     Dispatcher.UIThread.Post(() =>
                                     {
                                         if (ContentArea.Content is Settings result)
@@ -1809,9 +1933,17 @@ namespace DaireApplication.Views
                                     byte[] requstFrame = await _modBusMaster.ReadHoldingRegister(ushort.Parse(vibHeater.Address), 1);
                                     _port.Write(requstFrame, 0, requstFrame.Length);
 
-                                    await Task.Delay(100);
-                                    byte[] response = new byte[256];
-                                    int bytesRead = _port.Read(response, 0, response.Length);
+                                   var response = await ReadResponseAsync(7);
+                                    if (response.Length == 1 && response[0] == 0xff)
+                                    {
+                                        MessageBox.Show(this, "time out or wrong response", "warnning");
+
+                                        vibHeaterMotor = -1;
+
+
+
+                                        break;
+                                    }
                                     ushort registerValue = (ushort)((response[3] << 8) | response[4]);
                                     foreach (var bit in vibHeater.BitNumbers)
                                     {
@@ -1822,9 +1954,17 @@ namespace DaireApplication.Views
                                     requstFrame = await _modBusMaster.WriteSingleRegister(ushort.Parse(vibHeater.Address),
                                         registerValue);
                                     _port.Write(requstFrame, 0, requstFrame.Length);
-                                    await Task.Delay(100);
-                                    response = new byte[256];
-                                    bytesRead = _port.Read(response, 0, response.Length);
+                                    response = await ReadResponseAsync(8);
+                                    if (response.Length == 1 && response[0] == 0xff)
+                                    {
+                                        MessageBox.Show(this, "time out or wrong response", "warnning");
+
+                                        vibHeaterMotor = -1;
+
+
+
+                                        break;
+                                    }
                                     Dispatcher.UIThread.Post(() =>
                                     {
                                         if (ContentArea.Content is Settings result)
@@ -1872,35 +2012,38 @@ namespace DaireApplication.Views
                                     var requestFrame = await _modBusMaster.ReadInputRegisters(ushort.Parse(pedal.Address), 1);
                                     _port.Write(requestFrame, 0, requestFrame.Length);
 
-                                    await Task.Delay(100);
-                                    byte[] response = new byte[256];
-                                    int bytesRead = _port.Read(response, 0, response.Length);
+                                   var response = await ReadResponseAsync(7);
+                                    if (response.Length == 1 && response[0] == 0xff)
+                                    {
+                                        MessageBox.Show(this, "time out or wrong response", "warnning");
+
+                                        pedalMotor = -1;
+
+
+
+
+                                        break;
+                                    }
 
                                     ushort registerValue = (ushort)((response[3] << 8) | response[4]);
-
-                                    if (bytesRead > 4) // Ensure response contains valid data
+                                    if (allBitsOn != pedal.BitNumbers.All(bit => (registerValue & (1 << bit)) != 0))
                                     {
-                                         //allBitsOn = true;
-                                        // Check if ALL monitored bits are ON
-                                        if (allBitsOn != pedal.BitNumbers.All(bit => (registerValue & (1 << bit)) != 0))
-                                        {
-                                            allBitsOn = pedal.BitNumbers.All(bit => (registerValue & (1 << bit)) != 0);
-                                            pedalStateChanged = 1;
-                                        }
-                                        else
-                                        {
-                                            pedalStateChanged = 0;
-                                        }
+                                        allBitsOn = pedal.BitNumbers.All(bit => (registerValue & (1 << bit)) != 0);
+                                        pedalStateChanged = 1;
+                                    }
+                                    else
+                                    {
+                                        pedalStateChanged = 0;
+                                    }
 
 
-                                        if (!allBitsOn)
-                                        {
-                                            pedalState = 1;// All bits ON
-                                        }
-                                        else
-                                        {
-                                            pedalState = 0; // At least one bit is OFF
-                                        }
+                                    if (!allBitsOn)
+                                    {
+                                        pedalState = 1;// All bits ON
+                                    }
+                                    else
+                                    {
+                                        pedalState = 0; // At least one bit is OFF
                                     }
 
                                     // READING THE motor REGISTER
@@ -1911,44 +2054,55 @@ namespace DaireApplication.Views
                                         {
                                             requestFrame = await _modBusMaster.ReadHoldingRegister(ushort.Parse(fount.Address), 1);
                                             _port.Write(requestFrame, 0, requestFrame.Length);
-                                            await Task.Delay(100);
-                                            var MotorResponse = new byte[256];
-                                            bytesRead = _port.Read(MotorResponse, 0, MotorResponse.Length);
-
-                                            if (bytesRead > 4) // Ensure response contains valid data
+                                            var MotorResponse = await ReadResponseAsync(7);
+                                            if (response.Length == 1 && response[0] == 0xff)
                                             {
-                                                ushort MotorRegister = (ushort)((MotorResponse[3] << 8) | MotorResponse[4]);
+                                                MessageBox.Show(this, "time out or wrong response", "warnning");
+
+                                                pedalMotor = -1;
 
 
 
-                                                if (pedalState == 1) // If all monitored bits are ON
+
+                                                break;
+                                            }
+
+                                            ushort MotorRegister = (ushort)((MotorResponse[3] << 8) | MotorResponse[4]);
+
+
+
+                                            if (pedalState == 1) // If all monitored bits are ON
+                                            {
+                                                foreach (var bit in fount.BitNumbers)
                                                 {
-                                                    foreach (var bit in fount.BitNumbers)
-                                                    {
 
-                                                        MotorRegister |= (ushort)(1 << bit);
-                                                    }
+                                                    MotorRegister |= (ushort)(1 << bit);
                                                 }
-                                                else // If at least one monitored bit is OFF
+                                            }
+                                            else // If at least one monitored bit is OFF
+                                            {
+                                                foreach (var bit in fount.BitNumbers)
                                                 {
-                                                    foreach (var bit in fount.BitNumbers)
-                                                    {
 
-                                                        MotorRegister &= (ushort)~(1 << bit);
-                                                    }
-
-                                                }
-                                                if (pedalStateChanged == 1)
-                                                {
-                                                    // WRITE UPDATED VALUE TO HVO REGISTER
-                                                    requestFrame = await _modBusMaster.WriteSingleRegister(ushort.Parse(fount.Address), MotorRegister);
-                                                    _port.Write(requestFrame, 0, requestFrame.Length);
-                                                    await Task.Delay(100);
-                                                    response = new byte[256];
-                                                    bytesRead = _port.Read(response, 0, response.Length);
+                                                    MotorRegister &= (ushort)~(1 << bit);
                                                 }
 
                                             }
+                                            if (pedalStateChanged == 1)
+                                            {
+                                                // WRITE UPDATED VALUE TO HVO REGISTER
+                                                requestFrame = await _modBusMaster.WriteSingleRegister(ushort.Parse(fount.Address), MotorRegister);
+                                                _port.Write(requestFrame, 0, requestFrame.Length);
+                                                 response = await ReadResponseAsync(8);
+                                                if (response.Length == 1 && response[0] == 0xff)
+                                                {
+                                                    MessageBox.Show(this, "time out or wrong response", "warnning");
+
+                                                    pedalMotor = -1;
+                                                    break;
+                                                }
+                                            }
+                                            
                                         }
 
                                     }
@@ -1970,9 +2124,14 @@ namespace DaireApplication.Views
                                             byte[] requstFrame = await _modBusMaster.ReadHoldingRegister(ushort.Parse(fount.Address), 1);
                                             _port.Write(requstFrame, 0, requstFrame.Length);
 
-                                            await Task.Delay(100);
-                                            byte[] response = new byte[256];
-                                            int bytesRead = _port.Read(response, 0, response.Length);
+                                           var response = await ReadResponseAsync(7);
+                                            if (response.Length == 1 && response[0] == 0xff)
+                                            {
+                                                MessageBox.Show(this, "time out or wrong response", "warnning");
+
+                                                pedalMotor = -1;
+                                                break;
+                                            }
 
                                             ushort registerValue = (ushort)((response[3] << 8) | response[4]);
                                             foreach (var bit in fount.BitNumbers)
@@ -1983,9 +2142,14 @@ namespace DaireApplication.Views
                                             requstFrame = await _modBusMaster.WriteSingleRegister(ushort.Parse(fount.Address),
                                                 registerValue);
                                             _port.Write(requstFrame, 0, requstFrame.Length);
-                                            await Task.Delay(100);
-                                            response = new byte[256];
-                                            bytesRead = _port.Read(response, 0, response.Length);
+                                             response = await ReadResponseAsync(8);
+                                            if (response.Length == 1 && response[0] == 0xff)
+                                            {
+                                                MessageBox.Show(this, "time out or wrong response", "warnning");
+
+                                                pedalMotor = -1;
+                                                break;
+                                            }
                                         }
 
                                     }
@@ -2002,9 +2166,14 @@ namespace DaireApplication.Views
                                             byte[] requstFrame = await _modBusMaster.ReadHoldingRegister(ushort.Parse(fount.Address), 1);
                                             _port.Write(requstFrame, 0, requstFrame.Length);
 
-                                            await Task.Delay(100);
-                                            byte[] response = new byte[256];
-                                            int bytesRead = _port.Read(response, 0, response.Length);
+                                            var response = await ReadResponseAsync(7);
+                                            if (response.Length == 1 && response[0] == 0xff)
+                                            {
+                                                MessageBox.Show(this, "time out or wrong response", "warnning");
+
+                                                pedalMotor = -1;
+                                                break;
+                                            }
 
                                             ushort registerValue = (ushort)((response[3] << 8) | response[4]);
 
@@ -2017,9 +2186,14 @@ namespace DaireApplication.Views
                                             requstFrame = await _modBusMaster.WriteSingleRegister(ushort.Parse(fount.Address),
                                                 registerValue);
                                             _port.Write(requstFrame, 0, requstFrame.Length);
-                                            await Task.Delay(100);
-                                            response = new byte[256];
-                                            bytesRead = _port.Read(response, 0, response.Length);
+                                             response = await ReadResponseAsync(8);
+                                            if (response.Length == 1 && response[0] == 0xff)
+                                            {
+                                                MessageBox.Show(this, "time out or wrong response", "warnning");
+
+                                                pedalMotor = -1;
+                                                break;
+                                            }
                                         }
                                     }
                                    
@@ -2075,36 +2249,56 @@ namespace DaireApplication.Views
                                                 byte[] heatingFrame = await _modBusMaster.WriteSingleRegister(_map.getSetTempAddress(item), (ushort)_machine.TankMaxHeat);
                                                 _port.Write(heatingFrame, 0, heatingFrame.Length);
 
-                                                await Task.Delay(100);
-                                                byte[] response = new byte[256];
-                                                int responseCount = _port.Read(response, 0, response.Length);
+                                                var response = await ReadResponseAsync(8);
+                                                if (response.Length == 1 && response[0] == 0xff)
+                                                {
+                                                    MessageBox.Show(this, "time out or wrong response", "warnning");
+
+                                                    sendComHeating = -1;
+                                                    break;
+                                                }
                                             }
                                             foreach (var item in tankWall.BitNumbers)
                                             {
                                                 byte[] heatingFrame = await _modBusMaster.WriteSingleRegister(_map.getSetTempAddress(item), (ushort)_machine.TankMaxHeat);
                                                 _port.Write(heatingFrame, 0, heatingFrame.Length);
 
-                                                await Task.Delay(100);
-                                                byte[] response = new byte[256];
-                                                int responseCount = _port.Read(response, 0, response.Length);
+                                                var response = await ReadResponseAsync(8);
+                                                if (response.Length == 1 && response[0] == 0xff)
+                                                {
+                                                    MessageBox.Show(this, "time out or wrong response", "warnning");
+
+                                                    sendComHeating = -1;
+                                                    break;
+                                                }
                                             }
                                             foreach (var item in pumb.BitNumbers)
                                             {
                                                 byte[] heatingFrame = await _modBusMaster.WriteSingleRegister(_map.getSetTempAddress(item), (ushort)_machine.PumbMaxHeat);
                                                 _port.Write(heatingFrame, 0, heatingFrame.Length);
 
-                                                await Task.Delay(100);
-                                                byte[] response = new byte[256];
-                                                int responseCount = _port.Read(response, 0, response.Length);
+                                                var response = await ReadResponseAsync(8);
+                                                if (response.Length == 1 && response[0] == 0xff)
+                                                {
+                                                    MessageBox.Show(this, "time out or wrong response", "warnning");
+
+                                                    sendComHeating = -1;
+                                                    break;
+                                                }
                                             }
                                             foreach (var item in fount.BitNumbers)
                                             {
                                                 byte[] heatingFrame = await _modBusMaster.WriteSingleRegister(_map.getSetTempAddress(item), (ushort)recipePouringGoal);
                                                 _port.Write(heatingFrame, 0, heatingFrame.Length);
 
-                                                await Task.Delay(100);
-                                                byte[] response = new byte[256];
-                                                int responseCount = _port.Read(response, 0, response.Length);
+                                                var response = await ReadResponseAsync(8);
+                                                if (response.Length == 1 && response[0] == 0xff)
+                                                {
+                                                    MessageBox.Show(this, "time out or wrong response", "warnning");
+
+                                                    sendComHeating = -1;
+                                                    break;
+                                                }
                                             }
 
                                             Dispatcher.UIThread.Post(async () =>
@@ -2149,36 +2343,60 @@ namespace DaireApplication.Views
                                                 byte[] coolingFrame = await _modBusMaster.WriteSingleRegister(_map.getSetTempAddress(item), 0);
                                                 _port.Write(coolingFrame, 0, coolingFrame.Length);
 
-                                                await Task.Delay(100);
-                                                byte[] response = new byte[256];
-                                                int responseCount = _port.Read(response, 0, response.Length);
+                                                var response = await ReadResponseAsync(8);
+                                                if (response.Length == 1 && response[0] == 0xff)
+                                                {
+                                                    MessageBox.Show(this, "time out or wrong response", "warnning");
+
+                                                    sendComCooling = -1;
+
+                                                    break;
+                                                }
                                             }
                                             foreach (var item in tankWall.BitNumbers)
                                             {
                                                 byte[] coolingFrame = await _modBusMaster.WriteSingleRegister(_map.getSetTempAddress(item), 0);
                                                 _port.Write(coolingFrame, 0, coolingFrame.Length);
 
-                                                await Task.Delay(100);
-                                                byte[] response = new byte[256];
-                                                int responseCount = _port.Read(response, 0, response.Length);
+                                                var response = await ReadResponseAsync(8);
+                                                if (response.Length == 1 && response[0] == 0xff)
+                                                {
+                                                    MessageBox.Show(this, "time out or wrong response", "warnning");
+
+                                                    sendComCooling = -1;
+
+                                                    break;
+                                                }
                                             }
                                             foreach (var item in pumb.BitNumbers)
                                             {
                                                 byte[] coolingFrame = await _modBusMaster.WriteSingleRegister(_map.getSetTempAddress(item),(int) _machine.PumbMinHeat);
                                                 _port.Write(coolingFrame, 0, coolingFrame.Length);
 
-                                                await Task.Delay(100);
-                                                byte[] response = new byte[256];
-                                                int responseCount = _port.Read(response, 0, response.Length);
+                                                var response = await ReadResponseAsync(8);
+                                                if (response.Length == 1 && response[0] == 0xff)
+                                                {
+                                                    MessageBox.Show(this, "time out or wrong response", "warnning");
+
+                                                    sendComCooling = -1;
+
+                                                    break;
+                                                }
                                             }
                                             foreach (var item in fount.BitNumbers)
                                             {
                                                 byte[] coolingFrame = await _modBusMaster.WriteSingleRegister(_map.getSetTempAddress(item),(ushort) recipeCoolingGoal);
                                                 _port.Write(coolingFrame, 0, coolingFrame.Length);
 
-                                                await Task.Delay(100);
-                                                byte[] response = new byte[256];
-                                                int responseCount = _port.Read(response, 0, response.Length);
+                                                var response = await ReadResponseAsync(8);
+                                                if (response.Length == 1 && response[0] == 0xff)
+                                                {
+                                                    MessageBox.Show(this, "time out or wrong response", "warnning");
+
+                                                    sendComCooling = -1;
+
+                                                    break;
+                                                }
                                             }
 
                                             sendComCooling = -1;
@@ -2188,14 +2406,7 @@ namespace DaireApplication.Views
                                             });
 
                                         }
-                                        //reading the temp untill it reach the heating goal
-                                        //byte[] requstFrame = await _modBusMaster.ReadInputRegisters(30012, 1);
-                                        //_port.Write(requstFrame, 0, requstFrame.Length);
-
-                                        //await Task.Delay(100);
-
-                                        //byte[] Response = new byte[256];
-                                        //int bytesRead = _port.Read(Response, 0, Response.Length);
+                                       
                                         Dispatcher.UIThread.Post(async () =>
                                         {
 
@@ -2224,36 +2435,60 @@ namespace DaireApplication.Views
                                                 byte[] heatingFrame = await _modBusMaster.WriteSingleRegister(_map.getSetTempAddress(item), (ushort)_machine.TankMaxHeat);
                                                 _port.Write(heatingFrame, 0, heatingFrame.Length);
 
-                                                await Task.Delay(100);
-                                                byte[] response = new byte[256];
-                                                int responseCount = _port.Read(response, 0, response.Length);
+                                                var response = await ReadResponseAsync(8);
+                                                if (response.Length == 1 && response[0] == 0xff)
+                                                {
+                                                    MessageBox.Show(this, "time out or wrong response", "warnning");
+
+                                                     sendComPouring = -1;
+
+                                                    break;
+                                                }
                                             }
                                             foreach (var item in tankWall.BitNumbers)
                                             {
                                                 byte[] heatingFrame = await _modBusMaster.WriteSingleRegister(_map.getSetTempAddress(item), (ushort)_machine.TankMaxHeat);
                                                 _port.Write(heatingFrame, 0, heatingFrame.Length);
 
-                                                await Task.Delay(100);
-                                                byte[] response = new byte[256];
-                                                int responseCount = _port.Read(response, 0, response.Length);
+                                                var response = await ReadResponseAsync(8);
+                                                if (response.Length == 1 && response[0] == 0xff)
+                                                {
+                                                    MessageBox.Show(this, "time out or wrong response", "warnning");
+
+                                                    sendComPouring = -1;
+
+                                                    break;
+                                                }
                                             }
                                             foreach (var item in pumb.BitNumbers)
                                             {
                                                 byte[] heatingFrame = await _modBusMaster.WriteSingleRegister(_map.getSetTempAddress(item), (ushort)_machine.PumbMaxHeat);
                                                 _port.Write(heatingFrame, 0, heatingFrame.Length);
 
-                                                await Task.Delay(100);
-                                                byte[] response = new byte[256];
-                                                int responseCount = _port.Read(response, 0, response.Length);
+                                                var response = await ReadResponseAsync(8);
+                                                if (response.Length == 1 && response[0] == 0xff)
+                                                {
+                                                    MessageBox.Show(this, "time out or wrong response", "warnning");
+
+                                                    sendComPouring = -1;
+
+                                                    break;
+                                                }
                                             }
                                             foreach (var item in fount.BitNumbers)
                                             {
                                                 byte[] heatingFrame = await _modBusMaster.WriteSingleRegister(_map.getSetTempAddress(item), (ushort)recipePouringGoal);
                                                 _port.Write(heatingFrame, 0, heatingFrame.Length);
 
-                                                await Task.Delay(100);
-                                                byte[] response = new byte[256];
-                                                int responseCount = _port.Read(response, 0, response.Length);
+                                                var response = await ReadResponseAsync(8);
+                                                if (response.Length == 1 && response[0] == 0xff)
+                                                {
+                                                    MessageBox.Show(this, "time out or wrong response", "warnning");
+
+                                                    sendComPouring = -1;
+
+                                                    break;
+                                                }
                                             }
 
                                             sendComPouring = -1;
@@ -2264,14 +2499,6 @@ namespace DaireApplication.Views
                                             });
 
                                         }
-                                        //reading the temp untill it reach the heating goal
-                                        //byte[] requstFrame = await _modBusMaster.ReadInputRegisters(30012, 1);
-                                        //_port.Write(requstFrame, 0, requstFrame.Length);
-
-                                        //await Task.Delay(100);
-
-                                        //byte[] Response = new byte[256];
-                                        //int bytesRead = _port.Read(Response, 0, Response.Length);
                                         Dispatcher.UIThread.Post(async () =>
                                         {
                                             if (ContentArea.Content is Settings result)

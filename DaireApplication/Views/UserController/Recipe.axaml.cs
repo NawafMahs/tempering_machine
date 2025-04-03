@@ -229,6 +229,8 @@ public partial class Recipe : UserControl
 
 
         }
+        _mainWindow.footerMsg.MaxWidth = 1000;
+
         _mainWindow.footer.Background = Avalonia.Media.Brushes.WhiteSmoke;
         _mainWindow.footerMsg.Foreground = Brush.Parse("#B01262");
         _mainWindow.footerDate.Text = DateTime.Now.ToString("dd/MM/yyyy");
