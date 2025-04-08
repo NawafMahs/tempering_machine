@@ -88,7 +88,7 @@
           <Button x:Name="RecipeEditTrack" BorderThickness="2" Width="170" Height="60">
             <Grid Width="170" Height="50">
               <Polygon x:Name="RecipeEditPolygon" Points="0,0 150,0 170,25 150,50 0,50 20,25"
-                       Stroke="#B01262" StrokeThickness="2" Fill="#E6E6E6"/>
+                       Stroke="#A4275D" StrokeThickness="2" Fill="#E6E6E6"/>
               <TextBlock Text="RECIPE EDIT" FontSize="18" FontWeight="Normal"
                          Foreground="Black" HorizontalAlignment="Center"
                          VerticalAlignment="Center"/>
@@ -98,7 +98,7 @@
           <Button x:Name="RunInterfaceTrack" BorderThickness="2" Width="200" Height="60" IsVisible="False">
             <Grid Width="200" Height="50">
               <Polygon x:Name="RunInterfacePolygon" Points="0,0 170,0 190,25 170,50 0,50 20,25" 
-                       Stroke="#B01262" StrokeThickness="2" Fill="#E6E6E6"/>
+                       Stroke="#A4275D" StrokeThickness="2" Fill="#E6E6E6"/>
               <TextBlock Text="RUN INTERFACE" FontSize="18" FontWeight="Normal" Margin="0,0,0,0"
                          Foreground="Black" HorizontalAlignment="Center"
                          VerticalAlignment="Center"/>
@@ -109,7 +109,7 @@
           <Button x:Name="DiagnosticsTrack" BorderThickness="2" Width="170" Height="60" IsVisible="False" >
             <Grid Width="170" Height="50">
               <Polygon x:Name="DiagnosticsPolygon" Points="0,0 150,0 170,25 150,50 0,50 20,25"
-                       Stroke="#B01262" StrokeThickness="2" Fill="#E6E6E6"/>
+                       Stroke="#A4275D" StrokeThickness="2" Fill="#E6E6E6"/>
               <TextBlock Text="DIAGNOSTICS" FontSize="20" FontWeight="Normal" Margin="11,0,0,0"
                          Foreground="Black" HorizontalAlignment="Center"
                          VerticalAlignment="Center"/>
@@ -120,7 +120,7 @@
           <Button x:Name="AdvanceSettingsTrack" BorderThickness="2" Width="220" Height="60" Margin="0,0,0,0" IsVisible="False">
             <Grid Width="220" Height="50">
               <Polygon x:Name="AdvanceSettingsPolygon" Points="0,0 200,0 220,25 200,50 0,50 20,25"
-                       Stroke="#B01262" StrokeThickness="2" Fill="#E6E6E6"/>
+                       Stroke="#A4275D" StrokeThickness="2" Fill="#E6E6E6"/>
               <TextBlock Text="ADVANCE SETTINGS" FontSize="18" FontWeight="Normal" Margin="0,0,0,0"
                          Foreground="Black" HorizontalAlignment="Center"
                          VerticalAlignment="Center"/>
@@ -131,7 +131,7 @@
           <Button x:Name="SoftwareTrack" BorderThickness="2" Width="170" Height="60" Margin="0,0,0,0" IsVisible="False">
             <Grid Width="170" Height="50">
               <Polygon x:Name="SoftwarePolygon" Points="0,0 150,0 170,25 150,50 0,50 20,25"
-                       Stroke="#B01262" StrokeThickness="2" Fill="#E6E6E6"/>
+                       Stroke="#A4275D" StrokeThickness="2" Fill="#E6E6E6"/>
               <TextBlock Text="SOFTWARE" FontSize="18" FontWeight="Normal" Margin="0,0,0,0"
                          Foreground="Black" HorizontalAlignment="Center"
                          VerticalAlignment="Center"/>
@@ -144,12 +144,12 @@
 
         <StackPanel Grid.Column="2" HorizontalAlignment="Right" Orientation="Horizontal"  Margin="0,0,20,0" >
           <!-- Recipe Button -->
-          <Button x:Name="TitleBtn"   Background="#B01262" Foreground="White" 
+          <Button x:Name="TitleBtn"   Background="#A4275D" Foreground="White" 
                   Width="180" Height="50" CornerRadius="10" Margin="40,0,30,0"  VerticalContentAlignment="Center" HorizontalContentAlignment="Center"
                  >
             <Button.Styles>
               <Style Selector="Button:pointerover /template/ContentPresenter">
-                <Setter Property="Background" Value="#B01262"/>
+                <Setter Property="Background" Value="#A4275D"/>
                 <Setter Property="Foreground" Value="White"/>
               </Style>
               <Style Selector="TextBlock">

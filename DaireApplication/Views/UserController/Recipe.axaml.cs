@@ -3,10 +3,14 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Avalonia.Threading;
 using AvaloniaApplication1.DataBase;
 using DaireApplication.Views;
 using ReactiveUI;
 using System;
+using System.Diagnostics;
+using System.Linq;
+using System.Runtime.InteropServices;
 
 namespace DaireApplication;
 
@@ -18,6 +22,7 @@ public partial class Recipe : UserControl
     private MainWindow? _mainWindow;
     private UserTable? _currentUser;
     private RecipeTable _recipeTable=new RecipeTable();
+    private Process? _keyboardProcess;
 
     public Recipe()
     {
@@ -136,7 +141,7 @@ public partial class Recipe : UserControl
         if (sender is Button button)
         {
             recipeButton = button;
-            button.Foreground = Brush.Parse("#B01262");
+            button.Foreground = Brush.Parse("#A4275D");
             PopupOverlay.IsVisible = true;
             // Append the button's content to the input box
             //InputTextBox.Text += button.Content?.ToString();
@@ -168,7 +173,51 @@ public partial class Recipe : UserControl
         }
 
     }
-    
+    private (string? fileName, string args) GetKeyboardCommand()
+    {
+        if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+            return ("osk.exe", "");
+        if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+            return ("onboard", ""); // or "florence", "matchbox-keyboard"
+        return (null, "");
+    }
+    private void OnTextBoxFocused(object? sender, GotFocusEventArgs e)
+    {
+        if (_keyboardProcess is { HasExited: false })
+            return;
+
+        var (fileName, args) = GetKeyboardCommand();
+        if (fileName is null)
+            return;
+
+        _keyboardProcess = new Process
+        {
+            StartInfo = new ProcessStartInfo
+            {
+                FileName = fileName,
+                Arguments = args,
+                UseShellExecute = RuntimeInformation.IsOSPlatform(OSPlatform.Windows)
+            },
+            EnableRaisingEvents = true
+        };
+
+        _keyboardProcess.Exited += (_, _) =>
+        {
+            Dispatcher.UIThread.Post(() =>
+            {
+                SaveButton.Focus();
+            });
+        };
+
+        try
+        {
+            _keyboardProcess.Start();
+        }
+        catch
+        {
+            // fail silently if keyboard not found
+        }
+    }
 
     private void OnPopupOverlayPointerPressed(object sender, PointerPressedEventArgs e)
     {
@@ -199,12 +248,12 @@ public partial class Recipe : UserControl
         if (_currentUser.CanEdit)
         {
             _mainWindow.RecipePanelTrack.IsVisible = true;
-            _mainWindow.RecipePanelPolygon.Stroke = Brush.Parse("#B01262");
+            _mainWindow.RecipePanelPolygon.Stroke = Brush.Parse("#A4275D");
         }
         else
         {
             _mainWindow.RecipeSelTrack.IsVisible = true;
-            _mainWindow.RecipeSelPolygon.Stroke = Brush.Parse("#B01262");
+            _mainWindow.RecipeSelPolygon.Stroke = Brush.Parse("#A4275D");
         }
         //_mainWindow.HomePolygon.Stroke = Avalonia.Media.Brushes.Black;
       
@@ -232,7 +281,7 @@ public partial class Recipe : UserControl
         _mainWindow.footerMsg.MaxWidth = 1000;
 
         _mainWindow.footer.Background = Avalonia.Media.Brushes.WhiteSmoke;
-        _mainWindow.footerMsg.Foreground = Brush.Parse("#B01262");
+        _mainWindow.footerMsg.Foreground = Brush.Parse("#A4275D");
         _mainWindow.footerDate.Text = DateTime.Now.ToString("dd/MM/yyyy");
         _mainWindow.footerTime.Text = DateTime.Now.ToString("hh:mm tt");
         _mainWindow.footerDateContainer.IsVisible = true;
@@ -314,7 +363,7 @@ public partial class Recipe : UserControl
                         VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
                         HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
                         FontSize = 100,
-                        Foreground = Brush.Parse("#B01262")
+                        Foreground = Brush.Parse("#A4275D")
 
                     };
                     var AddButtun = new Button
@@ -472,7 +521,7 @@ public partial class Recipe : UserControl
                         VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
                         HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
                         FontSize = 100,
-                        Foreground = Brush.Parse("#B01262"),
+                        Foreground = Brush.Parse("#A4275D"),
                         
 
                     };

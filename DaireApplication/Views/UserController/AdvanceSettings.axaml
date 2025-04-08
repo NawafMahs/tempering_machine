@@ -74,6 +74,7 @@
   <Grid RowDefinitions="*">
     <Border Padding="5">
       <Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,Auto,*">
+        <Button x:Name="ignoreFocus" IsVisible="False"></Button>
         <!--col 1-->
         <Grid Grid.Column="0" >
           <Border Width="356" Height="592" CornerRadius="10" Background="#F9F9F9" Margin="5" Padding="5">
@@ -829,7 +830,7 @@
       <!-- Popup User Control -->
 
       <!-- Module for Name Entry -->
-      <Grid  PointerPressed="" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="20" IsVisible="True">
+      <Grid  PointerPressed="" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="20" IsVisible="True">
         <Border Background="White" CornerRadius="10" Padding="20" BorderThickness="1"  ZIndex="101" BorderBrush="#CCC">
           <StackPanel Spacing="15">
             <!-- Label for Text Input -->
@@ -839,33 +840,37 @@
             <TextBlock x:Name="header" Tag="0" Text="PID T-1  FACTORS"
                  FontSize="20"
                  FontWeight="Bold"
-                 Foreground="#D22B69"
+                 Foreground="#A4275D"
                  Margin="0,0,0,8" />
             <StackPanel Spacing="5">
               <TextBlock Text="KP"
                 FontSize="16"
                 FontWeight="Bold"
                 Foreground="#333"
-                Margin="5,0"/>
-              <TextBox Name="kp"></TextBox>
+                Margin="5,0"
+                />
+              <TextBox Name="kp"  GotFocus="OnTextBoxFocused"></TextBox>
               <TextBlock Text="KI"
               FontSize="16"
               FontWeight="Bold"
               Foreground="#333"
-              Margin="5,0"/>
-              <TextBox Name="ki" ></TextBox>
+              Margin="5,0"
+              />
+              <TextBox Name="ki"  GotFocus="OnTextBoxFocused" ></TextBox>
               <TextBlock Text="KD"
               FontSize="16"
               FontWeight="Bold"
               Foreground="#333"
-              Margin="5,0"/>
-              <TextBox Name="kd" ></TextBox>
+              Margin="5,0"
+             />
+              <TextBox Name="kd"  GotFocus="OnTextBoxFocused" ></TextBox>
               <TextBlock Text="KL"
               FontSize="16"
               FontWeight="Bold"
               Foreground="#333"
-              Margin="5,0"/>
-              <TextBox Name="kl" ></TextBox>
+              Margin="5,0"
+              />
+              <TextBox Name="kl" GotFocus="OnTextBoxFocused" ></TextBox>
              
             </StackPanel>
 
@@ -877,6 +882,7 @@
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10">
               <!-- yes Button -->
               <Button
+                x:Name="okBtn"
                       Content="OK"
                       FontSize="16"
                       Padding="10,5"
@@ -886,13 +892,13 @@
                       HorizontalContentAlignment="Center">
                 <Button.Background>
                   <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                    <GradientStop Color="#D22B69" Offset="0" />
-                    <GradientStop Color="#D22B69" Offset="1" />
+                    <GradientStop Color="#A4275D" Offset="0" />
+                    <GradientStop Color="#A4275D" Offset="1" />
                   </LinearGradientBrush>
                 </Button.Background>
                 <Button.Styles>
                   <Style Selector="Button.SpecialButtonStyle:pointerover /template/ContentPresenter">
-                    <Setter Property="Background" Value="#D22B69"/>
+                    <Setter Property="Background" Value="#A4275D"/>
                     <Setter Property="Foreground" Value="White"/>
                   </Style>
                 </Button.Styles>
@@ -935,7 +941,7 @@
             <TextBlock x:Name="pidHeader" Text="Choose PID FACTOR"
                  FontSize="20"
                  FontWeight="Bold"
-                 Foreground="#D22B69"
+                 Foreground="#A4275D"
                  HorizontalAlignment="Center"
                  Margin="0,0,0,8" />
             <StackPanel Spacing="15">

@@ -177,7 +177,7 @@ public partial class Diagnostics : UserControl
         _mainWindow.SettingTrack.IsVisible = true;
         _mainWindow.SettingPolygon.Stroke = Avalonia.Media.Brushes.Black; 
         _mainWindow.DiagnosticsTrack.IsVisible = true;
-        _mainWindow.DiagnosticsPolygon.Stroke = Brush.Parse("#B01262");
+        _mainWindow.DiagnosticsPolygon.Stroke = Brush.Parse("#A4275D");
 
         _mainWindow.TitleBtn.IsVisible = false;
 
@@ -186,7 +186,7 @@ public partial class Diagnostics : UserControl
         //Set Footer
         _mainWindow.footerMsg.IsVisible = true;
         _mainWindow.footerMsg.Text= "Read Values, And Control Outputs Manually";
-        _mainWindow.footerMsg.Foreground= Brush.Parse("#B01262");
+        _mainWindow.footerMsg.Foreground= Brush.Parse("#A4275D");
         _mainWindow.footer.Background = Avalonia.Media.Brushes.WhiteSmoke;
         _mainWindow.footerDate.Text = DateTime.Now.ToString("dd/MM/yyyy");
         _mainWindow.footerTime.Text = DateTime.Now.ToString("hh:mm tt");

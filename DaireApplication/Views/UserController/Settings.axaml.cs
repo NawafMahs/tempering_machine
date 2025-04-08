@@ -23,7 +23,7 @@ public partial class Settings : UserControl
     private UserTable? _currentUser;
     public RecipeTable? _recipeTable;
     private MachineTable _machine;
-    private string ActiveColor { get; set; } = "#B01262";
+    private string ActiveColor { get; set; } = "#A4275D";
     private string PassiveColor { get; set; } = "#666666";
 
     public Settings()
@@ -139,7 +139,7 @@ public partial class Settings : UserControl
                     _mainWindow.pedalOnSeconds = 0;
                     _mainWindow.pedalOffSeconds = 0;
                     targetLable.Text = "AUTO";
-                    underLine.Fill = Brush.Parse("#B01262");
+                    underLine.Fill = Brush.Parse("#A4275D");
                     PedalAutoContainer.IsEnabled = true;
                     recipe.Pedal = false;
 
@@ -237,7 +237,7 @@ public partial class Settings : UserControl
         _mainWindow.RecipeSelTrack.IsVisible = true;
         _mainWindow.RecipeSelPolygon.Stroke = Avalonia.Media.Brushes.Black;
         _mainWindow.RunInterfaceTrack.IsVisible = true;
-        _mainWindow.RunInterfacePolygon.Stroke = Brush.Parse("#B01262");
+        _mainWindow.RunInterfacePolygon.Stroke = Brush.Parse("#A4275D");
         _mainWindow.RecipePanelTrack.IsVisible = false;
         _mainWindow.RecipeEditTrack.IsVisible = false;
         _mainWindow.SettingTrack.IsVisible = false;

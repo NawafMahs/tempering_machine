@@ -245,7 +245,7 @@ public partial class RecipeEdit : UserControl
         _mainWindow.RecipePanelTrack.IsVisible = true;
         _mainWindow.RecipePanelPolygon.Stroke = Avalonia.Media.Brushes.Black;
         _mainWindow.RecipeEditTrack.IsVisible = true;
-        _mainWindow.RecipeEditPolygon.Stroke = Brush.Parse("#B01262");
+        _mainWindow.RecipeEditPolygon.Stroke = Brush.Parse("#A4275D");
         _mainWindow.RunInterfaceTrack.IsVisible = false;
         _mainWindow.RecipeSelTrack.IsVisible = false;
         _mainWindow.SettingTrack.IsVisible = false;
@@ -257,7 +257,7 @@ public partial class RecipeEdit : UserControl
         //Set Footer
         _mainWindow.footerMsg.Text = "Select the tempereture to edit it";
         _mainWindow.footer.Background = Avalonia.Media.Brushes.WhiteSmoke;
-        _mainWindow.footerMsg.Foreground = Brush.Parse("#B01262");
+        _mainWindow.footerMsg.Foreground = Brush.Parse("#A4275D");
         _mainWindow.footerDate.Text = DateTime.Now.ToString("dd/MM/yyyy");
         _mainWindow.footerTime.Text = DateTime.Now.ToString("hh:mm tt");
         _mainWindow.footerDateContainer.IsVisible = true;

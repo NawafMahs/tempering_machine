@@ -1,4 +1,5 @@
-﻿using System;
+﻿using DaireApplication.DataBase;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -44,5 +45,41 @@ namespace AvaloniaApplication1.DataBase
                 return null;
             }
         }
+
+        public bool UpdateUser(UserTable updatedUser)
+        {
+            string filePath = "Users.csv";
+            if (File.Exists(filePath))
+            {
+                string[] lines = File.ReadAllLines(filePath);
+
+                bool mappingFound = false;
+
+                for (int i = 1; i < lines.Length; i++)
+                {
+                    string[] columns = lines[i].Split(',');
+                    lines[i] = string.Join(",", columns);
+
+
+
+                    if (int.Parse(columns[0]) == updatedUser.Id)
+                    {
+                        if (!string.IsNullOrWhiteSpace(updatedUser.Password))
+                            columns[2] = updatedUser.Password;
+
+                        lines[i] = string.Join(",", columns);
+                        mappingFound = true;
+                    }
+                }
+
+                if (mappingFound)
+                {
+                    File.WriteAllLines(filePath, lines);
+                    return true;
+                }
+            }
+            return false;
+        }
+
     }
 }

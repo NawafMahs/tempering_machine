@@ -1,12 +1,9 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Documents;
 using Avalonia.Controls.Shapes;
 using Avalonia.Interactivity;
 using Avalonia.Media;
-using Avalonia.Metadata;
 using Avalonia.Threading;
-using AvaloniaApplication1.DataBase;
 using AvaloniaApplication1.ViewModels;
 using DaireApplication.DataBase;
 using DynamicData;
@@ -14,6 +11,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.IO;
 using System.IO.Ports;
 using System.Linq;
 using System.Threading;
@@ -29,14 +27,15 @@ namespace DaireApplication.Views
        public ConfigrationTable _config = new ConfigrationTable();
        public List<ConfigrationTable> _configrations = new List<ConfigrationTable>();
         public Mapping _map = new Mapping();
+        public ScreeenTable _screeen = new ();
         public List<Mapping> _mapping = new List<Mapping>();
         object _lock = new();
 
 
-        HVOTable _HVOTable = new HVOTable();
-        List<HVOTable> _hVORecordes = new List<HVOTable>();
         public static SerialPort _port { get; set; }
         private static Thread monitorThread;
+        private static Thread screenThread;
+        private static Thread touchThread;
         private static bool isRunning = true;
         public bool restBoard { get; set; } = false;
         public bool sendConfig { get; set; } = true;
@@ -48,7 +47,7 @@ namespace DaireApplication.Views
         public float recipeCoolingGoal { get; set; }
         public float recipePouringGoal { get; set; }
 
-        private string ActiveColor { get; set; } = "#B01262";
+        private string ActiveColor { get; set; } = "#A4275D";
         private string PassiveColor { get; set; } = "#666666";
         //Pre Heating
         public bool isFlashPreHeating { get; set; } = false;
@@ -136,20 +135,26 @@ namespace DaireApplication.Views
         //Reset Error
         public bool resetError { get; set; } = false;
 
+        static DateTime lastActivity = DateTime.Now;
+
+        ScreeenTable screenData = new();
+
 
 
         public MainWindow()
         {
             InitializeComponent();
-
             ContentArea.Content = new Home(this);
 
 
             _machine = _machine.ReadMachine();
 
-            _hVORecordes = _HVOTable.ReadHVORecords();
             _configrations = _config.ReadConfigrations();
             _mapping = _map.ReadMappings();
+            screenThread = new Thread(ScreenLoop) { IsBackground = true };
+            screenThread.Start();
+            touchThread = new Thread(TouchLoop) { IsBackground = true };
+            touchThread.Start();
             monitorThread = new Thread(MonitorPortsLoop) { IsBackground = true };
             monitorThread.Start();
 
@@ -219,6 +224,58 @@ namespace DaireApplication.Views
         //            }
         //        }
         //     }
+        static void SetBrightness(int value)
+        {
+            File.WriteAllText("/sys/class/backlight/backlight/brightness", value.ToString());
+        }
+        private async void TouchLoop()
+        {
+            static void WatchInput(int bright)
+            {
+
+                string inputDevice = "/dev/input/event1"; // adjust based on your touch device
+                using (FileStream fs = new FileStream(inputDevice, FileMode.Open, FileAccess.Read))
+                {
+                    byte[] buffer = new byte[24];
+
+                    fs.Read(buffer, 0, buffer.Length);
+                    lastActivity = DateTime.Now;
+                    SetBrightness(bright); // Restore brightness if touch
+                }
+            }
+
+            var screenData = _screeen.ReadScreens()?[0];
+
+            while (true)
+            {
+                screenData = _screeen.ReadScreens()?[0];
+                int brightnessValue = (int)((screenData.brightness) / 100.0 * 255);
+
+                WatchInput(brightnessValue);
+                Thread.Sleep(200);
+            }
+        }
+
+        private async void ScreenLoop() 
+        {
+            var screenData = _screeen.ReadScreens()?[0];
+            SetBrightness((int)(screenData.brightness/100*255));
+
+            while (true)
+            {
+                 screenData = _screeen.ReadScreens()?[0];
+
+                if ((DateTime.Now - lastActivity).TotalSeconds >= screenData?.dimSec)
+                {
+                    SetBrightness(51); // 20% of 255
+                }
+                if ((DateTime.Now - lastActivity).TotalSeconds >= screenData?.offSec)
+                {
+                    SetBrightness(0);
+                }
+                Thread.Sleep(1000);
+            }
+        }
 
 
         //Windows OP
@@ -235,11 +292,7 @@ namespace DaireApplication.Views
             double fountainTempValue = -1;
             var tankBottom = _mapping.Find(x => x.Name == "Tank Bottom Temp");
             var fountain = _mapping.Find(x => x.Name == "Fountain Temp");
-            //sending Configration
-            if (_port == null)
-            {
-                ConnectToSerialPort("COM1");
-            }
+         
             static int ConvertToDecimal(List<int> bitPositions)
             {
                 int result = 0;
@@ -267,7 +320,8 @@ namespace DaireApplication.Views
 
             List<int> values = new List<int>();
 
-
+           
+           
 
 
 
@@ -278,11 +332,13 @@ namespace DaireApplication.Views
                     footerDate.Text = DateTime.Now.ToString("dd/MM/yyyy");
                     footerTime.Text = DateTime.Now.ToString("hh:mm tt");
                 });
-                //string targetPort = FindPortBySerialNumber(targetSerialNumber);
+                var screenData = _screeen.ReadScreens()?[0];
+            
+                string targetPort = FindPortBySerialNumber(targetSerialNumber);
 
-                if (_port == null)
+                if (targetPort == null)
                 {
-
+                    //NOT CONNECTED
                     //if (string.IsNullOrEmpty(targetPort))
                     //{
                     //    Dispatcher.UIThread.Post(() =>
@@ -295,8 +351,7 @@ namespace DaireApplication.Views
 
                     //Console.WriteLine($"Device found on port: {targetPort}");
 
-                    // Connect to the found device
-                    ConnectToSerialPort("COM4");
+                    
 
 
 
@@ -311,6 +366,12 @@ namespace DaireApplication.Views
                 {
                     try
                     {
+                        if (_port==null)
+                        {
+                            // Connect to the found device
+                            ConnectToSerialPort(targetPort);
+                        }
+                       
                         if (!_port.IsOpen)
                         {
                             _port.Open();
@@ -343,9 +404,6 @@ namespace DaireApplication.Views
                             {
                                 //corectly sent
                             }
-                            //await Task.Delay(100);
-                            //byte[] responseConfig = new byte[256];
-                            //int bytesReadConfig = _port.Read(responseConfig, 0, responseConfig.Length);
                             sendConfig = false;
                         }
                         if (restBoard)
@@ -360,6 +418,10 @@ namespace DaireApplication.Views
 
                         if (isReadingTemp)
                         {
+                            if (!_port.IsOpen)
+                            {
+                                _port.Open();
+                            }
                             _mapping = _map.ReadMappings();
                             //reading Tank Bottom
                             tankBottom = _mapping.Find(x => x.Name == "Tank Bottom Temp");
@@ -1673,7 +1735,7 @@ namespace DaireApplication.Views
                                             var underLine = Label[2] as Avalonia.Controls.Shapes.Rectangle;
                                             var targetLable = Label[1] as Label;
                                             targetLable.Content = "ON";
-                                            underLine.Fill = Brush.Parse("#B01262");
+                                            underLine.Fill = Brush.Parse("#A4275D");
                                         }
                                     });
                                 }
@@ -1822,7 +1884,7 @@ namespace DaireApplication.Views
                                             var underLine = Label[2] as Avalonia.Controls.Shapes.Rectangle;
                                             var targetLable = Label[1] as Label;
                                             targetLable.Content = "ON";
-                                            underLine.Fill = Brush.Parse("#B01262");
+                                            underLine.Fill = Brush.Parse("#A4275D");
                                         }
                                     });
 
@@ -1974,7 +2036,7 @@ namespace DaireApplication.Views
                                             var underLine = Label[2] as Avalonia.Controls.Shapes.Rectangle;
                                             var targetLable = Label[1] as Label;
                                             targetLable.Content = "ON";
-                                            underLine.Fill = Brush.Parse("#B01262");
+                                            underLine.Fill = Brush.Parse("#A4275D");
                                         }
                                     });
 
@@ -2547,32 +2609,36 @@ namespace DaireApplication.Views
         {
             var buffer = new List<byte>();
             var startTime = DateTime.UtcNow;
-
-            while ((DateTime.UtcNow - startTime).TotalMilliseconds < timeoutMs)
+            if (_port!=null &&_port.IsOpen)
             {
-                int available = _port.BytesToRead;
-                if (available > 0)
+                while ((DateTime.UtcNow - startTime).TotalMilliseconds < timeoutMs)
                 {
-                    byte[] temp = new byte[available];
-                    _port.Read(temp, 0, available);
-                    buffer.AddRange(temp);
+                    int available = _port.BytesToRead;
+                    if (available > 0)
+                    {
+                        byte[] temp = new byte[available];
+                        _port.Read(temp, 0, available);
+                        buffer.AddRange(temp);
+                    }
+
+                    if (buffer.Count >= expectedLength)
+                    {
+                        var response = buffer.ToArray();
+                        if (IsValidCrc(response))
+                        {
+                            return response;
+                        }
+                        else
+                        {
+                            return new byte[] { 0xFF }; // invalid response
+                        }
+                    }
+
+                    await Task.Delay(10);
                 }
 
-                if (buffer.Count >= expectedLength)
-                {
-                    var response = buffer.ToArray();
-                    if (IsValidCrc(response))
-                    {
-                        return response;
-                    }
-                    else
-                    {
-                        return new byte[] { 0xFF }; // invalid response
-                    }
-                }
-
-                await Task.Delay(10);
             }
+
 
             return new byte[] { 0xFF }; // timeout
         }
@@ -2639,8 +2705,35 @@ namespace DaireApplication.Views
                 Console.WriteLine($"Error connecting to port {portName}: {ex.Message}");
             }
         }
+        //windows
+        //public static string? FindPortBySerialNumber(string serialNumber)
+        //{
+        //    using var searcher = new ManagementObjectSearcher("SELECT * FROM Win32_PnPEntity WHERE Name LIKE '%(COM%'");
 
-        static string FindPortBySerialNumber(string serialNumber)
+        //    foreach (ManagementObject obj in searcher.Get())
+        //    {
+        //        var name = obj["Name"]?.ToString();
+        //        var deviceId = obj["DeviceID"]?.ToString();
+
+        //        if (name is null || deviceId is null)
+        //            continue;
+
+        //        if (deviceId.Contains(serialNumber, StringComparison.OrdinalIgnoreCase))
+        //        {
+        //            var start = name.LastIndexOf("(COM", StringComparison.OrdinalIgnoreCase);
+        //            var end = name.LastIndexOf(")", StringComparison.OrdinalIgnoreCase);
+        //            if (start >= 0 && end > start)
+        //            {
+        //                return name.Substring(start + 1, end - start - 1);
+        //            }
+        //        }
+        //    }
+
+        //    return null;
+        //}
+        //Linux
+
+        static string? FindPortBySerialNumber(string serialNumber)
         {
             // Get all available serial ports
             string[] ports = SerialPort.GetPortNames();
@@ -2664,6 +2757,7 @@ namespace DaireApplication.Views
                     _port = null;
 
                     Console.WriteLine($"Error checking port {port}: {ex.Message}");
+                    return null;
                 }
             }
             _port = null;

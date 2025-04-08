@@ -134,9 +134,12 @@ public partial class Admin : UserControl
                 data.AbsMinHeat = int.Parse(targetText.Text);
                 _machine.UpdateMachine(data);
                 _machine = _machine.ReadMachine();
-                var configration = _configration.ReadConfigrationById("3");
-                configration.Min =(int)_machine.AbsMinHeat;
-                _configration.UpdateConfigration(configration);
+                var coolingConfig = _configration.ReadConfigrationById("3");
+                var pumbConfig = _configration.ReadConfigrationById("4");
+                coolingConfig.Min =(int)_machine.AbsMinHeat;
+                _configration.UpdateConfigration(coolingConfig);
+                pumbConfig.Min = (int)_machine.AbsMinHeat;
+                _configration.UpdateConfigration(pumbConfig);
                 _mainWindow.sendConfig = true;
 
             }
@@ -171,7 +174,7 @@ public partial class Admin : UserControl
         _mainWindow.AdvanceSettingsTrack.IsVisible = false;
         _mainWindow.SoftwareTrack.IsVisible = false;
         _mainWindow.SettingTrack.IsVisible = true;
-        _mainWindow.SettingPolygon.Stroke = Brush.Parse("#B01262"); ;
+        _mainWindow.SettingPolygon.Stroke = Brush.Parse("#A4275D"); ;
         _mainWindow.TitleBtn.IsVisible = false;
         //_mainWindow.Title.Text = _recipeTable.Name;
 

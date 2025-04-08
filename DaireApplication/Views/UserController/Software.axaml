@@ -5,11 +5,18 @@
               Width="1280" Height="620" Background="#b3b3b3"
              x:Class="DaireApplication.Software">
   <Grid RowDefinitions="*">
+
     <Grid Grid.Row="0" ColumnDefinitions="Auto,*">
+      
+      
       <Border Grid.Column="0"  Padding="10">
+
+        
         <StackPanel Spacing="8">
+
+      
           <!--box-->
-          <Border Width="222" Height="224" Background="#f9f9f9" CornerRadius="10" Padding="10" >
+          <Border Width="222" Height="224" Background="#f9f9f9" CornerRadius="10" Padding="10" ZIndex="100" >
             <StackPanel Spacing="5">
               <TextBlock
             Foreground="#918f90"
@@ -18,12 +25,13 @@
               <!--row-->
               <Border Width="210" Height="40" Background="#e6e6e6" CornerRadius="5">
                 <Button Background="Transparent"
-                        Width="210">
+                        Width="210"
+                        Click="showChangePasswordPopUp">
                   <TextBlock
             Foreground="#231f20"
             FontSize="20.5"
             VerticalAlignment="Center"
-          HorizontalAlignment="Center">
+          HorizontalAlignment="Center" Classes="user">
                     ADMINISTRATOR
                   </TextBlock>
                 </Button>
@@ -31,8 +39,9 @@
               </Border>
               <!--row-->
               <Border Width="210" Height="40" Background="#e6e6e6" CornerRadius="5">
-                <Button Background="Transparent" Width="210">
-                  <TextBlock
+                <Button Background="Transparent" Width="210"
+               Click="showChangePasswordPopUp">
+                  <TextBlock Classes="user"
             Foreground="#231f20"
             FontSize="20.5"
             VerticalAlignment="Center"
@@ -44,12 +53,12 @@
               </Border>
               <!--row-->
               <Border Width="210" Height="40" Background="#e6e6e6" CornerRadius="5">
-                <Button Background="Transparent" Width="210" Click="test">
+                <Button Background="Transparent" Width="210" Click="showChangePasswordPopUp">
                   <TextBlock
             Foreground="#231f20"
             FontSize="20.5"
             VerticalAlignment="Center"
-          HorizontalAlignment="Center">
+          HorizontalAlignment="Center" Classes="user">
                     OPERATOR1
                   </TextBlock>
                 </Button>
@@ -57,21 +66,21 @@
               </Border>
               <!--row-->
               <Border Width="210" Height="40" Background="#e6e6e6" CornerRadius="5">
-                <Button Background="Transparent" Width="210">
+                <Button Background="Transparent" Width="210" Click="showChangePasswordPopUp">
                   <TextBlock
             Foreground="#231f20"
             FontSize="20.5"
             VerticalAlignment="Center"
-          HorizontalAlignment="Center">
+          HorizontalAlignment="Center" Classes="user">
                     OPERATOR2
                   </TextBlock>
                 </Button>
               </Border>
             </StackPanel>
           </Border>
-          <!--box-->
+          <!--box1 -->
 
-          <Border Width="222" Height="178" Background="#f9f9f9" CornerRadius="10" Padding="10" >
+          <Border Width="222" Height="178" Background="#f9f9f9" CornerRadius="10" Padding="10" ZIndex="100">
             <StackPanel Spacing="5">
               <TextBlock
             Foreground="#918f90"
@@ -79,107 +88,124 @@
             HorizontalAlignment="Center"
             VerticalAlignment="Center">SCREEN SETTINGS</TextBlock>
               <!--row-->
-              <Border Width="210" Height="40" Background="#e6e6e6" CornerRadius="5" Padding="10" >
-                <Grid RowDefinitions="*">
-                  <Grid Grid.Row="0" ColumnDefinitions="Auto,*">
-                    <TextBlock
-          Foreground="#231f20"
-          FontSize="20.5"
-          VerticalAlignment="Center"
-        HorizontalAlignment="Center" Grid.Column="0">
-                      BRIGHTNESS
-                    </TextBlock>
-                    <StackPanel Grid.Column="1" Orientation="Horizontal"
-                                HorizontalAlignment="Right">
+              <Border Width="210" Height="40" Background="#e6e6e6" CornerRadius="5" >
+                <Button Background="Transparent"
+                        Width="210" Height="40" Click="showScreenPopUp" Tag="BRIGHTNESS" >
+                  <Grid RowDefinitions="*">
+                    <Grid Grid.Row="0" ColumnDefinitions="Auto,*">
                       <TextBlock
+            Foreground="#231f20"
+            FontSize="20.5"
+            VerticalAlignment="Center"
+          HorizontalAlignment="Center" Grid.Column="0">
+                        BRIGHTNESS
+                      </TextBlock>
+                      <StackPanel Grid.Column="1" Orientation="Horizontal"
+                                  HorizontalAlignment="Right">
+                        <TextBlock
+            Foreground="#af196f"
+            FontSize="20.5"
+            VerticalAlignment="Center"
+          HorizontalAlignment="Center"
+            x:Name="brightnessValue"
+          >
+                          80
+                        </TextBlock>
+                        <TextBlock
           Foreground="#af196f"
           FontSize="20.5"
           VerticalAlignment="Center"
-        HorizontalAlignment="Center"
-          >
-                        80
-                      </TextBlock>
-                      <TextBlock
-        Foreground="#af196f"
-        FontSize="20.5"
-        VerticalAlignment="Center"
-      HorizontalAlignment="Center">
-                        %
-                      </TextBlock>
-                    </StackPanel>
-                    
+        HorizontalAlignment="Center">
+                          %
+                        </TextBlock>
+                      </StackPanel>
+
+                    </Grid>
                   </Grid>
-                </Grid>
+
+                </Button>
               
               
               </Border>
               <!--row-->
-              <Border Width="210" Height="40" Background="#e6e6e6" CornerRadius="5" Padding="10" >
-                <Grid RowDefinitions="*">
-                  <Grid Grid.Row="0" ColumnDefinitions="Auto,*">
-                    <TextBlock
-          Foreground="#231f20"
-          FontSize="20.5"
-          VerticalAlignment="Center"
-        HorizontalAlignment="Center" Grid.Column="0">
-                      AUTO DIM
-                    </TextBlock>
-                    <StackPanel Grid.Column="1" Orientation="Horizontal"
-                                Spacing="5" HorizontalAlignment="Right">
+              <Border Width="210" Height="40" Background="#e6e6e6" CornerRadius="5" >
+                <Button Background="Transparent"
+                        Width="210"
+                        Height="40" Click="showScreenPopUp" Tag="AUTO DIM">
+                  <Grid RowDefinitions="*">
+                    <Grid Grid.Row="0" ColumnDefinitions="Auto,*">
                       <TextBlock
+            Foreground="#231f20"
+            FontSize="20.5"
+            VerticalAlignment="Center"
+          HorizontalAlignment="Center" Grid.Column="0">
+                        AUTO DIM
+                      </TextBlock>
+                      <StackPanel Grid.Column="1" Orientation="Horizontal"
+                                  Spacing="5" HorizontalAlignment="Right">
+                        <TextBlock
+            Foreground="#af196f"
+            FontSize="20.5"
+            VerticalAlignment="Center"
+          HorizontalAlignment="Center"
+            x:Name="dimValue"
+          >
+                          60
+                        </TextBlock>
+                        <TextBlock
           Foreground="#af196f"
           FontSize="20.5"
           VerticalAlignment="Center"
-        HorizontalAlignment="Center"
-          >
-                        60
-                      </TextBlock>
-                      <TextBlock
-        Foreground="#af196f"
-        FontSize="20.5"
-        VerticalAlignment="Center"
-      HorizontalAlignment="Center">
-                        Min
-                      </TextBlock>
-                    </StackPanel>
+        HorizontalAlignment="Center">
+                          Min
+                        </TextBlock>
+                      </StackPanel>
 
+                    </Grid>
                   </Grid>
-                </Grid>
+
+                </Button>
 
 
               </Border>
               <!--row-->
-              <Border Width="210" Height="40" Background="#e6e6e6" CornerRadius="5" Padding="10" >
-                <Grid RowDefinitions="*">
-                  <Grid Grid.Row="0" ColumnDefinitions="Auto,*">
-                    <TextBlock
-          Foreground="#231f20"
-          FontSize="20.5"
-          VerticalAlignment="Center"
-        HorizontalAlignment="Center" Grid.Column="0">
-                      AUTO OFF
-                    </TextBlock>
-                    <StackPanel Grid.Column="1" Orientation="Horizontal"
-                     Spacing="5"     HorizontalAlignment="Right">
+              <Border Width="210" Height="40" Background="#e6e6e6" CornerRadius="5"  >
+                <Button Background="Transparent"
+                        Width="210"
+                        Height="40" Click="showScreenPopUp" Tag="AUTO OFF">
+                  <Grid RowDefinitions="*">
+                    <Grid Grid.Row="0" ColumnDefinitions="Auto,*">
                       <TextBlock
+            Foreground="#231f20"
+            FontSize="20.5"
+            VerticalAlignment="Center"
+          HorizontalAlignment="Center" Grid.Column="0">
+                        AUTO OFF
+                      </TextBlock>
+                      <StackPanel Grid.Column="1" Orientation="Horizontal"
+                       Spacing="5"     HorizontalAlignment="Right">
+                        <TextBlock
+            Foreground="#af196f"
+            FontSize="20.5"
+            VerticalAlignment="Center"
+          HorizontalAlignment="Center"
+            x:Name="offValue"
+          >
+                          90
+                        </TextBlock>
+                        <TextBlock
           Foreground="#af196f"
           FontSize="20.5"
           VerticalAlignment="Center"
-        HorizontalAlignment="Center"
-          >
-                        90
-                      </TextBlock>
-                      <TextBlock
-        Foreground="#af196f"
-        FontSize="20.5"
-        VerticalAlignment="Center"
-      HorizontalAlignment="Center">
-                          Min 
-                      </TextBlock>
-                    </StackPanel>
+        HorizontalAlignment="Center">
+                          Min
+                        </TextBlock>
+                      </StackPanel>
 
+                    </Grid>
                   </Grid>
-                </Grid>
+
+                </Button>
 
 
               </Border>
@@ -248,5 +274,150 @@
       </Border>
       <Grid Grid.Column="1"></Grid>
     </Grid>
+
+
+    <!-- Overlay Background for Add Popup -->
+    <Border x:Name="passwordPopupOverlay" Background="#80000000" Grid.RowSpan="3" IsVisible="False" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" ZIndex="99"  PointerPressed="hidePasswordPopUp">
+      <!-- Popup User Control -->
+
+      <!-- Module for Name Entry -->
+      <Grid x:Name="NameModule" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="20" IsVisible="True"  PointerPressed="InnerPopupPointerPressed">
+        <Border Background="White" CornerRadius="10" Padding="20" BorderThickness="1"  ZIndex="101" BorderBrush="#CCC">
+          <StackPanel Spacing="15">
+            <!-- Label for Text Input -->
+            <!-- Label -->
+
+        
+            <TextBlock x:Name="titelMsg" Text="New Addministrator Password:"
+                FontSize="18"
+                FontWeight="Bold"
+                Foreground="#333"
+                Margin="0,0,0,8"  />
+
+            <TextBox x:Name="passwordInput"
+                     Width="300"
+                     Height="30"
+                     BorderBrush="#CCC"
+                     BorderThickness="1"
+                     GotFocus="OnTextBoxFocused"
+                     MaxLength="9"
+                     Tag="password"
+                    
+                     >
+              <!-- Local styles for this specific TextBox -->
+              <TextBox.Styles>
+                <!-- Normal (unfocused) style -->
+                <Style Selector="TextBox">
+                  <Setter Property="Background" Value="White" />
+                  <Setter Property="Foreground" Value="Black" />
+                </Style>
+
+
+              </TextBox.Styles>
+            </TextBox>
+
+            <!-- Button Panel -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+              <!-- Save Button -->
+              <Button x:Name="SaveButton"
+                      Content="Save"
+                      FontSize="16"
+                      Padding="10,5"
+                      Click="passwordSaveClick"
+                      Foreground="White" >
+                <Button.Background>
+                  <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="#A4275D" Offset="0" />
+                    <GradientStop Color="#A4275D" Offset="1" />
+                  </LinearGradientBrush>
+                </Button.Background>
+                <Button.Effect>
+
+                </Button.Effect>
+              </Button>
+              <!-- Cancel Button -->
+              <Button x:Name="CancelButton"
+                      Content="Cancel"
+                      FontSize="16"
+                      Padding="10,5"
+                      Background="Gray"
+                      Foreground="White"
+                      Click="hidePasswordPopUp"
+                 
+                      >
+                <Button.Effect>
+
+                </Button.Effect>
+              </Button>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </Grid>
+    </Border>
+
+    <!-- Overlay Background for Add Popup -->
+    <Border x:Name="secreenPopupOverlay" Background="#80000000" Grid.RowSpan="3" IsVisible="False" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"  PointerPressed="hideScreenPopUp">
+      <!-- Popup User Control -->
+
+      <!-- Module for Name Entry -->
+      <Grid  PointerPressed="InnerPopupPointerPressed" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="20" IsVisible="True">
+        <Border Background="White" CornerRadius="10" Padding="20" BorderThickness="1"  ZIndex="101" BorderBrush="#CCC"  >
+          <StackPanel Spacing="15">
+            <!-- Label for Text Input -->
+            <!-- Label -->
+
+
+            <TextBlock x:Name="titelSecreenMsg" Text="Enter Brightness percentage:"
+                FontSize="18"
+                FontWeight="Bold"
+                Foreground="#333"
+                Margin="0,0,0,8"  />
+
+          
+            <TextBlock x:Name="sliderValue"  Margin="0,10,0,0" Foreground="Black">0</TextBlock>
+            <Slider x:Name="slider" Minimum="0" Maximum="100"
+                TickFrequency="1"
+                IsSnapToTickEnabled="True"
+                    Background="Black"
+                    ValueChanged="OnSliderValueChanged"/>
+
+            <!-- Button Panel -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+              <!-- Save Button -->
+              <Button x:Name="secreenSaveButton"
+                      Content="Save"
+                      FontSize="16"
+                      Padding="10,5"
+                      Click="screenSaveClick"
+                      Foreground="White" >
+                <Button.Background>
+                  <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="#A4275D" Offset="0" />
+                    <GradientStop Color="#A4275D" Offset="1" />
+                  </LinearGradientBrush>
+                </Button.Background>
+                <Button.Effect>
+
+                </Button.Effect>
+              </Button>
+              <!-- Cancel Button -->
+              <Button x:Name="CancelScreenButton"
+                      Content="Cancel"
+                      FontSize="16"
+                      Padding="10,5"
+                      Background="Gray"
+                      Foreground="White"
+                      Click="hideScreenPopUp"
+                 
+                      >
+                <Button.Effect>
+
+                </Button.Effect>
+              </Button>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </Grid>
+    </Border>
   </Grid>
 </UserControl>

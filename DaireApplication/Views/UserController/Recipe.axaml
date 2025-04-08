@@ -70,13 +70,13 @@
       <!-- Popup User Control -->
 
       <!-- Module for Name Entry -->
-      <Grid x:Name="NameModule" PointerPressed="" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="20" IsVisible="True">
+      <Grid x:Name="NameModule" PointerPressed="" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="20" IsVisible="True">
         <Border Background="White" CornerRadius="10" Padding="20" BorderThickness="1"  ZIndex="101" BorderBrush="#CCC">
           <StackPanel Spacing="15">
             <!-- Label for Text Input -->
             <!-- Label -->
 
-            <TextBlock Text="Enter Recipe Name:"
+            <TextBlock x:Name="foucs" Text="Enter Recipe Name:"
                  FontSize="18"
                  FontWeight="Bold"
                  Foreground="#333"
@@ -89,7 +89,7 @@
                      BorderThickness="1"
                      
                      MaxLength="9"
-                     
+                     GotFocus="OnTextBoxFocused"
                      >
               <!-- Local styles for this specific TextBox -->
               <TextBox.Styles>
@@ -114,8 +114,8 @@
                       Foreground="White" >
                 <Button.Background>
                   <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                    <GradientStop Color="#D22B69" Offset="0" />
-                    <GradientStop Color="#D22B69" Offset="1" />
+                    <GradientStop Color="#A4275D" Offset="0" />
+                    <GradientStop Color="#A4275D" Offset="1" />
                   </LinearGradientBrush>
                 </Button.Background>
                 <Button.Effect>
@@ -182,8 +182,8 @@
                       Foreground="White" >
                 <Button.Background>
                   <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                    <GradientStop Color="#D22B69" Offset="0" />
-                    <GradientStop Color="#D22B69" Offset="1" />
+                    <GradientStop Color="#A4275D" Offset="0" />
+                    <GradientStop Color="#A4275D" Offset="1" />
                   </LinearGradientBrush>
                 </Button.Background>
                 <Button.Effect>

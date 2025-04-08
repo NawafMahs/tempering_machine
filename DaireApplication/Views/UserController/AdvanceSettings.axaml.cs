@@ -5,12 +5,15 @@ using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
+using Avalonia.Threading;
 using DaireApplication.DataBase;
 using DaireApplication.Views;
 using DynamicData;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using static DaireApplication.Views.MainWindow;
 
@@ -18,18 +21,15 @@ namespace DaireApplication;
 
 public partial class AdvanceSettings : UserControl
 {
-    public HVOTable _hvoTable ;
-    public List<HVOTable> _allHVORecordes;
     public Mapping _mapping;
     public ConfigrationTable _configration;
     public List<Mapping> _mappingRecordes;
     MainWindow _mainWindow;
+    private Process? _keyboardProcess;
     public AdvanceSettings(MainWindow mainWindow)
     {
         InitializeComponent();
         _mainWindow = mainWindow;
-        _hvoTable = new HVOTable();
-        _allHVORecordes = _hvoTable.ReadHVORecords();
         _mapping = new Mapping();
         _mappingRecordes = _mapping.ReadMappings();
         _configration = new();
@@ -95,10 +95,15 @@ public partial class AdvanceSettings : UserControl
                     {
                         configrations[2].C_out = compressor.BitNumbers;
                         C_outs.Add(compressor.BitNumbers);
+                        _configration.UpdateConfigration(configrations[2]);
+
                     }
                     else
                     {
                         configrations[2].C_out = [-1];
+                        C_outs = [-1];
+                        _configration.UpdateConfigration(configrations[2]);
+
                     }
 
 
@@ -112,13 +117,22 @@ public partial class AdvanceSettings : UserControl
                         {
                             item.H_out = namedMap.BitNumbers;
                             H_outs.Add(namedMap.BitNumbers);
-                            item.C_out = [-1];
+                            if (namedMap.Name!= "Pump Heater")
+                            {
+                                item.C_out = [-1];
+
+                            }
                             _configration.UpdateConfigration(item);
                         }
                         else
                         {
                             item.H_out =[-1];
-                            item.C_out = [-1];
+                            H_outs= [-1];
+                            if (namedMap.Name != "Pump Heater")
+                            {
+                                item.C_out = [-1];
+
+                            }
                             _configration.UpdateConfigration(item);
                         }
 
@@ -317,6 +331,53 @@ public partial class AdvanceSettings : UserControl
         }
     }
 
+
+
+    private (string? fileName, string args) GetKeyboardCommand()
+    {
+        if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+            return ("osk.exe", "");
+        if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+            return ("onboard", ""); // or "florence", "matchbox-keyboard"
+        return (null, "");
+    }
+    private void OnTextBoxFocused(object? sender, GotFocusEventArgs e)
+    {
+        if (_keyboardProcess is { HasExited: false })
+            return;
+
+        var (fileName, args) = GetKeyboardCommand();
+        if (fileName is null)
+            return;
+
+        _keyboardProcess = new Process
+        {
+            StartInfo = new ProcessStartInfo
+            {
+                FileName = fileName,
+                Arguments = args,
+                UseShellExecute = RuntimeInformation.IsOSPlatform(OSPlatform.Windows)
+            },
+            EnableRaisingEvents = true
+        };
+
+        _keyboardProcess.Exited += (_, _) =>
+        {
+            Dispatcher.UIThread.Post(() =>
+            {
+                okBtn.Focus();
+            });
+        };
+
+        try
+        {
+            _keyboardProcess.Start();
+        }
+        catch
+        {
+            // fail silently if keyboard not found
+        }
+    }
 
 
     private async void OnIgnoreInnerPidPopupOverlayPointerPressed(object? sender, RoutedEventArgs e)
@@ -535,7 +596,7 @@ public partial class AdvanceSettings : UserControl
         _mainWindow.SettingPolygon.Stroke = Avalonia.Media.Brushes.Black;
         _mainWindow.DiagnosticsTrack.IsVisible = false;
         _mainWindow.AdvanceSettingsTrack.IsVisible = true;
-        _mainWindow.AdvanceSettingsPolygon.Stroke = Brush.Parse("#B01262");
+        _mainWindow.AdvanceSettingsPolygon.Stroke = Brush.Parse("#A4275D");
 
 
         _mainWindow.TitleBtn.IsVisible = true;
@@ -543,7 +604,7 @@ public partial class AdvanceSettings : UserControl
         //Set Footer
         _mainWindow.footerMsg.IsVisible = true;
         _mainWindow.footerMsg.Text = "Map Inputs And Outputs, And Set The Board Internal Values";
-        _mainWindow.footerMsg.Foreground = Brush.Parse("#B01262");
+        _mainWindow.footerMsg.Foreground = Brush.Parse("#A4275D");
         _mainWindow.footer.Background = Brush.Parse("#f2f2f2");
         _mainWindow.footerDate.Text = DateTime.Now.ToString("dd/MM/yyyy");
         _mainWindow.footerTime.Text = DateTime.Now.ToString("hh:mm tt");

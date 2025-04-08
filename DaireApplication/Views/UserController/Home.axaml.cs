@@ -23,7 +23,7 @@ public partial class Home : UserControl
 
     public Home()
     {
-      
+
 
 
     }
@@ -40,11 +40,10 @@ public partial class Home : UserControl
         setDefaultMachine();
         SetDefaultMapping();
         SetDefaultConfigration();
-        //setDefaultHVO();
-
+        SetDefaultScreen();
 
         addDynamicButtons();
-        var port= MainWindow._port;
+        var port = MainWindow._port;
 
 
 
@@ -145,32 +144,32 @@ public partial class Home : UserControl
         //End serial Port...
 
         //UI Start
-       //var x= MainWindow._port;
-       // if (MainWindow._port !=null)
-       // {
-       //     if (!MainWindow._port.IsOpen)
-       //     {
-       //         MainWindow._port.Open();
+        //var x= MainWindow._port;
+        // if (MainWindow._port !=null)
+        // {
+        //     if (!MainWindow._port.IsOpen)
+        //     {
+        //         MainWindow._port.Open();
 
-       //     }
-       //     ModBusMaster modBusMaster = new ModBusMaster();
+        //     }
+        //     ModBusMaster modBusMaster = new ModBusMaster();
 
-       //     byte[] requstFrame = await modBusMaster.ReadInputRegisters(30003, 1);
-       //     x.Write(requstFrame, 0, requstFrame.Length);
+        //     byte[] requstFrame = await modBusMaster.ReadInputRegisters(30003, 1);
+        //     x.Write(requstFrame, 0, requstFrame.Length);
 
-       //     Thread.Sleep(500);
+        //     Thread.Sleep(500);
 
-       //     // Buffer for the response (modbus slave response size can vary)
-       //     byte[] response = new byte[256];
-       //     int bytesRead = x.Read(response, 0, response.Length);
-       //     //var result = modBusMaster.ReadInputRegisters(30001, 1);
+        //     // Buffer for the response (modbus slave response size can vary)
+        //     byte[] response = new byte[256];
+        //     int bytesRead = x.Read(response, 0, response.Length);
+        //     //var result = modBusMaster.ReadInputRegisters(30001, 1);
 
-       // }
-       // else
-       // {
-       //     _mainWindow.footerMsg.IsVisible = true;
-       //     _mainWindow.footerMsg.Text = "Not connected";
-       // }
+        // }
+        // else
+        // {
+        //     _mainWindow.footerMsg.IsVisible = true;
+        //     _mainWindow.footerMsg.Text = "Not connected";
+        // }
         if (sender is Button button)  // Ensure the sender is the button that triggered the event
         {
             currentButton = button;
@@ -210,7 +209,7 @@ public partial class Home : UserControl
     {
         if (sender is Button button)
         {
-           
+
             var users = _userRepo.ReadUsers();
             string inputText = InputTextBox.Text;
             foreach (var item in users)
@@ -221,12 +220,12 @@ public partial class Home : UserControl
                     {
                         if (textBlock.Text == item.UserName && inputText == item.Password)
                         {
-                          var userName= _mainWindow.FindControl<Button>("UserName");
+                            var userName = _mainWindow.FindControl<Button>("UserName");
                             userName.Content = item.UserName;
                             Program.currentUser = item;
-                            if (item.IsAdmin==true)
+                            if (item.IsAdmin == true)
                             {
-                                _mainWindow.FindControl<ContentControl>("ContentArea").Content = new Admin(_mainWindow,item);
+                                _mainWindow.FindControl<ContentControl>("ContentArea").Content = new Admin(_mainWindow, item);
 
                                 return;
 
@@ -239,17 +238,18 @@ public partial class Home : UserControl
                                 InputTextBox.Text = string.Empty;
                                 return;
                             }
-                        
+
                         }
                         else
                         {
                             _mainWindow.TextCenter.HorizontalAlignment = HorizontalAlignment.Center;
                             _mainWindow.footerMsg.Text = "Wrong Password!!";
+                            _mainWindow.footerMsg.IsVisible = true;
                             _mainWindow.footer.Background = Avalonia.Media.Brushes.Red;
-                            _mainWindow.footerMsg.Foreground= Avalonia.Media.Brushes.White;
+                            _mainWindow.footerMsg.Foreground = Avalonia.Media.Brushes.White;
                             _mainWindow.footerMsg.HorizontalAlignment = HorizontalAlignment.Center;
-                            _mainWindow.footerDateContainer.IsVisible=false;
-                            _mainWindow.footerStartBtn.IsVisible=false;
+                            _mainWindow.footerDateContainer.IsVisible = false;
+                            _mainWindow.footerStartBtn.IsVisible = false;
                         }
                     }
                 }
@@ -268,7 +268,7 @@ public partial class Home : UserControl
         InputTextBox.Text = string.Empty;
     }
 
-    private  void OnKeyClick(object? sender, RoutedEventArgs e)
+    private void OnKeyClick(object? sender, RoutedEventArgs e)
     {
         if (sender is Button button)
         {
@@ -277,7 +277,7 @@ public partial class Home : UserControl
         }
 
     }
-    private  void OnBackClick(object? sender, RoutedEventArgs e)
+    private void OnBackClick(object? sender, RoutedEventArgs e)
     {
         if (!string.IsNullOrEmpty(InputTextBox.Text))
         {
@@ -299,12 +299,12 @@ public partial class Home : UserControl
     }
 
 
-    private void addDynamicButtons()  
+    private void addDynamicButtons()
     {
-        var users= _userRepo.ReadUsers();
+        var users = _userRepo.ReadUsers();
         var grid = this.FindControl<Grid>("DynamicGrid");
         int userIdex = 0;
-        if (users.Count<2)
+        if (users.Count < 2)
         {
             for (int i = 0; i < (int)Math.Ceiling((double)users.Count / 2); i++)  // Example: 20 rows
             {
@@ -325,7 +325,7 @@ public partial class Home : UserControl
                     // Adding the indicator dots dynamically
                     if (users[userIdex + col].IsAdmin)
                     {
-                        var colors = new[] { Brush.Parse("#B01262"), Brush.Parse("#B01262"), Brush.Parse("#B01262") };
+                        var colors = new[] { Brush.Parse("#A4275D"), Brush.Parse("#A4275D"), Brush.Parse("#A4275D") };
                         foreach (var color in colors)
                         {
                             indicatorPanel.Children.Add(new Rectangle
@@ -342,7 +342,7 @@ public partial class Home : UserControl
                     }
                     else if (users[userIdex + col].CanEdit)
                     {
-                        var colors = new[] { Brush.Parse("#B01262"), Brush.Parse("#B01262") };
+                        var colors = new[] { Brush.Parse("#A4275D"), Brush.Parse("#A4275D") };
                         foreach (var color in colors)
                         {
                             indicatorPanel.Children.Add(new Rectangle
@@ -359,7 +359,7 @@ public partial class Home : UserControl
                     }
                     else
                     {
-                        var colors = new[] { Brush.Parse("#B01262") };
+                        var colors = new[] { Brush.Parse("#A4275D") };
                         foreach (var color in colors)
                         {
                             indicatorPanel.Children.Add(new Rectangle
@@ -445,7 +445,7 @@ public partial class Home : UserControl
                     // Adding the indicator dots dynamically
                     if (users[userIdex + col].IsAdmin)
                     {
-                        var colors = new[] { Brush.Parse("#B01262"), Brush.Parse("#B01262"), Brush.Parse("#B01262") };
+                        var colors = new[] { Brush.Parse("#A4275D"), Brush.Parse("#A4275D"), Brush.Parse("#A4275D") };
                         foreach (var color in colors)
                         {
                             indicatorPanel.Children.Add(new Rectangle
@@ -462,7 +462,7 @@ public partial class Home : UserControl
                     }
                     else if (users[userIdex + col].CanEdit)
                     {
-                        var colors = new[] { Brush.Parse("#B01262"), Brush.Parse("#B01262") };
+                        var colors = new[] { Brush.Parse("#A4275D"), Brush.Parse("#A4275D") };
                         foreach (var color in colors)
                         {
                             indicatorPanel.Children.Add(new Rectangle
@@ -479,7 +479,7 @@ public partial class Home : UserControl
                     }
                     else
                     {
-                        var colors = new[] { Brush.Parse("#B01262") };
+                        var colors = new[] { Brush.Parse("#A4275D") };
                         foreach (var color in colors)
                         {
                             indicatorPanel.Children.Add(new Rectangle
@@ -547,62 +547,62 @@ public partial class Home : UserControl
     }
 
 
-    private void setDefaultUsers() 
+    private void setDefaultUsers()
     {
         string filePath = "Users.csv";
         List<UserTable> users = new List<UserTable>();
 
-            if (!File.Exists(filePath))
+        if (!File.Exists(filePath))
+        {
+            string csvHeader = "ID,UserName,Password,CanEdit,IsAdmin";
+
+            users.Add(new UserTable
             {
-                string csvHeader = "ID,UserName,Password,CanEdit,IsAdmin";
-
-                users.Add(new UserTable
-                {
-                    Id = 1,
-                    UserName = "ADMIN",
-                    Password = "1111",
-                    CanEdit = true,
-                    IsAdmin=true,
-                }
-               );
-                users.Add(new UserTable
-                {
-                    Id = 2,
-                    UserName = "CHEF",
-                    Password = "2222",
-                    CanEdit = true,
-                    IsAdmin = false,
-                }
-              );
-                users.Add(new UserTable
-                {
-                    Id = 3,
-                    UserName = "OPERATOR1",
-                    Password = "3333",
-                    CanEdit = false,
-                    IsAdmin = false,
-
-                }
-              );
-                users.Add(new UserTable
-                {
-                    Id = 4,
-                    UserName = "OPERATOR2",
-                    Password = "4444",
-                    CanEdit = false,
-                    IsAdmin = false,
-
-                }
-              );
-                List<string> lines = new List<string>();
-                foreach (var item in users)
-                {
-                    lines.Add(string.Join(",", [item.Id, item.UserName, item.Password, item.CanEdit ? "1" : "0",item.IsAdmin?"1":"0"]));
-                }
-                File.WriteAllLines(filePath, new string[] { csvHeader });
-                File.AppendAllLines(filePath, lines);
+                Id = 1,
+                UserName = "ADMIN",
+                Password = "1111",
+                CanEdit = true,
+                IsAdmin = true,
             }
-      
+           );
+            users.Add(new UserTable
+            {
+                Id = 2,
+                UserName = "CHEF",
+                Password = "2222",
+                CanEdit = true,
+                IsAdmin = false,
+            }
+          );
+            users.Add(new UserTable
+            {
+                Id = 3,
+                UserName = "OPERATOR1",
+                Password = "3333",
+                CanEdit = false,
+                IsAdmin = false,
+
+            }
+          );
+            users.Add(new UserTable
+            {
+                Id = 4,
+                UserName = "OPERATOR2",
+                Password = "4444",
+                CanEdit = false,
+                IsAdmin = false,
+
+            }
+          );
+            List<string> lines = new List<string>();
+            foreach (var item in users)
+            {
+                lines.Add(string.Join(",", [item.Id, item.UserName, item.Password, item.CanEdit ? "1" : "0", item.IsAdmin ? "1" : "0"]));
+            }
+            File.WriteAllLines(filePath, new string[] { csvHeader });
+            File.AppendAllLines(filePath, lines);
+        }
+
     }
 
     private void setDefaultRecipe()
@@ -630,11 +630,11 @@ public partial class Home : UserControl
             List<string> lines = new List<string>();
             foreach (var item in recipes)
             {
-                if (item!=null)
+                if (item != null)
                 {
                     lines.Add(string.Join(",", [1, item.Name, item.TankTemp, item.FountainTemp, item.Mixer.Value ? "1" : "0", item.Fountain.Value ? "1" : "0", item.MoldHeater.Value ? "1" : "0", item.Vibration.Value ? "1" : "0", item.VibHeater.Value ? "1" : "0", item.Pedal.Value ? "1" : "0", item.PedalOnTime, item.PedalOffTime, item.HeatingGoal, item.CoolingGoal, item.PouringGoal]));
                 }
-               
+
             }
 
             File.WriteAllLines(filePath, new string[] { csvHeader });
@@ -652,33 +652,13 @@ public partial class Home : UserControl
             string csvHeader = "ID,TankMaxHeat,PumbMaxHeat,PumbDelay,MixerDelay,HeatingDelay,CoolingDelay,PouringDelay,PumbMinHeat,AbsMaxTemp,AbsMinTemp";
 
             string line = "";
-        
-            line=(string.Join(",", ["1", machine.TankMaxHeat, machine.PumbMaxHeat, machine.PumbDelay, machine.MixerDelay, machine.HeatingDelay, machine.CoolingDelay, machine.PouringDelay,machine.PumbMinHeat,machine.AbsMaxHeat,machine.AbsMinHeat]));
 
-        
+            line = (string.Join(",", ["1", machine.TankMaxHeat, machine.PumbMaxHeat, machine.PumbDelay, machine.MixerDelay, machine.HeatingDelay, machine.CoolingDelay, machine.PouringDelay, machine.PumbMinHeat, machine.AbsMaxHeat, machine.AbsMinHeat]));
+
+
 
             File.WriteAllLines(filePath, new string[] { csvHeader });
             File.AppendAllText(filePath, line);
-        }
-    }
-    private void setDefaultHVO()
-    {
-        string filePath = "HVO.csv";
-
-        if (!File.Exists(filePath))
-        {
-            // CSV header for HVO.csv
-            string csvHeader = "Id,Name,bitNumbers,RegisterAddress";
-
-            // Create default records using string.Join for consistency
-            string line1 = string.Join(",", "1", "TANK HEATER", "0", "40002");
-            string line2 = string.Join(",", "2", "PUMP HEATER", "1", "40002");
-            string line3 = string.Join(",", "3", "MOLD HEATER", "2", "40002");
-            string line4 = string.Join(",", "4", "VIBRATION", "3", "40002");
-            string line5 = string.Join(",", "5", "PUMP", "4", "40002");
-
-            // Write the header and default lines to the file
-            File.WriteAllLines(filePath, new string[] { csvHeader, line1, line2, line3, line4, line5 });
         }
     }
 
@@ -723,14 +703,14 @@ public partial class Home : UserControl
 
         if (!File.Exists(filePath))
         {
-            string csvHeader = "Id,Max,Min,H_out,C_out,kp,ki,kd,kl";
+            string csvHeader = "Id,Max,Min,H_out,C_out,kp,ki,kd,kl,Name";
 
             string[] defaultConfigrations =
             {
-            string.Join(",", "1", $"{Program.absoluteMaxTemp}", "0", "0", "0", "0", "0", "0", "0","Tank Heater Bottom"),
-            string.Join(",", "2", $"{Program.absoluteMaxTemp}", "0", "0", "0", "0", "0", "0", "0","Tank Heater Wall"),
-            string.Join(",", "3", $"{Program.absoluteMaxTemp}", $"{Program.absoluteMinTemp}", "0", "0", "0", "0", "0", "0","Pump Heater"),
-            string.Join(",", "4", $"{Program.absoluteMaxTemp}", "0", "0", "0", "0", "0", "0", "0","")
+            string.Join(",", "1", $"0", "0", "16", "-1", "0", "0", "0", "0","Tank Heater Bottom"),
+            string.Join(",", "2", $"0", "0", "32", "-1", "0", "0", "0", "0","Tank Heater Wall"),
+            string.Join(",", "3", $"0", $"0", "8", "-1", "0", "0", "0", "0","Pump Heater"),
+            string.Join(",", "4", $"0", "0", "-1", "-1", "0", "0", "0", "0","")
         };
 
             File.WriteAllLines(filePath, new[] { csvHeader }.Concat(defaultConfigrations));
@@ -741,7 +721,7 @@ public partial class Home : UserControl
     {
         //Set Track Up
         _mainWindow.HomeTrack.IsVisible = true;
-        //_mainWindow.HomePolygon.Stroke = Brush.Parse("#B01262");
+        //_mainWindow.HomePolygon.Stroke = Brush.Parse("#A4275D");
         _mainWindow.RecipeSelTrack.IsVisible = false;
         _mainWindow.RecipeEditTrack.IsVisible = false;
         _mainWindow.RecipePanelTrack.IsVisible = false;
@@ -766,4 +746,24 @@ public partial class Home : UserControl
         _mainWindow.adminBtns.IsVisible = false;
     }
 
+    private void SetDefaultScreen()
+    {
+        string FilePath = "Screen.csv";
+        if (!File.Exists(FilePath))
+        {
+            ScreeenTable screen = new ScreeenTable
+            {
+                Id = 1,
+                brightness = 100,
+                dimSec = 30,
+                offSec = 60
+            };
+
+            string csvHeader = "Id,Brightness,DimSec,OffSec";
+            string line = string.Join(",", new[] { screen.Id.ToString(), screen.brightness.ToString(), screen.dimSec.ToString(), screen.offSec.ToString() });
+
+            File.WriteAllLines(FilePath, new[] { csvHeader, line });
+        }
+
+    }
 }
