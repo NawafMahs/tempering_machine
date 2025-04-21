@@ -27,7 +27,7 @@
 
       </Grid.Styles>
 
-      <Grid ColumnDefinitions="*,5*,4.2*">
+      <Grid ColumnDefinitions="Auto,5*,Auto">
         <StackPanel Width="160" Height="40" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left" Grid.Column="0" Margin="20,0,40,0">
           <Button x:Name="logoBtn">
             <Image Source="/Assets/Logo.png" Width="160" Height="40" ></Image>
@@ -142,35 +142,50 @@
 
 
 
-        <StackPanel Grid.Column="2" HorizontalAlignment="Right" Orientation="Horizontal"  Margin="0,0,20,0" >
-          <!-- Recipe Button -->
-          <Button x:Name="TitleBtn"   Background="#A4275D" Foreground="White" 
-                  Width="180" Height="50" CornerRadius="10" Margin="40,0,30,0"  VerticalContentAlignment="Center" HorizontalContentAlignment="Center"
-                 >
-            <Button.Styles>
-              <Style Selector="Button:pointerover /template/ContentPresenter">
-                <Setter Property="Background" Value="#A4275D"/>
-                <Setter Property="Foreground" Value="White"/>
-              </Style>
-              <Style Selector="TextBlock">
-                <Setter Property="Foreground" Value="White"/>
+        <StackPanel Grid.Column="2" 
+                    
+                    HorizontalAlignment="Right" Orientation="Horizontal" Margin="0,0,5,0" 
+                    Spacing="0">
+          <StackPanel Orientation="Horizontal">
+            <Button x:Name="errorLogoBtn" Background="Transparent" Click="errorLogoClick">
+              <Image x:Name="errorLogo" IsVisible="True" Tag="Error" Source="/Assets/errorIcon.png" Width="60"  Height="60" Stretch="Uniform" Margin="0,0,0,0" ></Image>
+            </Button>
+            <Button Background="Transparent" Click="warningLogoClick">
+              <Image x:Name="warningLogo" IsVisible="True" Tag="Warning" Source="/Assets/warningIcon.png"  Height="60" Margin="0,0,0,0" ></Image>
+            </Button>
+          </StackPanel>
 
-              </Style>
-            </Button.Styles>
-            <TextBlock Text="Product" Foreground="White"  FontSize="24" FontWeight="Normal"
-                      HorizontalAlignment="Center" VerticalAlignment="Center" x:Name="Title"></TextBlock>
-           
-          </Button>
-          <!-- User Button -->
-          <Button Content="ALL USERS" x:Name="UserName" CornerRadius="10" Width="220" Height="50" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Foreground="White" Background="#666666" FontSize="24" FontWeight="Normal">
-            <Button.Styles>
-              <Style Selector="Button:pointerover /template/ContentPresenter">
-                <Setter Property="Background" Value="LightGray"/>
-                <Setter Property="Foreground" Value="White"/>
-              </Style>
-            </Button.Styles>
-            
-          </Button>
+          <StackPanel Orientation="Horizontal" Margin="0,0,0,0">
+            <!-- Recipe Button -->
+            <Button x:Name="TitleBtn"   Background="#A4275D" Foreground="White"
+                    Width="180" Height="50"  CornerRadius="10" Margin="40,0,30,0"  VerticalContentAlignment="Center" HorizontalContentAlignment="Center"
+                 >
+              <Button.Styles>
+                <Style Selector="Button:pointerover /template/ContentPresenter">
+                  <Setter Property="Background" Value="#A4275D"/>
+                  <Setter Property="Foreground" Value="White"/>
+                </Style>
+                <Style Selector="TextBlock">
+                  <Setter Property="Foreground" Value="White"/>
+
+                </Style>
+              </Button.Styles>
+              <TextBlock Text="Product" Foreground="White"  FontSize="24" FontWeight="Normal"
+                        HorizontalAlignment="Center" VerticalAlignment="Center" x:Name="Title"></TextBlock>
+
+            </Button>
+            <!-- User Button -->
+            <Button Content="ALL USERS" x:Name="UserName" CornerRadius="10" Width="220" Height="50" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Foreground="White" Background="#666666" FontSize="24" FontWeight="Normal">
+              <Button.Styles>
+                <Style Selector="Button:pointerover /template/ContentPresenter">
+                  <Setter Property="Background" Value="LightGray"/>
+                  <Setter Property="Foreground" Value="White"/>
+                </Style>
+              </Button.Styles>
+
+            </Button>
+          </StackPanel>
+
         </StackPanel>
 
      
@@ -290,6 +305,79 @@
     </Grid>
 
 
+
+    <!-- Overlay Background for Popup -->
+    <Border x:Name="errorPopupOverlay" Background="#80000000" Grid.RowSpan="3" IsVisible="False" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" ZIndex="99"  >
+      <!-- Popup User Control -->
+
+      <!-- Module for Name Entry -->
+      <Grid  PointerPressed="" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="20" IsVisible="True">
+        <Border Background="White" CornerRadius="10" Padding="20" BorderThickness="1"  ZIndex="101" BorderBrush="#CCC">
+          <StackPanel Spacing="15">
+            <!-- Label for Text Input -->
+            <!-- Label -->
+
+
+            <TextBlock x:Name="errorTitel" Text="Error"
+                 FontSize="20"
+                 FontWeight="Bold"
+                 Foreground="Red"
+                 Margin="0,0,0,8" />
+            <StackPanel>
+              <TextBlock x:Name="errorMsg" Text=""
+                 FontSize="20"
+                 FontWeight="Bold"
+                 Foreground="Black"
+                 Margin="0,0,0,8" />
+           
+            </StackPanel>
+
+
+
+
+
+            <!-- Button Panel -->
+            
+          </StackPanel>
+        </Border>
+      </Grid>
+    </Border>
+    <!-- Overlay Background for Popup -->
+    <Border x:Name="warningPopupOverlay" Background="#80000000" Grid.RowSpan="3" IsVisible="False" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" ZIndex="99"  PointerPressed="OnWarningPopupOverlayPointerPressed">
+      <!-- Popup User Control -->
+
+      <!-- Module for Name Entry -->
+      <Grid  PointerPressed="" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="20" IsVisible="True">
+        <Border Background="White" CornerRadius="10" Padding="20" BorderThickness="1"  ZIndex="101" BorderBrush="#CCC">
+          <StackPanel Spacing="15">
+            <!-- Label for Text Input -->
+            <!-- Label -->
+
+
+            <TextBlock x:Name="warningTitel" Text="Warning"
+                 FontSize="20"
+                 FontWeight="Bold"
+                 Foreground="Red"
+                 Margin="0,0,0,8" />
+            <StackPanel>
+              <TextBlock x:Name="warningMsg" Text=""
+                 FontSize="20"
+                 FontWeight="Bold"
+                 Foreground="Black"
+                 Margin="0,0,0,8" />
+
+            </StackPanel>
+
+
+
+
+
+            <!-- Button Panel -->
+
+          </StackPanel>
+        </Border>
+      </Grid>
+    </Border>
   </Grid>
 
 

@@ -22,6 +22,7 @@
     <None Remove="Assets\AdminMachine.png" />
     <None Remove="Assets\bluePlug.png" />
     <None Remove="Assets\Board.png" />
+    <None Remove="Assets\errorIcon.png" />
     <None Remove="Assets\Fonts\Helvetica.ttf" />
     <None Remove="Assets\greenPlug.png" />
     <None Remove="Assets\Home.png" />
@@ -41,6 +42,7 @@
     <None Remove="Assets\TemperingGraphics.png" />
     <None Remove="Assets\TemperingMachine.png" />
     <None Remove="Assets\UpArrow.png" />
+    <None Remove="Assets\warningIcon.png" />
   </ItemGroup>
 
   <ItemGroup>

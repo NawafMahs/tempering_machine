@@ -41,9 +41,10 @@ public partial class Home : UserControl
         SetDefaultMapping();
         SetDefaultConfigration();
         SetDefaultScreen();
+        SetDefaultErrorSettings();
 
         addDynamicButtons();
-        var port = MainWindow._port;
+        //var port = MainWindow._port;
 
 
 
@@ -673,24 +674,24 @@ public partial class Home : UserControl
 
             string[] defaultMappings =
             {
-            string.Join(",", "1", "Pedal", "30002", "1", "0"),
-            string.Join(",", "2", "Cover Sensor", "30002", "1", "1"),
-            string.Join(",", "3", "E-Stop", "30002", "1", "2"),
-            string.Join(",", "4", "Tank Bottom Temp", "30009", "1", "30009"),
-            string.Join(",", "5", "Tank Wall Temp", "30010", "1", "30010"),
-            string.Join(",", "6", "Pump Temp", "30011", "1", "30011"),
-            string.Join(",", "7", "Fountain Temp", "30012", "1", "30012"),
-            string.Join(",", "8", "Vibrator Heater", "40003", "0", "0"),
-            string.Join(",", "9", "Mold Heater", "40003", "0", "1"),
-            string.Join(",", "10", "Alarm", "40003", "0", "2"),
-            string.Join(",", "11", "Vibrator", "40002", "0", "0"),
-            string.Join(",", "12", "Compressor Water", "40002", "0", "1"),
-            string.Join(",", "13", "Compressor", "40002", "0", "2"),
-            string.Join(",", "14", "Pump Heater", "40002", "0", "3"),
-            string.Join(",", "15", "Tank Heater Bottom", "40002", "0", "4"),
-            string.Join(",", "16", "Tank Heater Wall", "40002", "0", "5"),
-            string.Join(",", "17", "Mixer", "40004", "0", "0"),
-            string.Join(",", "18", "Pump", "40004", "0", "1")
+            string.Join(",", "1", "Pedal", "1", "1", "0"),
+            string.Join(",", "2", "Cover Sensor", "1", "1", "1"),
+            string.Join(",", "3", "E-Stop", "1", "1", "2"),
+            string.Join(",", "4", "Tank Bottom Temp", "8", "1", "8"),
+            string.Join(",", "5", "Tank Wall Temp", "9", "1", "9"),
+            string.Join(",", "6", "Pump Temp", "10", "1", "10"),
+            string.Join(",", "7", "Fountain Temp", "11", "1", "11"),
+            string.Join(",", "8", "Vibrator Heater", "2", "0", "0"),
+            string.Join(",", "9", "Mold Heater", "2", "0", "1"),
+            string.Join(",", "10", "Alarm", "2", "0", "2"),
+            string.Join(",", "11", "Vibrator", "1", "0", "0"),
+            string.Join(",", "12", "Compressor Water", "1", "0", "1"),
+            string.Join(",", "13", "Compressor", "1", "0", "2"),
+            string.Join(",", "14", "Pump Heater", "1", "0", "3"),
+            string.Join(",", "15", "Tank Heater Bottom", "1", "0", "4"),
+            string.Join(",", "16", "Tank Heater Wall", "1", "0", "5"),
+            string.Join(",", "17", "Mixer", "3", "0", "0"),
+            string.Join(",", "18", "Pump", "3", "0", "1")
         };
 
             File.WriteAllLines(filePath, new[] { csvHeader }.Concat(defaultMappings));
@@ -746,6 +747,25 @@ public partial class Home : UserControl
         _mainWindow.adminBtns.IsVisible = false;
     }
 
+    private void SetDefaultErrorSettings()
+    {
+        string FilePath = "ErrorSettings.csv";
+        if (!File.Exists(FilePath))
+        {
+            ErrorSettingsTable error = new ErrorSettingsTable
+            {
+                Id = 1,
+                gridFreq = 50,
+                phaseNumber = 3,
+            };
+
+            string csvHeader = "Id,gridFreq,phaseNumber";
+            string line = string.Join(",", new[] { error.Id.ToString(), error.gridFreq.ToString(), error.phaseNumber.ToString()});
+
+            File.WriteAllLines(FilePath, new[] { csvHeader, line });
+        }
+
+    } 
     private void SetDefaultScreen()
     {
         string FilePath = "Screen.csv";
@@ -756,11 +776,16 @@ public partial class Home : UserControl
                 Id = 1,
                 brightness = 100,
                 dimSec = 30,
-                offSec = 60
+                offSec = 60,
+                port="",
+                boundRate=9600,
+                parity=0,
+                stopBits=0,
+                sendingTime=20
             };
 
             string csvHeader = "Id,Brightness,DimSec,OffSec";
-            string line = string.Join(",", new[] { screen.Id.ToString(), screen.brightness.ToString(), screen.dimSec.ToString(), screen.offSec.ToString() });
+            string line = string.Join(",", new[] { screen.Id.ToString(), screen.brightness.ToString(), screen.dimSec.ToString(), screen.offSec.ToString(), screen.port, screen.boundRate.ToString(), screen.parity.ToString(), screen.stopBits.ToString(), screen.sendingTime.ToString() });
 
             File.WriteAllLines(FilePath, new[] { csvHeader, line });
         }

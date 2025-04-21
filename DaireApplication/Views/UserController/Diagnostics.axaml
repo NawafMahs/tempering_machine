@@ -243,7 +243,7 @@
                             <TextBlock Foreground="#231F20" Text="Curr="
                             FontSize="18"
                             />
-                            <TextBlock x:Name="curr1" Foreground="#AF196F" Text="2.5"
+                            <TextBlock x:Name="curr1" Foreground="#AF196F" Text="0"
                               FontSize="18"/>
                             <TextBlock Foreground="#231F20" Text="A"
                               FontSize="18"/>
@@ -550,7 +550,7 @@
               <StackPanel Orientation="Vertical" VerticalAlignment="Top">
                 <TextBlock FontSize="18"  Foreground="White">T-Board</TextBlock>
                 <StackPanel Orientation="Horizontal">
-                  <TextBlock x:Name="internalTemp" FontSize="18" Foreground="White" Margin="6,0,0,0">32.1</TextBlock>
+                  <TextBlock x:Name="internalTemp" FontSize="18" Foreground="White" Margin="6,0,0,0">0</TextBlock>
                   <TextBlock FontSize="18" Foreground="White" >°C</TextBlock>
                 </StackPanel>
               </StackPanel>
@@ -582,7 +582,15 @@
                   </Grid>
                 </Grid>
                 <Grid Grid.Row="1" ColumnDefinitions="*,2*">
-                  <Grid Grid.Column="0" Background=""></Grid>
+                  <Grid Grid.Column="0" Background="">
+                    <StackPanel Orientation="Vertical" VerticalAlignment="Bottom" Margin="20,0,0,0">
+                      <TextBlock FontSize="18"  Foreground="White">T-Cooler</TextBlock>
+                      <StackPanel Orientation="Horizontal">
+                        <TextBlock x:Name="hsTemp" FontSize="18" Foreground="White" Margin="6,0,0,0">0</TextBlock>
+                        <TextBlock FontSize="18" Foreground="White" >°C</TextBlock>
+                      </StackPanel>
+                    </StackPanel>
+                  </Grid>
                   <Grid Grid.Column="1"  Background="">
                     <StackPanel Orientation="Horizontal" Margin="18,0,0,0" VerticalAlignment="Bottom" Spacing="40">
                       <Ellipse Classes="lvo" Tag="0" Width="10" Height="10" Fill="#71C837"/>
@@ -1094,7 +1102,7 @@
                   <StackPanel Orientation="Vertical" Spacing="0">
                     <StackPanel Orientation="Horizontal" Spacing="5" Margin="0,0,0,0">
 
-                      <TextBlock  Text="24.1" FontSize="20" Foreground="#AF196F" HorizontalAlignment="Center" Margin="3,0,0,0"/>
+                      <TextBlock x:Name="ExtPwr" Text="0" FontSize="20" Foreground="#AF196F" HorizontalAlignment="Center" Margin="3,0,0,0"/>
                       <TextBlock  Foreground="#231F20" Text="VDC" FontSize="20" HorizontalAlignment="Center" Margin="0,0,0,0"/>
                     </StackPanel>
                     <!-- Bottom text -->

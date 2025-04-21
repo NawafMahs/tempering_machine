@@ -12,12 +12,16 @@ using DaireApplication.ViewModels;
 using DaireApplication.Views;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
+using System.IO.Ports;
 using System.Linq;
 using System.Numerics;
 using System.Reflection.Emit;
 using System.Reflection.PortableExecutable;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -31,12 +35,35 @@ public partial class Software : UserControl
     public ScreeenTable _screeen = new();
     private Process? _keyboardProcess;
 
+    public event PropertyChangedEventHandler? PropertyChanged;
 
+    private void RaisePropertyChanged([CallerMemberName] string? name = null) =>
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 
+    public ObservableCollection<string> SerialPorts { get; } = new(SerialPort.GetPortNames());
+    private string? _selectedPort;
+    public string? SelectedPort
+    {
+        get => _selectedPort;
+        set
+        {
+            if (_selectedPort != value)
+            {
+                _selectedPort = value;
+                RaisePropertyChanged();
+            }
+        }
+    }
     public Software(MainWindow mainWindow)
     {
         _mainWindow = mainWindow;
+        var screen = _screeen.ReadScreens()[0];
+
         InitializeComponent();
+        if (SerialPorts.Count > 0)
+            SelectedPort = screen.port;
+        DataContext = this;
+
         setDefaultSettings();
         showDefaultValues();
 
@@ -183,18 +210,116 @@ public partial class Software : UserControl
 
 
     }
-       private void OnSliderValueChanged(object? sender, RoutedEventArgs e)
+    private void OnSliderValueChanged(object? sender, RoutedEventArgs e)
     {
         if (sender is Slider slider)
         {
-            sliderValue.Text= slider.Value.ToString();
+            var parent = slider.Parent as StackPanel;
+            var targetText = parent.Children[1] as TextBlock;
+           
+            targetText.Text= slider.Value.ToString();
+            //sliderValue.Text= slider.Value.ToString();
 
         }
         
 
 
     }
+    private void changeValueClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button button)
+        {
+            var parent = button.Parent as StackPanel;
+            var slider = parent.Children[1] as Slider;
+            var grandParent = parent.Parent as StackPanel;
+            var stack = grandParent.Children[0] as StackPanel;
+            var targetText = stack.Children[1] as TextBlock;
+            targetText.Text = slider.Value.ToString();
+            if (button.Content=="+") // +
+            {
+                slider.Value = Int32.Parse(targetText.Text) + 1;
 
+            }
+            else // - 
+            {
+                if (Int32.Parse(targetText.Text)>0)
+                {
+                    slider.Value = Int32.Parse(targetText.Text) - 1;
+                }
+
+            }
+
+
+        }
+
+    }
+    private void OnComSliderValueChanged(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Slider slider)
+        {
+            var parent = slider.Parent.Parent as StackPanel;
+            var stack = parent.Children[0] as StackPanel;
+            var targetText = stack.Children[1] as TextBlock;
+            targetText.Text= slider.Value.ToString();
+
+        }
+        
+
+
+    }
+    private void hideComPopUp(object sender, RoutedEventArgs e)
+    {
+        //comSlider.Value = 0;
+        comPopupOverlay.IsVisible = false;
+    }
+    private async void comSaveClick(object? sender, RoutedEventArgs e)
+    {
+        var screen = _screeen.ReadScreens()[0];
+        var boundRateItem = boundRateComboBox.SelectedItem as ComboBoxItem;
+        screen.boundRate = Int32.Parse(boundRateItem.Content.ToString());
+        var stopbitsItem = stopBitsComboBox.SelectedItem as ComboBoxItem;
+        screen.stopBits = Int32.Parse(stopbitsItem.Tag.ToString());
+        var parityItem = parityComboBox.SelectedItem as ComboBoxItem;
+        screen.parity = Int32.Parse(parityItem.Tag.ToString());
+        var sendingTimeItem = sendingTimeComboBox.SelectedItem as ComboBoxItem;
+        screen.sendingTime = Int32.Parse(sendingTimeItem.Content.ToString());
+       
+        if (_screeen.UpdateScreen(screen))
+        {
+            _mainWindow.resetPort = true;
+            _mainWindow.footerMsg.Text = "Connecting.....";
+            _mainWindow.footerMsg.IsVisible = true;
+
+        }
+
+    }
+    private void showComPopUp(object? sender, RoutedEventArgs e)
+    {
+        var screen = _screeen.ReadScreens()[0];
+
+        boundRateComboBox.SelectedIndex=int.Parse(boundRateComboBox.Items.OfType<ComboBoxItem>().FirstOrDefault(item => item.Content?.ToString() == screen.boundRate.ToString()).Tag.ToString()) ;
+        stopBitsComboBox.SelectedIndex = screen.stopBits;
+        parityComboBox.SelectedIndex = screen.parity;
+        sendingTimeComboBox.SelectedIndex = int.Parse(sendingTimeComboBox.Items.OfType<ComboBoxItem>().First(item => item.Content?.ToString() == screen.sendingTime.ToString()).Tag.ToString());
+        comPopupOverlay.IsVisible = true;
+
+
+    }
+    private void portChanged(object? sender, RoutedEventArgs e)
+    {
+        if (sender is ComboBox comboBox)
+        {
+            
+            if (comboBox.SelectedItem is string selectedItem)
+            {
+                var screen = _screeen.ReadScreens()[0];
+                screen.port = selectedItem.ToString();
+                _screeen.UpdateScreen(screen);
+
+            }
+
+        }
+    }
 
 
     private (string? fileName, string args) GetKeyboardCommand()

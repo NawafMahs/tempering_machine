@@ -1,4 +1,4 @@
-using Avalonia;
+﻿using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
 using Avalonia.Interactivity;
@@ -6,6 +6,8 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using AvaloniaApplication1.ViewModels;
 using DaireApplication.DataBase;
+using DaireApplication.Loops;
+using DaireApplication.ViewModels;
 using DynamicData;
 using System;
 using System.Collections.Generic;
@@ -14,8 +16,11 @@ using System.Diagnostics;
 using System.IO;
 using System.IO.Ports;
 using System.Linq;
+using System.Management;
+using System.Security.Cryptography.X509Certificates;
 using System.Threading;
 using System.Threading.Tasks;
+using static DaireApplication.ViewModels.Error;
 
 namespace DaireApplication.Views
 {
@@ -28,15 +33,18 @@ namespace DaireApplication.Views
        public List<ConfigrationTable> _configrations = new List<ConfigrationTable>();
         public Mapping _map = new Mapping();
         public ScreeenTable _screeen = new ();
+        public ErrorSettingsTable _error = new();
         public List<Mapping> _mapping = new List<Mapping>();
-        object _lock = new();
 
+        private readonly SemaphoreSlim _keepSendingLock = new(1, 1);
 
-        public static SerialPort _port { get; set; }
+        public SerialPort _port { get; set; }
         private static Thread monitorThread;
         private static Thread screenThread;
         private static Thread touchThread;
-        private static bool isRunning = true;
+        private static Thread internetThread;
+        private static Thread InteractiveUIThread;
+        public  bool isRunning = true;
         public bool restBoard { get; set; } = false;
         public bool sendConfig { get; set; } = true;
 
@@ -47,8 +55,8 @@ namespace DaireApplication.Views
         public float recipeCoolingGoal { get; set; }
         public float recipePouringGoal { get; set; }
 
-        private string ActiveColor { get; set; } = "#A4275D";
-        private string PassiveColor { get; set; } = "#666666";
+        public string ActiveColor { get; set; } = "#A4275D";
+        public string PassiveColor { get; set; } = "#666666";
         //Pre Heating
         public bool isFlashPreHeating { get; set; } = false;
         public bool isReadingTemp { get; set; } = true;
@@ -134,11 +142,14 @@ namespace DaireApplication.Views
         public int boardLvoBitNumber { get; set; } = -1;
         //Reset Error
         public bool resetError { get; set; } = false;
+        public bool resetPort { get; set; } = false;
+        public bool keepSendingFlag { get; set; } = false;
 
-        static DateTime lastActivity = DateTime.Now;
+
+        public DateTime lastActivity = DateTime.Now;
 
         ScreeenTable screenData = new();
-
+       public List<Error> errors = new();
 
 
         public MainWindow()
@@ -151,10 +162,27 @@ namespace DaireApplication.Views
 
             _configrations = _config.ReadConfigrations();
             _mapping = _map.ReadMappings();
-            screenThread = new Thread(ScreenLoop) { IsBackground = true };
+            internetThread = new Thread(() => CheckInterNetLoop.CheckInterNet(this))
+            {
+                IsBackground = true
+            };
+            internetThread.Start();
+
+            screenThread = new Thread(() => ScreenLoop.Screen(this))
+            {
+                IsBackground = true
+            };
             screenThread.Start();
-            touchThread = new Thread(TouchLoop) { IsBackground = true };
-            touchThread.Start();
+            InteractiveUIThread = new Thread(() => InteractiveUILoop.Flashing(this))
+            {
+                IsBackground = true
+            };
+            InteractiveUIThread.Start();
+            //touchThread = new Thread(() => TouchLoop.Touch(this))
+            //{
+            //    IsBackground = true
+            //};
+            //touchThread.Start();
             monitorThread = new Thread(MonitorPortsLoop) { IsBackground = true };
             monitorThread.Start();
 
@@ -224,70 +252,16 @@ namespace DaireApplication.Views
         //            }
         //        }
         //     }
-        static void SetBrightness(int value)
-        {
-            File.WriteAllText("/sys/class/backlight/backlight/brightness", value.ToString());
-        }
-        private async void TouchLoop()
-        {
-            static void WatchInput(int bright)
-            {
-
-                string inputDevice = "/dev/input/event1"; // adjust based on your touch device
-                using (FileStream fs = new FileStream(inputDevice, FileMode.Open, FileAccess.Read))
-                {
-                    byte[] buffer = new byte[24];
-
-                    fs.Read(buffer, 0, buffer.Length);
-                    lastActivity = DateTime.Now;
-                    SetBrightness(bright); // Restore brightness if touch
-                }
-            }
-
-            var screenData = _screeen.ReadScreens()?[0];
-
-            while (true)
-            {
-                screenData = _screeen.ReadScreens()?[0];
-                int brightnessValue = (int)((screenData.brightness) / 100.0 * 255);
-
-                WatchInput(brightnessValue);
-                Thread.Sleep(200);
-            }
-        }
-
-        private async void ScreenLoop() 
-        {
-            var screenData = _screeen.ReadScreens()?[0];
-            SetBrightness((int)(screenData.brightness/100*255));
-
-            while (true)
-            {
-                 screenData = _screeen.ReadScreens()?[0];
-
-                if ((DateTime.Now - lastActivity).TotalSeconds >= screenData?.dimSec)
-                {
-                    SetBrightness(51); // 20% of 255
-                }
-                if ((DateTime.Now - lastActivity).TotalSeconds >= screenData?.offSec)
-                {
-                    SetBrightness(0);
-                }
-                Thread.Sleep(1000);
-            }
-        }
-
+        
+       
 
         //Windows OP
         private async void MonitorPortsLoop()
         {
-            string targetSerialNumber = "0001";  // Replace with the correct serial number
 
-            byte[] requstReadingFrame;
             byte[] tankeResponse = new byte[256];
             var fountainResponse = new byte[256];
 
-            int bytes;
             double tankTempValue = -1;
             double fountainTempValue = -1;
             var tankBottom = _mapping.Find(x => x.Name == "Tank Bottom Temp");
@@ -315,2274 +289,2080 @@ namespace DaireApplication.Views
                              .Select(c => c == '1')
                              .ToList();
             }
+            async Task<byte[]> keepSending(byte[] request, int expectedLength)
+            {
+                using var cts = new CancellationTokenSource();
+                var responses = new List<byte[]>();
+                var screenData = _screeen.ReadScreens()?[0];
+                if (screenData == null) return new byte[] { 0xFF };
 
-           
+                Debug.WriteLine("keepSending started");
+
+                var interval = screenData.sendingTime;
+                var stopwatch = Stopwatch.StartNew();
+                var nextTick = stopwatch.ElapsedMilliseconds;
+
+                var timeoutWatch = Stopwatch.StartNew(); // ⏱️ for full loop timeout
+
+                while (!cts.IsCancellationRequested)
+                {
+                    var now = stopwatch.ElapsedMilliseconds;
+                    if (now >= nextTick)
+                    {
+                        _port.Write(request, 0, request.Length);
+                        Debug.WriteLine($"Sent at {now}ms");
+                        nextTick += interval;
+                    }
+
+                    var response = await TryReadOnce(expectedLength, cts.Token);
+                    responses.Add(response);
+
+                    if (response.Length != 1 && response[0] != 0xFF)
+                    {
+                        Debug.WriteLine($"Received valid response at {DateTime.Now:HH:mm:ss.fff}");
+                        break;
+                    }
+
+                    // ⏱️ hard stop if taking too long
+                    if (timeoutWatch.ElapsedMilliseconds > 5000)
+                    {
+                        Debug.WriteLine("keepSending timeout hit");
+                        break;
+                    }
+
+                    await Task.Delay(1, cts.Token);
+                }
+
+                cts.Cancel();
+                Debug.WriteLine("keepSending end");
+
+                var valid = responses.FirstOrDefault(x => x.Length != 1 && x[0] != 0xFF);
+                return valid ?? new byte[] { 0xFF };
+            }
+
+
+            async Task<byte[]> TryReadOnce(int expectedLength, CancellationToken token)
+            {
+                var buffer = new List<byte>();
+                var startTime = DateTime.UtcNow;
+                var timeout = 3000;
+
+                while ((DateTime.UtcNow - startTime).TotalMilliseconds < timeout)
+                {
+                    token.ThrowIfCancellationRequested();
+
+                    if (_port != null && _port.IsOpen)
+                    {
+                        int available = _port.BytesToRead;
+                        if (available > 0)
+                        {
+                            byte[] temp = new byte[available];
+                            _port.Read(temp, 0, available);
+                            buffer.AddRange(temp);
+                        }
+
+                        if (buffer.Count >= expectedLength)
+                        {
+                            var response = buffer.ToArray();
+                            if (IsValidCrc(response))
+                            {
+                                var err = errors.FirstOrDefault(x => x.Condition == Error.GridCondition.NoBoardCom);
+                                if (err != null) err.isDeleted = true;
+                                return response;
+                            }
+                            else
+                            {
+                                return new byte[] { 0xFF };
+                            }
+                        }
+                    }
+
+                    await Task.Delay(10, token);
+                }
+
+                if (!errors.Any(x => x.Condition == Error.GridCondition.NoBoardCom))
+                {
+                    errors.Add(new Error
+                    {
+                        errorDate = DateTime.Now,
+                        Condition = Error.GridCondition.NoBoardCom
+                    });
+                }
+
+                return new byte[] { 0xFF };
+            }
 
             List<int> values = new List<int>();
 
-           
-           
 
-
-
-            while (isRunning)
+            while (true)
             {
-                Dispatcher.UIThread.Post(() =>
+                if (isRunning)
                 {
-                    footerDate.Text = DateTime.Now.ToString("dd/MM/yyyy");
-                    footerTime.Text = DateTime.Now.ToString("hh:mm tt");
-                });
-                var screenData = _screeen.ReadScreens()?[0];
-            
-                string targetPort = FindPortBySerialNumber(targetSerialNumber);
+                    Dispatcher.UIThread.Post(() =>
+                    {   
+                        footerDate.Text = DateTime.Now.ToString("dd/MM/yyyy");
+                        footerTime.Text = DateTime.Now.ToString("hh:mm tt");
+                    });
+                    var screenData = _screeen.ReadScreens()?[0];
 
-                if (targetPort == null)
-                {
-                    //NOT CONNECTED
-                    //if (string.IsNullOrEmpty(targetPort))
-                    //{
-                    //    Dispatcher.UIThread.Post(() =>
-                    //    {
-                    //        greenLight.IsVisible = false;
-                    //        redLight.IsVisible = true;
-                    //    });
-                    //    Console.WriteLine("Device with the specified serial number was not found.");
-                    //}
-
-                    //Console.WriteLine($"Device found on port: {targetPort}");
-
-                    
-
-
-
-                    //else
-                    //{
-
-
-
-                    //}
-                }
-                else
-                {
                     try
                     {
-                        if (_port==null)
+                        if (!SerialPort.GetPortNames().Contains(screenData.port))
                         {
-                            // Connect to the found device
-                            ConnectToSerialPort(targetPort);
-                        }
-                       
-                        if (!_port.IsOpen)
-                        {
-                            _port.Open();
-                        }
-
-                        if (sendConfig)
-                        {
-
-                            values.Clear();
-                            _configrations= _config.ReadConfigrations();
-                            foreach (var item in _configrations)
+                            if (_port != null && _port.IsOpen)
                             {
-                                values.Add(item.Max);
-                                values.Add(item.Min);
-                                values.Add(ConvertToDecimal(item.H_out.ToList()));
-                                values.Add(ConvertToDecimal(item.C_out.ToList()));
-                                values.Add(item.kp);
-                                values.Add(item.ki);
-                                values.Add(item.kd);
-                                values.Add(item.kl);
-
+                                _port.Close();
                             }
-                            _port.DiscardInBuffer();
-                            _port.DiscardOutBuffer();
-                            byte[] requstConfig = await _modBusMaster.WriteMultipleRegisters(40104, values.ToArray());
-
-                            _port.Write(requstConfig, 0, requstConfig.Length);
-                            byte[] responseConfig = await ReadResponseAsync(8);
-                            if (responseConfig.Length!=1 && responseConfig[0] != 0xFF)
-                            {
-                                //corectly sent
-                            }
-                            sendConfig = false;
-                        }
-                        if (restBoard)
-                        {
-                            byte[] resetReuest = await _modBusMaster.WriteMultipleRegisters(40002, [0, 0, 0, 0, 0, 0, 0]);
-
-                            _port.Write(resetReuest, 0, resetReuest.Length);
-                            var response = await ReadResponseAsync(8);
-
-                            restBoard = false;
-                        }
-
-                        if (isReadingTemp)
-                        {
-                            if (!_port.IsOpen)
-                            {
-                                _port.Open();
-                            }
-                            _mapping = _map.ReadMappings();
-                            //reading Tank Bottom
-                            tankBottom = _mapping.Find(x => x.Name == "Tank Bottom Temp");
-
-                            if (tankBottom != null) 
-                            {
-                                if (tankBottom.BitNumbers.Count>0)
-                                {
-                                    tankTempValue = 0;
-                                    foreach (var item in tankBottom.BitNumbers)
-                                    {
-
-                                        requstReadingFrame = await _modBusMaster.ReadInputRegisters(ushort.Parse(item.ToString()), 1);
-
-                                        _port.Write(requstReadingFrame, 0, requstReadingFrame.Length);
-
-
-                                        // Buffer for the response (modbus slave response size can vary)
-                                        tankeResponse = await ReadResponseAsync(7);
-
-                                        if (tankeResponse.Length != 1 && tankeResponse[0]!=0xFF)
-                                        {
-                                            tankTempValue += ((tankeResponse[3] << 8) | tankeResponse[4]);
-
-                                        }
-                                    }
-                                    tankTempValue /= tankBottom.BitNumbers.Count;
-                                    tankTempValue = Math.Round(tankTempValue, 1);
-
-
-                                }
-
-                            }
-                            //reading Fountain
-                            fountain = _mapping.Find(x => x.Name == "Fountain Temp");
-                            if (fountain != null)
-                            {
-                                if (fountain.BitNumbers.Count > 0)
-                                {
-                                    fountainTempValue = 0;
-
-                                    foreach (var item in fountain.BitNumbers)
-                                    {
-
-                                        requstReadingFrame = await _modBusMaster.ReadInputRegisters(ushort.Parse(item.ToString()), 1);
-
-                                        _port.Write(requstReadingFrame, 0, requstReadingFrame.Length);
-
-
-                                        // Buffer for the response (modbus slave response size can vary)
-                                        fountainResponse = await ReadResponseAsync(7);
-                                        if (fountainResponse.Length != 1 && fountainResponse[0]!=0xFF)
-                                        {
-                                            fountainTempValue += ((fountainResponse[3] << 8) | fountainResponse[4]);
-
-                                        }
-
-                                    }
-                                    fountainTempValue /= fountain.BitNumbers.Count;
-                                    fountainTempValue = Math.Round(fountainTempValue, 1);
-
-
-                                }
-
-                            }
-
-
-                       
-                            //_port.DiscardInBuffer();
+                            _port = null;
                             Dispatcher.UIThread.Post(() =>
                             {
-                                if (tankTempValue==-1)
-                                {
-                                    if (ContentArea.Content is Settings )
-                                    {
-                                        footerMsg.Text = "No Tank Data To Read";
-                                        tankTempValue = 0;
-                                    }
-                                     
-                                }
-                                else
-                                {
-                                    comTankTemp = tankTempValue;
-
-                                }
-                                if (fountainTempValue==-1)
-                                {
-                                    if (ContentArea.Content is Settings)
-                                    {
-                                        footerMsg.Text = "No Fountain Data To Read";
-                                        fountainTempValue = 0;
-                                    }
-                                     
-                                }
-                                else
-                                {
-                                    comFountainTemp = fountainTempValue;
-
-                                }
-                                if (ContentArea.Content is Settings result)
-                                {
-                                    if (result.TankTempValue.Content?.ToString() != comTankTemp.ToString() || result.FountainTempValue.Content?.ToString() != comFountainTemp.ToString())
-                                    {
-                                        result.TankTempValue.Content = comTankTemp;
-                                        result.FountainTempValue.Content = comFountainTemp;
-
-                                    }
-                                }
-                            }
-                            );
-                            // reading inputes
-
-                            var requstReadingInputs = await _modBusMaster.ReadInputRegisters(30001, 16);
-
-                            _port.Write(requstReadingInputs, 0, requstReadingInputs.Length);
-
-                            var inputesResponse =await ReadResponseAsync(37);
-                            if (inputesResponse.Length != 1 && inputesResponse[0]!=0xFF)
-                            {
-                                var result = inputesResponse.Skip(3).Take(inputesResponse.Count() - 5).ToArray();
-                                List<int> inputValues = new List<int>();
-                                for (int i = 0; i < result.Length; i = i + 2)
-                                {
-                                    inputValues.Add(((result[i] << 8) | result[i + 1]));
-                                }
-                                var brdFlags = ToBinary(inputValues[0]);
-                                var inputes = ToBinary(inputValues[1]);
-
-                                Dispatcher.UIThread.Post(async () =>
-                                {
-                                    if (ContentArea.Content is Diagnostics diagnostics)
-                                    {
-                                        //Board Falgs
-                                        foreach (var item in diagnostics.flagRectangles)
-                                        {
-                                            if (brdFlags[int.Parse(item.Tag.ToString())])
-                                            {
-                                                item.Fill = Brush.Parse(diagnostics.RedColor);
-                                            }
-                                            else
-                                            {
-                                                item.Fill = Brush.Parse(diagnostics.GrayColor);
-
-                                            }
-                                        }
-                                        //power Inputes
-                                        diagnostics.ph1.Text = inputValues[2].ToString();
-                                        diagnostics.ph2.Text = inputValues[3].ToString();
-                                        diagnostics.ph3.Text = inputValues[4].ToString();
-                                        diagnostics.i_nut.Text = inputValues[5].ToString();
-                                        diagnostics.gridFreq.Text = inputValues[15].ToString();
-                                        // Inputes
-                                        foreach (var item in diagnostics.InputesElements.OfType<Grid>().ToList())
-                                        {
-                                            var text = item.Children[0] as TextBlock;
-                                            var border = item.Children[1] as Border;
-                                            if (inputes[int.Parse(item.Tag.ToString())])
-                                            {
-                                                
-                                                text.Text = "ACTIVE";
-                                                border.Background = Brush.Parse(diagnostics.PinkColor);
-                                                diagnostics.InputesElements.OfType<Ellipse>().ToList().Find(x => x.Tag.ToString() == item.Tag.ToString()).Fill= Brush.Parse(diagnostics.GreenColor);
-
-                                            }
-                                            else
-                                            {
-                                                text.Text = "PASSIVE";
-                                                border.Background = Brush.Parse(diagnostics.GrayColor);
-                                                diagnostics.InputesElements.OfType<Ellipse>().ToList().Find(x => x.Tag.ToString() == item.Tag.ToString()).Fill = Brush.Parse(diagnostics.GrayColor);
-
-
-                                            }
-                                        }
-                                        //Analog
-                                        diagnostics.an1.Text = inputValues[12].ToString();
-                                        diagnostics.an2.Text = inputValues[13].ToString();
-                                        //Temp
-                                        diagnostics.t1.Text = inputValues[8].ToString();
-                                        diagnostics.t2.Text = inputValues[9].ToString();
-                                        diagnostics.t3.Text = inputValues[10].ToString();
-                                        diagnostics.t4.Text = inputValues[11].ToString();
-                                        //InternalTemp
-                                        diagnostics.internalTemp.Text = inputValues[14].ToString();
-
-                                    }
-                                });
-                            }
-
-                            // reading holding registers
-
-                            var requstHolding = await _modBusMaster.ReadHoldingRegister(40002, 3);
-
-                            _port.Write(requstHolding, 0, requstHolding.Length);
-
-                            var HoldingResponse = await ReadResponseAsync(11);
-                            if (HoldingResponse.Length != 1 && HoldingResponse[0] != 0xFF)
-                            {
-                                var result = HoldingResponse.Skip(3).Take(HoldingResponse.Count() - 5).ToArray();
-                                List<int> Values = new List<int>();
-                                for (int i = 0; i < result.Length; i = i + 2)
-                                {
-                                    Values.Add(((result[i] << 8) | result[i + 1]));
-                                }
-                                var hvo = ToBinary(Values[0]);
-                                var lvo = ToBinary(Values[1]);
-                                var motor = ToBinary(Values[2]);
-
-                                Dispatcher.UIThread.Post(async () =>
-                                {
-                                    if (ContentArea.Content is Diagnostics diagnostics)
-                                    {
-                                        // Motore
-                                        foreach (var item in diagnostics.MotoreState.OfType<Grid>().ToList())
-                                        {
-                                            var stackPanel = item.Children[0] as StackPanel;
-                                            var text = stackPanel.Children[1] as TextBlock;
-                                            var border = item.Children[1] as Border;
-                                            if (motor[int.Parse(item.Tag.ToString())])
-                                            {
-
-                                                text.Text = "ON";
-                                                border.Background = Brush.Parse(diagnostics.PinkColor);
-                                                diagnostics.MotoreState.OfType<Ellipse>().ToList().Find(x => x.Tag.ToString() == item.Tag.ToString()).Fill = Brush.Parse(diagnostics.OrangeColor);
-
-                                            }
-                                            else
-                                            {
-                                                text.Text = "OFF";
-                                                border.Background = Brush.Parse(diagnostics.GrayColor);
-                                                diagnostics.MotoreState.OfType<Ellipse>().ToList().Find(x => x.Tag.ToString() == item.Tag.ToString()).Fill = Brush.Parse(diagnostics.GrayColor);
-
-
-                                            }
-                                        }
-
-                                        // HVO
-                                        foreach (var item in diagnostics.hvoOutPuts.OfType<Grid>().ToList())
-                                        {
-                                            var text = item.Children[1] as TextBlock;
-                                            var border = item.Children[2] as Border;
-                                            if (hvo[int.Parse(item.Tag.ToString())])
-                                            {
-
-                                                text.Text = "ON";
-                                                border.Background = Brush.Parse(diagnostics.PinkColor);
-                                                diagnostics.hvoOutPuts.OfType<Ellipse>().ToList().Find(x => x.Tag.ToString() == item.Tag.ToString()).Fill = Brush.Parse(diagnostics.OrangeColor);
-
-                                            }
-                                            else
-                                            {
-                                                text.Text = "OFF";
-                                                border.Background = Brush.Parse(diagnostics.GrayColor);
-                                                diagnostics.hvoOutPuts.OfType<Ellipse>().ToList().Find(x => x.Tag.ToString() == item.Tag.ToString()).Fill = Brush.Parse(diagnostics.GrayColor);
-
-
-                                            }
-                                        }
-
-                                        // LVO
-                                        foreach (var item in diagnostics.lvoOutPuts.OfType<Grid>().ToList())
-                                        {
-                                            var text = item.Children[1] as TextBlock;
-                                            var border = item.Children[2] as Border;
-                                            if (lvo[int.Parse(item.Tag.ToString())])
-                                            {
-
-                                                text.Text = "ON";
-                                                border.Background = Brush.Parse(diagnostics.PinkColor);
-                                                diagnostics.lvoOutPuts.OfType<Ellipse>().ToList().Find(x => x.Tag.ToString() == item.Tag.ToString()).Fill = Brush.Parse(diagnostics.GreenColor);
-
-                                            }
-                                            else
-                                            {
-                                                text.Text = "OFF";
-                                                border.Background = Brush.Parse(diagnostics.GrayColor);
-                                                diagnostics.lvoOutPuts.OfType<Ellipse>().ToList().Find(x => x.Tag.ToString() == item.Tag.ToString()).Fill = Brush.Parse(diagnostics.GrayColor);
-
-
-                                            }
-                                        }
-                                        foreach (var item in diagnostics.lvoOutPuts.OfType<StackPanel>().ToList())
-                                        {
-                                            var text = item.Children[1] as TextBlock;
-                                            var border = item.Children[2] as Border;
-                                            if (lvo[int.Parse(item.Tag.ToString())])
-                                            {
-
-                                                text.Text = "ON";
-                                                border.Background = Brush.Parse(diagnostics.PinkColor);
-                                                diagnostics.lvoOutPuts.OfType<Ellipse>().ToList().Find(x => x.Tag.ToString() == item.Tag.ToString()).Fill = Brush.Parse(diagnostics.GreenColor);
-
-                                            }
-                                            else
-                                            {
-                                                text.Text = "OFF";
-                                                border.Background = Brush.Parse(diagnostics.GrayColor);
-                                                diagnostics.lvoOutPuts.OfType<Ellipse>().ToList().Find(x => x.Tag.ToString() == item.Tag.ToString()).Fill = Brush.Parse(diagnostics.GrayColor);
-
-
-                                            }
-                                        }
-                                    }
-                                });
-                            }
-                            //read mot val
-
-                           var requstHolding1=await _modBusMaster.ReadInputRegisters(30007, 2);
-                            _port.Write(requstHolding1, 0, requstHolding1.Length);
-
-                           var  HoldingResponse1 = await ReadResponseAsync(9);
-                            if (HoldingResponse1.Length != 1 && HoldingResponse1[0] != 0xFF)
-                            {
-                                var result = HoldingResponse1.Skip(3).Take(HoldingResponse1.Count() - 5).ToArray();
-                                List<int> Values = new List<int>();
-                                for (int i = 0; i < result.Length; i = i + 2)
-                                {
-                                    Values.Add(((result[i] << 8) | result[i + 1]));
-                                }
-
-                                Dispatcher.UIThread.Post(async () =>
-                                {
-                                    if (ContentArea.Content is Diagnostics diagnostics)
-                                    {
-                                        diagnostics.curr1.Text = Values[0].ToString();
-                                        diagnostics.curr2.Text = Values[1].ToString();
-                                    }
-                                });
-                            }
-
+                                errors.Clear();
+                                footerMsg.Text = "Not Connected:Port Name Not Found";
+                                //Debug.WriteLine("port name not found");
+                                footerMsg.Foreground = Avalonia.Media.Brushes.DarkRed;
+                                footerMsg.IsVisible = true;
+                            });
                         }
-
-                        //Board Control
-                        //Motor
-                        if (boardIsMotorOn==1) // turn motor on
+                        else
                         {
-                            var requstFrame = await _modBusMaster.ReadHoldingRegister(40004, 1);
-
-                            _port.Write(requstFrame, 0, requstFrame.Length);
-
-                            var Response = await ReadResponseAsync(7);
-                            if (Response.Length != 1 && Response[0] != 0xFF)
+                            if (resetPort)
                             {
-                                var result = Response.Skip(3).Take(Response.Count() - 5).ToArray();
-                                List<int> Values = new List<int>();
-                                for (int i = 0; i < result.Length; i = i + 2)
+                                resetAll();
+                                if (_port != null && _port.IsOpen)
                                 {
-                                    Values.Add(((result[i] << 8) | result[i + 1]));
-                                }
-                                ushort registerValue = (ushort)(Values[0] | (1 << boardMotorBitNumber));
-
-                                requstFrame = await _modBusMaster.WriteSingleRegister(40004,
-                                    registerValue);
-                                _port.Write(requstFrame, 0, requstFrame.Length);
-                                Response = await ReadResponseAsync(7);
-                            }
-
-                           
-                            boardIsMotorOn = -1;
-                        }
-                        else if (boardIsMotorOn==0)//turn motor off
-                        {
-                            var requstFrame = await _modBusMaster.ReadHoldingRegister(40004, 1);
-
-                            _port.Write(requstFrame, 0, requstFrame.Length);
-
-                            var Response = await ReadResponseAsync(7);
-                            if (Response.Length != 1 && Response[0] != 0xFF) 
-                            {
-                                var result = Response.Skip(3).Take(Response.Count() - 5).ToArray();
-                                List<int> Values = new List<int>();
-                                for (int i = 0; i < result.Length; i = i + 2)
-                                {
-                                    Values.Add(((result[i] << 8) | result[i + 1]));
-                                }
-                                ushort registerValue = (ushort)(Values[0] & ~(1 << boardMotorBitNumber));
-
-                                requstFrame = await _modBusMaster.WriteSingleRegister(40004,
-                                    registerValue);
-                                _port.Write(requstFrame, 0, requstFrame.Length);
-                                Response = await ReadResponseAsync(7);
-                            }
-
-                           
-                             boardIsMotorOn = -1;
-
-                        }
-                        //Hvo
-                        if (boardIsHvoOn == 1) // turn motor on
-                        {
-                            var requstFrame = await _modBusMaster.ReadHoldingRegister(40002, 1);
-
-                            _port.Write(requstFrame, 0, requstFrame.Length);
-
-                            var Response = await ReadResponseAsync(7);
-                            if (Response.Length != 1 && Response[0] != 0xFF)
-                            {
-                                var result = Response.Skip(3).Take(Response.Count() - 5).ToArray();
-                                List<int> Values = new List<int>();
-                                for (int i = 0; i < result.Length; i = i + 2)
-                                {
-                                    Values.Add(((result[i] << 8) | result[i + 1]));
-                                }
-                                ushort registerValue = (ushort)(Values[0] | (1 << boardHvoBitNumber));
-
-                                requstFrame = await _modBusMaster.WriteSingleRegister(40002,
-                                    registerValue);
-                                _port.Write(requstFrame, 0, requstFrame.Length);
-                                Response = await ReadResponseAsync(7);
-                            }
-
-
-                            boardIsHvoOn = -1;
-                        }
-                        else if (boardIsHvoOn == 0)//turn motor off
-                        {
-                            var requstFrame = await _modBusMaster.ReadHoldingRegister(40002, 1);
-
-                            _port.Write(requstFrame, 0, requstFrame.Length);
-
-                            var Response = await ReadResponseAsync(7);
-                            if (Response.Length != 1 && Response[0] != 0xFF)
-                            {
-                                var result = Response.Skip(3).Take(Response.Count() - 5).ToArray();
-                                List<int> Values = new List<int>();
-                                for (int i = 0; i < result.Length; i = i + 2)
-                                {
-                                    Values.Add(((result[i] << 8) | result[i + 1]));
-                                }
-                                ushort registerValue = (ushort)(Values[0] & ~(1 << boardHvoBitNumber));
-
-                                requstFrame = await _modBusMaster.WriteSingleRegister(40002,
-                                    registerValue);
-                                _port.Write(requstFrame, 0, requstFrame.Length);
-                                Response = await ReadResponseAsync(7);
-                            }
-
-
-                            boardIsHvoOn = -1;
-
-                        }
-                        //Lvo
-                        if (boardIsLvoOn == 1) // turn motor on
-                        {
-                            var requstFrame = await _modBusMaster.ReadHoldingRegister(40003, 1);
-
-                            _port.Write(requstFrame, 0, requstFrame.Length);
-
-                            var Response = await ReadResponseAsync(7);
-                            if (Response.Length != 1 && Response[0] != 0xFF)
-                            {
-                                var result = Response.Skip(3).Take(Response.Count() - 5).ToArray();
-                                List<int> Values = new List<int>();
-                                for (int i = 0; i < result.Length; i = i + 2)
-                                {
-                                    Values.Add(((result[i] << 8) | result[i + 1]));
-                                }
-                                ushort registerValue = (ushort)(Values[0] | (1 << boardLvoBitNumber));
-
-                                requstFrame = await _modBusMaster.WriteSingleRegister(40003,
-                                    registerValue);
-                                _port.Write(requstFrame, 0, requstFrame.Length);
-                                Response = await ReadResponseAsync(7);
-                            }
-
-
-                            boardIsLvoOn = -1;
-                        }
-                        else if (boardIsLvoOn == 0)//turn motor off
-                        {
-                            var requstFrame = await _modBusMaster.ReadHoldingRegister(40003, 1);
-
-                            _port.Write(requstFrame, 0, requstFrame.Length);
-
-                            var Response = await ReadResponseAsync(7);
-                            if (Response.Length != 1 && Response[0] != 0xFF)
-                            {
-                                var result = Response.Skip(3).Take(Response.Count() - 5).ToArray();
-                                List<int> Values = new List<int>();
-                                for (int i = 0; i < result.Length; i = i + 2)
-                                {
-                                    Values.Add(((result[i] << 8) | result[i + 1]));
-                                }
-                                ushort registerValue = (ushort)(Values[0] & ~(1 << boardLvoBitNumber));
-
-                                requstFrame = await _modBusMaster.WriteSingleRegister(40003,
-                                    registerValue);
-                                _port.Write(requstFrame, 0, requstFrame.Length);
-                                Response = await ReadResponseAsync(7);
-                            }
-
-
-                            boardIsLvoOn = -1;
-
-                        }
-                        //Reset Error
-                        if (resetError) // reset error on
-                        {
-                            var requstFrame = await _modBusMaster.ReadHoldingRegister(40001, 1);
-
-                            _port.Write(requstFrame, 0, requstFrame.Length);
-
-                            var Response = await ReadResponseAsync(7);
-                            if (Response.Length != 1 && Response[0] != 0xFF)
-                            {
-                                var result = Response.Skip(3).Take(Response.Count() - 5).ToArray();
-                                List<int> Values = new List<int>();
-                                for (int i = 0; i < result.Length; i = i + 2)
-                                {
-                                    Values.Add(((result[i] << 8) | result[i + 1]));
-                                }
-                                //var error = ToBinary(Values[0]);
-                                //if (error[0])
-                                //{
-                                //    ushort registerValue = (ushort)(Values[0] & ~(1 << 0));
-                                //    requstFrame = await _modBusMaster.WriteSingleRegister(40001,
-                                //    registerValue);
-                                //    _port.Write(requstFrame, 0, requstFrame.Length);
-                                //    Response = await ReadResponseAsync(7);
-                                //}
-                                //else
-                                //{
-                                //    ushort registerValue = (ushort)(Values[0] | (1 << 0));
-                                //    requstFrame = await _modBusMaster.WriteSingleRegister(40001,
-                                //    registerValue);
-                                //    _port.Write(requstFrame, 0, requstFrame.Length);
-                                //    Response = await ReadResponseAsync(7);
-                                //}
-                                ushort registerValue = (ushort)(Values[0] | (1 << 0));
-                                requstFrame = await _modBusMaster.WriteSingleRegister(40001,
-                                registerValue);
-                                _port.Write(requstFrame, 0, requstFrame.Length);
-                                Response = await ReadResponseAsync(7);
-
-
-                            }
-
-
-                            resetError = false;
-                        }
-                        //Pre Heating
-                        if (startPreHeating == 1)
-                        {
-                            if (writingMaxTemp == 1)
-                            {
-                                tankBottom = _mapping.Find(x => x.Name == "Tank Bottom Temp");
-                                if (tankBottom!=null)
-                                {
-                                    if (tankBottom.BitNumbers.Count>0)
-                                    {
-                                        foreach (var item in tankBottom.BitNumbers)
-                                        {
-                                            byte[] requstFrame = await _modBusMaster.WriteSingleRegister(_map.getSetTempAddress(item), (ushort)_machine.TankMaxHeat);
-                                            _port.Write(requstFrame, 0, requstFrame.Length);
-                                            var response = await ReadResponseAsync(8);
-                                            if (response.Length == 1 && response[0]==0xff)
-                                            {
-                                                MessageBox.Show(this, "time out or wrong response", "warnning");
-                                            }
-                                        }
-
-                                    }
-                                    
-                                 
-                                }
-                               
-                                fountain = _mapping.Find(x => x.Name == "Fountain Temp");
-                                if (fountain!=null)
-                                {
-                                    if (fountain.BitNumbers.Count>0)
-                                    {
-                                        foreach (var item in fountain.BitNumbers)
-                                        {
-                                            byte[] requstFrame = await _modBusMaster.WriteSingleRegister(_map.getSetTempAddress(item), (ushort)_machine.PumbMaxHeat);
-                                            _port.Write(requstFrame, 0, requstFrame.Length);
-
-                                            var response = await ReadResponseAsync(8);
-                                            if (response.Length == 1 && response[0] == 0xff)
-                                            {
-                                                MessageBox.Show(this, "time out or wrong response", "warnning");
-                                            }
-                                        }
-                                    }
-                                   
+                                    _port.Close();
 
                                 }
-                             
-                                if (tankBottom?.BitNumbers.Count>0||fountain?.BitNumbers.Count>0)
+                                _port = null;
+                                if (ConnectToSerialPort())
                                 {
                                     Dispatcher.UIThread.Post(() =>
                                     {
-                                        if (ContentArea.Content is Settings result)
-                                        {
-                                            result.recipeSettings.IsEnabled = false;
-                                            isFlashPreHeating = true;
-                                            footerMsg.Text = "Pre-Heating Active";
-                                        }
+                                        footerMsg.Text = "Connected";
+                                        footerMsg.IsVisible = true;
+
                                     });
-                                }
-                                
-
-                                writingMaxTemp = -1;
-                            }
-                            if (isFlashPreHeating)
-                            {
-                                Dispatcher.UIThread.Post(() =>
-                                {
-                                    if (PreHeatingBtn.Foreground == Brushes.White)
-                                    {
-                                        PreHeatingBtn.Foreground = Brush.Parse("#d45500");
-                                    }
-                                    else
-                                    {
-                                        PreHeatingBtn.Foreground = Brushes.White;
-                                    }
-
-                                });
-                            }
-
-
-                        }
-                        if (startPreHeating == 0)
-                        {
-                            if (writingMaxTemp == 0)
-                            {
-                                tankBottom = _mapping.Find(x => x.Name == "Tank Bottom Temp");
-                                if (tankBottom != null)
-                                {
-                                    if (tankBottom.BitNumbers.Count > 0)
-                                    {
-                                        foreach (var item in tankBottom.BitNumbers)
-                                        {
-                                            byte[] requstFrame = await _modBusMaster.WriteSingleRegister(_map.getSetTempAddress(item),0);
-                                            _port.Write(requstFrame, 0, requstFrame.Length);
-                                            var response = await ReadResponseAsync(8);
-                                            if (response.Length == 1 && response[0] == 0xff)
-                                            {
-                                                MessageBox.Show(this, "time out or wrong response", "warnning");
-                                            }
-                                        }
-
-                                    }
-                                 
-                                }
-                            
-                                fountain = _mapping.Find(x => x.Name == "Fountain Temp");
-                                if (fountain != null)
-                                {
-                                    if (fountain.BitNumbers.Count > 0)
-                                    {
-                                        foreach (var item in fountain.BitNumbers)
-                                        {
-                                            byte[] requstFrame = await _modBusMaster.WriteSingleRegister(_map.getSetTempAddress(item), 0);
-                                            _port.Write(requstFrame, 0, requstFrame.Length);
-
-                                            var response = await ReadResponseAsync(8);
-                                            if (response.Length == 1 && response[0] == 0xff)
-                                            {
-                                                MessageBox.Show(this, "time out or wrong response", "warnning");
-                                            }
-                                        }
-                                    }
-                               
-
-                                }
-                             
-                                if (tankBottom?.BitNumbers.Count > 0 || fountain?.BitNumbers.Count > 0)
-                                {
-                                    Dispatcher.UIThread.Post(() =>
-                                    {
-                                        if (ContentArea.Content is Settings result)
-                                        {
-                                            result.recipeSettings.IsEnabled = true;
-                                            footerMsg.Text = "Pre-Heating Stopped";
-                                        }
-                                    });
-                                }
-
-
-                                writingMaxTemp = -1;
-                            }
-                            if (!isFlashPreHeating)
-                            {
-                                Dispatcher.UIThread.Post(() =>
-                                {
-                                    PreHeatingBtn.Foreground = Brushes.White;
-                                });
-                            }
-                        }
-                        //Mixer Motor
-                        if (checkMixerTMT_PMT)
-                        {
-                            Dispatcher.UIThread.Post(() =>
-                            {
-                                if (comTankTemp >= _machine.TankMaxHeat && comFountainTemp >= _machine.PumbMaxHeat)
-                                {
-                                    if (startMixerMotor != 1)
-                                    {
-                                        if (setMixerTimerOnce)
-                                        {
-                                            mixerTimer = new Timer(MixerTimer, null, 0, 1000);
-                                            setMixerTimerOnce = false;
-                                        }
-                                    }
-
 
                                 }
                                 else
                                 {
-                                    if (startMixerMotor != 0)
-                                    {
-                                        sendComMixerMotor = 0;
-
-                                    }
-                                    startMixerMotorFlashing = 1;
-                                }
-                            });
-                        }
-                        if (!checkMixerTMT_PMT)
-                        {
-                            if (sendComMixerMotor == 0 && startMixerMotorFlashing == 0)
-                            {
-                                startMixerMotor = -1;
-                                var mixer =_mapping.Find(x => x.Name.ToLower() == "Mixer".ToLower());
-                                if (mixer!=null)
-                                {
-                                    if (mixer.BitNumbers.Count>0)
-                                    {
-                                        //turn the motor off and make the button stable
-                                        byte[] requstFrame = await _modBusMaster.ReadHoldingRegister(ushort.Parse(mixer.Address), 1);
-                                        _port.Write(requstFrame, 0, requstFrame.Length);
-                                        var response = await ReadResponseAsync(7);
-                                        if (response.Length == 1 && response[0] == 0xff)
-                                        {
-                                            MessageBox.Show(this, "time out or wrong response", "warnning");
-                                            sendComMixerMotor = -1;
-                                            startMixerMotorFlashing = -1;
-                                            break;
-                                        }
-                                    
-
-                                        ushort registerValue = (ushort)((response[3] << 8) | response[4]);
-
-                                        foreach (var bit in mixer.BitNumbers)
-                                        {
-
-                                            registerValue &= (ushort)~(1 << bit);
-                                        }
-
-                                        requstFrame = await _modBusMaster.WriteSingleRegister(ushort.Parse(mixer
-                                            .Address),
-                                            registerValue);
-                                        _port.Write(requstFrame, 0, requstFrame.Length);
-                                         response = await ReadResponseAsync(8);
-                                        if (response.Length == 1 && response[0] == 0xff)
-                                        {
-                                            MessageBox.Show(this, "time out or wrong response", "warnning");
-                                            sendComMixerMotor = -1;
-                                            startMixerMotorFlashing = -1;
-                                            break;
-                                        }
-                                    
-
-                                        Dispatcher.UIThread.Post(() =>
-                                        {
-                                            if (ContentArea.Content is Settings result)
-                                            {
-                                                var motorLable = result.MixerSP.Children[1] as Avalonia.Controls.Label;
-                                                var motorRectangel = result.MixerSP.Children[2] as
-                                                Avalonia.Controls.Shapes.Rectangle;
-                                                motorLable.Content = "OFF";
-                                                motorLable.Foreground = Brush.Parse("#ff231f20");
-                                                motorRectangel.Fill = Brush.Parse(PassiveColor);
-                                                footerMsg.Text = "Mixer is OFF";
-                                            }
-
-
-                                        });
-                                        sendComMixerMotor = -1;
-                                        startMixerMotorFlashing = -1;
-                                    }
-                                }
-                               
-                            }
-                        }
-                        if (startMixerMotorFlashing == 1)
-                        {
-                            if (sendComMixerMotor == 0)
-                            {
-                                //turn the motor off 
-
-                                startMixerMotor = 0;
-
-                                var mixer = _mapping.Find(x => x.Name.ToLower() == "Mixer".ToLower());
-                                if (mixer != null)
-                                {
-                                    if (mixer.BitNumbers.Count > 0)
-                                    {
-                                        //turn the motor off and make the button stable
-                                        byte[] requstFrame = await _modBusMaster.ReadHoldingRegister(ushort.Parse(mixer.Address), 1);
-                                        _port.Write(requstFrame, 0, requstFrame.Length);
-
-                                        var response = await ReadResponseAsync(7);
-                                        if (response.Length == 1 && response[0] == 0xff)
-                                        {
-                                            MessageBox.Show(this, "time out or wrong response", "warnning");
-                                            sendComMixerMotor = -1;
-
-                                            break;
-                                        }
-
-                                        ushort registerValue = (ushort)((response[3] << 8) | response[4]);
-
-                                        foreach (var bit in mixer.BitNumbers)
-                                        {
-
-                                            registerValue &= (ushort)~(1 << bit);
-                                        }
-
-                                        requstFrame = await _modBusMaster.WriteSingleRegister(ushort.Parse(mixer
-                                            .Address),
-                                            registerValue);
-                                        _port.Write(requstFrame, 0, requstFrame.Length);
-                                         response = await ReadResponseAsync(8);
-                                        if (response.Length == 1 && response[0] == 0xff)
-                                        {
-                                            MessageBox.Show(this, "time out or wrong response", "warnning");
-                                            sendComMixerMotor = -1;
-
-                                            break;
-                                        }
-
-                                        Dispatcher.UIThread.Post(() =>
-                                        {
-                                            footerMsg.Text = "waiting for target temperature";
-                                        });
-                                        sendComMixerMotor = -1;
-                                    }
-                                }
-                            }
-                            Dispatcher.UIThread.Post(() =>
-                            {
-                                if (ContentArea.Content is Settings result)
-                                {
-                                    var motorLable = result.MixerSP.Children[1] as Avalonia.Controls.Label;
-                                    var motorRectangel = result.MixerSP.Children[2] as Avalonia.Controls.Shapes.Rectangle;
-                                    if (motorLable.Foreground.ToString() == "#ff231f20")
-                                    {
-                                        motorLable.Foreground = Brush.Parse("#F9F9F9");
-                                        motorRectangel.Fill = Brush.Parse("#F9F9F9");
-                                    }
-                                    else
-                                    {
-                                        motorLable.Foreground = Brush.Parse("#ff231f20");
-                                        motorRectangel.Fill = Brush.Parse(PassiveColor);
-
-
-                                    }
-                                }
-
-
-                            });
-                        }
-                        if (startMixerMotorFlashing == 0 && sendComMixerMotor == 1)
-                        {
-                            startMixerMotor = 1;
-                            //turn the motor on and make the button stable
-                            var mixer=_mapping.Find(x => x.Name.ToLower() == "Mixer".ToLower());
-                            if (mixer!=null)
-                            {
-                                if (mixer.BitNumbers.Count>0)
-                                {
-                                    byte[] requstFrame = await _modBusMaster.ReadHoldingRegister(ushort.Parse(mixer.Address), 1);
-                                    _port.Write(requstFrame, 0, requstFrame.Length);
-
-                                   var response = await ReadResponseAsync(7);
-                                    if (response.Length == 1 && response[0] == 0xff)
-                                    {
-                                        MessageBox.Show(this, "time out or wrong response", "warnning");
-                                        startMixerMotorFlashing = -1;
-                                        sendComMixerMotor = -1;
-
-                                        break;
-                                    }
-
-                                    ushort registerValue = (ushort)((response[3] << 8) | response[4]);
-                                    foreach (var bit in mixer.BitNumbers)
-                                    {
-
-                                        registerValue |= (ushort)(1 << bit);
-                                    }
-
-                                    requstFrame = await _modBusMaster.WriteSingleRegister(ushort.Parse(mixer
-                                        .Address),
-                                        registerValue);
-                                    _port.Write(requstFrame, 0, requstFrame.Length);
-                                     response = await ReadResponseAsync(8);
-                                    if (response.Length == 1 && response[0] == 0xff)
-                                    {
-                                        MessageBox.Show(this, "time out or wrong response", "warnning");
-                                        startMixerMotorFlashing = -1;
-                                        sendComMixerMotor = -1;
-
-                                        break;
-                                    }
                                     Dispatcher.UIThread.Post(() =>
                                     {
-                                        if (ContentArea.Content is Settings result)
-                                        {
-                                            var motorLable = result.MixerSP.Children[1] as Avalonia.Controls.Label;
-                                            var motorRectangel = result.MixerSP.Children[2] as
-                                            Avalonia.Controls.Shapes.Rectangle;
-                                            motorLable.Content = "ON";
-                                            motorLable.Foreground = Brush.Parse("#ff231f20");
-                                            motorRectangel.Fill = Brush.Parse(ActiveColor);
-                                            footerMsg.Text = "Temperature is OK,Mixer is on";
-                                            if (comTankTemp < result._recipeTable.PouringGoal ||
-                                                    comFountainTemp < result._recipeTable.PouringGoal)
-                                            {
-                                                mixerSeconds = 0;
-                                                //checkTMT_PMT = true;
-                                                setMixerTimerOnce = true;
+                                        errors.Clear();
+                                        footerMsg.Text = "Not Connected";
+                                        footerMsg.IsVisible = true;
+                                    });
+                                }
+                                resetPort = false;
+                            }
+                            if (_port == null)
+                            {
+                                // Connect to the found device
+                                if (!ConnectToSerialPort())
+                                {
 
-                                            }
-                                            else
-                                            {
-                                                //checkTMT_PMT = true;
-                                                setMixerTimerOnce = true;
-
-                                            }
-
-                                        }
+                                    Dispatcher.UIThread.Post(() =>
+                                    {
+                                        errors.Clear();
+                                        footerMsg.Text = "Not Connected";
 
                                     });
-                                    startMixerMotorFlashing = -1;
-                                    sendComMixerMotor = -1;
-
-                                }
-                            }
-                      
-                 
-                        }
-
-                        //Fountain Motor
-                        if (checkFountainTMT_PMT)
-                        {
-                            Dispatcher.UIThread.Post(() =>
-                            {
-                                if (comTankTemp >= _machine.TankMaxHeat && comFountainTemp >= _machine.PumbMaxHeat)
-                                {
-                                    if (startFountainMotor != 1)
-                                    {
-                                        if (setFountainTimerOnce)
-                                        {
-                                            fountainTimer = new Timer(FountainTimer, null, 0, 1000);
-                                            setFountainTimerOnce = false;
-                                        }
-                                    }
-
-
                                 }
                                 else
                                 {
-                                    if (startFountainMotor != 0)
+                                    Dispatcher.UIThread.Post(() =>
                                     {
-                                        sendComFountainMotor = 0;
+                                        footerMsg.Text = "Connected";
 
-                                    }
-                                    startFountainMotorFlashing = 1;
+                                    });
                                 }
-                            });
-                        }
-                        if (!checkFountainTMT_PMT)
-                        {
-                            if (sendComFountainMotor == 0 && startFountainMotorFlashing == 0)
+                            }
+                            else
                             {
-                                startFountainMotor = 0;
-                                var fount = _mapping.Find(x => x.Name.ToLower() == "Pump".ToLower());
-                                if (fount!=null)
+                                try
                                 {
-                                    if (fount.BitNumbers.Count>0)
-                                    {
-                                        //turn the motor off and make the button stable
-                                        byte[] requstFrame = await _modBusMaster.ReadHoldingRegister(ushort.Parse(fount.Address), 1);
-                                        _port.Write(requstFrame, 0, requstFrame.Length);
-                                        var response = await ReadResponseAsync(7);
-                                        if (response.Length == 1 && response[0] == 0xff)
-                                        {
-                                            MessageBox.Show(this, "time out or wrong response", "warnning");
 
-                                            sendComFountainMotor = -1;
-                                            startFountainMotorFlashing = -1;
-                                            break;
+                                    if (!_port.IsOpen)
+                                    {
+                                        _port.Open();
+                                    }
+
+                                    if (sendConfig)
+                                    {
+
+                                        values.Clear();
+                                        _configrations = _config.ReadConfigrations();
+                                        foreach (var item in _configrations)
+                                        {
+                                            values.Add(item.Max);
+                                            values.Add(item.Min);
+                                            values.Add(ConvertToDecimal(item.H_out.ToList()));
+                                            values.Add(ConvertToDecimal(item.C_out.ToList()));
+                                            values.Add(item.kp);
+                                            values.Add(item.ki);
+                                            values.Add(item.kd);
+                                            values.Add(item.kl);
                                         }
+                                        _port.DiscardInBuffer();
+                                        _port.DiscardOutBuffer();
+                                        byte[] requstConfig = await _modBusMaster.WriteMultipleRegisters(11, values.ToArray());
+                                        await _keepSendingLock.WaitAsync();
+                                        try
+                                        {
+                                            var response = await keepSending(requstConfig, 8);
+                                            if (response.Length != 1 && response[0] != 0xFF)
+                                            {
+
+                                                //sent correctly
+                                            }
+                                            // handle response
+                                        }
+                                        finally
+                                        {
+                                            _keepSendingLock.Release();
+                                        }
+                                       
                                         
+                                        sendConfig = false;
+                                    }
+                                    if (restBoard)
+                                    {
+                                        byte[] resetReuest = await _modBusMaster.WriteMultipleRegisters(1, [0, 0, 0, 0, 0, 0, 0]);
+                                        var response = await keepSending(resetReuest, 8);
+                                        restBoard = false;
+                                    }
+                                    List<int> inputValues = new List<int>();
+                                    List<int> holdingValues = new List<int>();
 
-                                        ushort registerValue = (ushort)((response[3] << 8) | response[4]);
-
-                                        foreach (var bit in fount.BitNumbers)
+                                    if (isReadingTemp)
+                                    {
+                                        if (!_port.IsOpen)
                                         {
+                                            _port.Open();
+                                        }
+                                        // reading inputes
 
-                                            registerValue &= (ushort)~(1 << bit);
+                                        var requstReadingInputs = await _modBusMaster.ReadInputRegisters(0, 18);
+                                        byte[] inputesResponse = new byte[] { 0xFF };
+                                        await _keepSendingLock.WaitAsync();
+                                        try
+                                        {
+                                            inputesResponse = await keepSending(requstReadingInputs, 41);
+
+                                            // handle response
+                                        }
+                                        finally
+                                        {
+                                            _keepSendingLock.Release();
                                         }
 
-                                        requstFrame = await _modBusMaster.WriteSingleRegister(ushort.Parse(fount.Address),
-                                            registerValue);
-                                        _port.Write(requstFrame, 0, requstFrame.Length);
-                                         response = await ReadResponseAsync(8);
-                                        if (response.Length == 1 && response[0] == 0xff)
+                                        if (inputesResponse.Length != 1 && inputesResponse[0] != 0xFF)
                                         {
-                                            MessageBox.Show(this, "time out or wrong response", "warnning");
-
-                                            sendComFountainMotor = -1;
-                                            startFountainMotorFlashing = -1;
-                                            break;
-                                        }
-                                        Dispatcher.UIThread.Post(() =>
-                                        {
-                                            if (ContentArea.Content is Settings result)
+                                            var result = inputesResponse.Skip(3).Take(inputesResponse.Count() - 5).ToArray();
+                                            for (int i = 0; i < result.Length; i = i + 2)
                                             {
-                                                var fountainLable = result.FountainSP.Children[1] as Avalonia.Controls.Label;
-                                                var fontainRectangel = result.FountainSP.Children[2] as
-                                                Avalonia.Controls.Shapes.Rectangle;
-                                                fountainLable.Content = "OFF";
-                                                fountainLable.Foreground = Brush.Parse("#ff231f20");
-                                                fontainRectangel.Fill = Brush.Parse(PassiveColor);
-                                                footerMsg.Text = "Fountain is OFF";
+                                                inputValues.Add(((result[i] << 8) | result[i + 1]));
                                             }
+                                            var brdFlags = ToBinary(inputValues[0]);
+                                            var inputes = ToBinary(inputValues[1]);
 
-
-                                        });
-                                        sendComFountainMotor = -1;
-                                        startFountainMotorFlashing = -1;
-                                    }
-                                }
-                               
-                            }
-                        }
-                        if (startFountainMotorFlashing == 1)
-                        {
-                            if (sendComFountainMotor == 0)
-                            {
-                                startFountainMotor = 0;
-
-                                //turn the motor off 
-                                var fount = _mapping.Find(x => x.Name.ToLower() == "Pump".ToLower());
-                                if (fount!=null)
-                                {
-                                    if (fount.BitNumbers.Count>0)
-                                    {
-                                        byte[] requstFrame = await _modBusMaster.ReadHoldingRegister(ushort.Parse(fount.Address), 1);
-                                        _port.Write(requstFrame, 0, requstFrame.Length);
-
-                                       var response = await ReadResponseAsync(7);
-                                        if (response.Length == 1 && response[0] == 0xff)
-                                        {
-                                            MessageBox.Show(this, "time out or wrong response", "warnning");
-
-                                            sendComFountainMotor = -1;
-
-                                            break;
-                                        }
-
-                                        ushort registerValue = (ushort)((response[3] << 8) | response[4]);
-
-                                        foreach (var bit in fount.BitNumbers)
-                                        {
-
-                                            registerValue &= (ushort)~(1 << bit);
-                                        }
-
-                                        requstFrame = await _modBusMaster.WriteSingleRegister(ushort.Parse(fount.Address),
-                                            registerValue);
-                                        _port.Write(requstFrame, 0, requstFrame.Length);
-                                        response = await ReadResponseAsync(8);
-                                        if (response.Length == 1 && response[0] == 0xff)
-                                        {
-                                            MessageBox.Show(this, "time out or wrong response", "warnning");
-
-                                            sendComFountainMotor = -1;
-
-                                            break;
-                                        }
-                                        Dispatcher.UIThread.Post(() =>
-                                        {
-                                            footerMsg.Text = "waiting for target temperature";
-                                        });
-                                        //checkTMT_PMT = true;
-                                        sendComFountainMotor = -1;
-                                    }
-                                }
-                               
-                            }
-                            Dispatcher.UIThread.Post(() =>
-                            {
-                                if (ContentArea.Content is Settings result)
-                                {
-                                    var fountainLable = result.FountainSP.Children[1] as Avalonia.Controls.Label;
-                                    var fountainRectangel = result.FountainSP.Children[2] as Avalonia.Controls.Shapes.Rectangle;
-                                    if (fountainLable.Foreground.ToString() == "#ff231f20")
-                                    {
-                                        fountainLable.Foreground = Brush.Parse("#F9F9F9");
-                                        fountainRectangel.Fill = Brush.Parse("#F9F9F9");
-                                    }
-                                    else
-                                    {
-                                        fountainLable.Foreground = Brush.Parse("#ff231f20");
-                                        fountainRectangel.Fill = Brush.Parse(PassiveColor);
-
-
-                                    }
-                                }
-
-
-                            });
-                        }
-                        if (startFountainMotorFlashing == 0 && sendComFountainMotor == 1)
-                        {
-                            startFountainMotor = 1;
-                            //turn the motor on and make the button stable
-                            var fount = _mapping.Find(x => x.Name.ToLower() == "Pump".ToLower());
-                            if (fount!=null)
-                            {
-                                if (fount.BitNumbers.Count>0)
-                                {
-                                    byte[] requstFrame = await _modBusMaster.ReadHoldingRegister(ushort.Parse(fount.Address), 1);
-                                    _port.Write(requstFrame, 0, requstFrame.Length);
-
-                                    var response = await ReadResponseAsync(7);
-                                    if (response.Length == 1 && response[0] == 0xff)
-                                    {
-                                        MessageBox.Show(this, "time out or wrong response", "warnning");
-
-                                        startFountainMotorFlashing = -1;
-                                        sendComFountainMotor = -1;
-
-                                        break;
-                                    }
-
-                                    ushort registerValue = (ushort)((response[3] << 8) | response[4]);
-                                    foreach (var bit in fount.BitNumbers)
-                                    {
-
-                                        registerValue |= (ushort)(1 << bit);
-                                    }
-
-                                    requstFrame = await _modBusMaster.WriteSingleRegister(ushort.Parse(fount.Address),
-                                        registerValue);
-                                    _port.Write(requstFrame, 0, requstFrame.Length);
-                                     response = await ReadResponseAsync(8);
-                                    if (response.Length == 1 && response[0] == 0xff)
-                                    {
-                                        MessageBox.Show(this, "time out or wrong response", "warnning");
-
-                                        startFountainMotorFlashing = -1;
-                                        sendComFountainMotor = -1;
-
-                                        break;
-                                    }
-                                    Dispatcher.UIThread.Post(() =>
-                                    {
-                                        if (ContentArea.Content is Settings result)
-                                        {
-                                            var fountainLable = result.FountainSP.Children[1] as Avalonia.Controls.Label;
-                                            var fountainRectangel = result.FountainSP.Children[2] as
-                                            Avalonia.Controls.Shapes.Rectangle;
-                                            fountainLable.Content = "ON";
-                                            fountainLable.Foreground = Brush.Parse("#ff231f20");
-                                            fountainRectangel.Fill = Brush.Parse(ActiveColor);
-                                            footerMsg.Text = "Temperature is OK,Fountain is on";
-                                            if (comTankTemp < result._recipeTable.PouringGoal ||
-                                                    comFountainTemp < result._recipeTable.PouringGoal)
+                                            //                   Errors
+                                            try
                                             {
-                                                fountainSeconds = 0;
-                                                setFountainTimerOnce = true;
-
-                                            }
-                                            else
-                                            {
-                                                setFountainTimerOnce = true;
-
-                                            }
-
-                                        }
-
-                                    });
-                                    startFountainMotorFlashing = -1;
-                                    sendComFountainMotor = -1;
-                                }
-                            }
-                       
-                        }
-
-                        if (moldHeaterMotor == 0) // off MOLD HEATER
-                        {
-                            var moldHeater = _mapping.Find(x => x.Name == "Mold Heater");
-                            if (moldHeater != null) 
-                            {
-                                if (moldHeater.BitNumbers.Count>0)
-                                {
-                                    byte[] requstFrame = await _modBusMaster.ReadHoldingRegister(ushort.Parse(moldHeater.Address), 1);
-                                    _port.Write(requstFrame, 0, requstFrame.Length);
-
-                                   var response = await ReadResponseAsync(7);
-                                    if (response.Length == 1 && response[0] == 0xff)
-                                    {
-                                        MessageBox.Show(this, "time out or wrong response", "warnning");
-
-                                        moldHeaterMotor = -1;
-
-
-                                        break;
-                                    }
-
-                                    ushort registerValue = (ushort)((response[3] << 8) | response[4]);
-
-                                    foreach (var bit in moldHeater.BitNumbers)
-                                    {
-
-                                        registerValue &= (ushort)~(1 << bit);
-                                    }
-
-                                    requstFrame = await _modBusMaster.WriteSingleRegister(ushort.Parse(moldHeater.Address),
-                                        registerValue);
-                                    _port.Write(requstFrame, 0, requstFrame.Length);
-                                    response = await ReadResponseAsync(8);
-                                    if (response.Length == 1 && response[0] == 0xff)
-                                    {
-                                        MessageBox.Show(this, "time out or wrong response", "warnning");
-
-                                        moldHeaterMotor = -1;
-
-
-                                        break;
-                                    }
-                                    Dispatcher.UIThread.Post(() =>
-                                    {
-                                        if (ContentArea.Content is Settings result)
-                                        {
-                                            var StackPanel = result.moldHeaterBtn.Content as StackPanel;
-                                            var Label = StackPanel.Children;
-                                            var underLine = Label[2] as Avalonia.Controls.Shapes.Rectangle;
-                                            var targetLable = Label[1] as Label;
-                                            targetLable.Content = "OFF";
-                                            underLine.Fill = Brush.Parse("#666666");
-                                        }
-                                    });
-                                }
-                                else
-                                {
-                                    Dispatcher.UIThread.Post(() =>
-                                    {
-                                        footerMsg.Text = "Contact Admin";
-                                    });
-                                }
-                            }
-                            else
-                            {
-                                Dispatcher.UIThread.Post(() =>
-                                {
-                                    footerMsg.Text = "Contact Programming Team";
-                                });
-                            }
-
-
-                            moldHeaterMotor = -1;
-                        }
-                        else if (moldHeaterMotor == 1) // on MOLD HEATER
-                        {
-                            var moldHeater = _mapping.Find(x => x.Name == "Mold Heater");
-                            if (moldHeater!=null)
-                            {
-                                if (moldHeater.BitNumbers.Count>0)
-                                {
-                                    byte[] requstFrame = await _modBusMaster.ReadHoldingRegister(ushort.Parse(moldHeater.Address), 1);
-                                    _port.Write(requstFrame, 0, requstFrame.Length);
-
-                                    var response = await ReadResponseAsync(7);
-                                    if (response.Length == 1 && response[0] == 0xff)
-                                    {
-                                        MessageBox.Show(this, "time out or wrong response", "warnning");
-
-                                        moldHeaterMotor = -1;
-
-
-                                        break;
-                                    }
-                                    ushort registerValue = (ushort)((response[3] << 8) | response[4]);
-                                    foreach (var bit in moldHeater.BitNumbers)
-                                    {
-
-                                        registerValue |= (ushort)(1 << bit);
-                                    }
-
-                                    requstFrame = await _modBusMaster.WriteSingleRegister(ushort.Parse(moldHeater.Address),
-                                        registerValue);
-                                    _port.Write(requstFrame, 0, requstFrame.Length);
-                                     response = await ReadResponseAsync(8);
-                                    if (response.Length == 1 && response[0] == 0xff)
-                                    {
-                                        MessageBox.Show(this, "time out or wrong response", "warnning");
-
-                                        moldHeaterMotor = -1;
-                                        break;
-                                    }
-                                    Dispatcher.UIThread.Post(() =>
-                                    {
-                                        if (ContentArea.Content is Settings result)
-                                        {
-                                            var StackPanel = result.moldHeaterBtn.Content as StackPanel;
-                                            var Label = StackPanel.Children;
-                                            var underLine = Label[2] as Avalonia.Controls.Shapes.Rectangle;
-                                            var targetLable = Label[1] as Label;
-                                            targetLable.Content = "ON";
-                                            underLine.Fill = Brush.Parse("#A4275D");
-                                        }
-                                    });
-                                }
-                                else
-                                {
-                                    Dispatcher.UIThread.Post(() =>
-                                    {
-                                        footerMsg.Text = "Contact Admin";
-                                    });
-                                }
-                            }
-                            else
-                            {
-                                Dispatcher.UIThread.Post(() =>
-                                {
-                                    footerMsg.Text = "Contact Programming Team";
-                                });
-                            }
-
-
-
-
-                            moldHeaterMotor = -1;
-                        }
-                        if (vibrationMotor == 0) // off VIBRATION
-                        {
-                            var vibrator = _mapping.Find(x => x.Name == "Vibrator");
-
-                            if (vibrator != null)
-                            {
-                                if (vibrator.BitNumbers.Count>0)
-                                {
-                                    byte[] requstFrame = await _modBusMaster.ReadHoldingRegister(ushort.Parse(vibrator.Address), 1);
-                                    _port.Write(requstFrame, 0, requstFrame.Length);
-
-                                   var response = await ReadResponseAsync(7);
-                                    if (response.Length == 1 && response[0] == 0xff)
-                                    {
-                                        MessageBox.Show(this, "time out or wrong response", "warnning");
-
-                                        vibrationMotor = -1;
-
-                                        break;
-                                    }
-
-                                    ushort registerValue = (ushort)((response[3] << 8) | response[4]);
-
-                                    foreach (var bit in vibrator.BitNumbers)
-                                    {
-
-                                        registerValue &= (ushort)~(1 << bit);
-                                    }
-
-                                    requstFrame = await _modBusMaster.WriteSingleRegister(ushort.Parse(vibrator.Address),
-                                        registerValue);
-                                    _port.Write(requstFrame, 0, requstFrame.Length);
-                                     response = await ReadResponseAsync(8);
-                                    if (response.Length == 1 && response[0] == 0xff)
-                                    {
-                                        MessageBox.Show(this, "time out or wrong response", "warnning");
-
-                                        vibrationMotor = -1;
-
-                                        break;
-                                    }
-
-                                    Dispatcher.UIThread.Post(() =>
-                                    {
-                                        if (ContentArea.Content is Settings result)
-                                        {
-                                            var StackPanel = result.vibrationBtn.Content as StackPanel;
-                                            var Label = StackPanel.Children;
-                                            var underLine = Label[2] as Avalonia.Controls.Shapes.Rectangle;
-                                            var targetLable = Label[1] as Label;
-                                            targetLable.Content = "OFF";
-                                            underLine.Fill = Brush.Parse("#666666");
-                                        }
-                                    });
-                                }
-                                else
-                                {
-                                    Dispatcher.UIThread.Post(() =>
-                                    {
-                                        footerMsg.Text = "Contact Admin";
-                                    });
-                                }
-
-
-                            }
-                            else
-                            {
-                                Dispatcher.UIThread.Post(() =>
-                                {
-                                    footerMsg.Text = "Contact Programming Team";
-                                });
-                            }
-
-                            vibrationMotor = -1;
-                        }
-                        else if (vibrationMotor == 1) // on VIBRATION
-                        {
-                            var vibrator = _mapping.Find(x => x.Name == "Vibrator");
-
-                            if (vibrator != null)
-                            {
-                                if (vibrator.BitNumbers.Count>0)
-                                {
-                                    byte[] requstFrame = await _modBusMaster.ReadHoldingRegister(ushort.Parse(vibrator.Address), 1);
-                                    _port.Write(requstFrame, 0, requstFrame.Length);
-
-                                    var response = await ReadResponseAsync(7);
-                                    if (response.Length == 1 && response[0] == 0xff)
-                                    {
-                                        MessageBox.Show(this, "time out or wrong response", "warnning");
-
-                                        vibrationMotor = -1;
-
-                                        break;
-                                    }
-                                    ushort registerValue = (ushort)((response[3] << 8) | response[4]);
-                                    foreach (var bit in vibrator.BitNumbers)
-                                    {
-
-                                        registerValue |= (ushort) (1 << bit);
-                                    }
-
-                                    requstFrame = await _modBusMaster.WriteSingleRegister(ushort.Parse(vibrator.Address),
-                                        registerValue);
-                                    _port.Write(requstFrame, 0, requstFrame.Length);
-                                     response = await ReadResponseAsync(8);
-                                    if (response.Length == 1 && response[0] == 0xff)
-                                    {
-                                        MessageBox.Show(this, "time out or wrong response", "warnning");
-
-                                        vibrationMotor = -1;
-
-                                        break;
-                                    }
-
-                                    Dispatcher.UIThread.Post(() =>
-                                    {
-                                        if (ContentArea.Content is Settings result)
-                                        {
-                                            var StackPanel = result.vibrationBtn.Content as StackPanel;
-                                            var Label = StackPanel.Children;
-                                            var underLine = Label[2] as Avalonia.Controls.Shapes.Rectangle;
-                                            var targetLable = Label[1] as Label;
-                                            targetLable.Content = "ON";
-                                            underLine.Fill = Brush.Parse("#A4275D");
-                                        }
-                                    });
-
-                                }
-                                else
-                                {
-                                    Dispatcher.UIThread.Post(() => 
-                                    {
-                                        footerMsg.Text = "Contact Admin";
-                                    });
-                                }
-
-
-
-
-
-                            }
-                            else
-                            {
-                                Dispatcher.UIThread.Post(() =>
-                                {
-                                    footerMsg.Text = "Contact Programming Team";
-                                });
-                            }
-
-                            vibrationMotor = -1;
-                        }
-                        if (vibHeaterMotor == 0) // off VIB. HEATER
-                        {
-                            var vibHeater = _mapping.Find(x => x.Name == "Vibrator Heater");
-                            if (vibHeater!=null)
-                            {
-                                if (vibHeater.BitNumbers.Count>0)
-                                {
-                                    byte[] requstFrame = await _modBusMaster.ReadHoldingRegister(ushort.Parse(vibHeater.Address), 1);
-                                    _port.Write(requstFrame, 0, requstFrame.Length);
-
-                                   var response = await ReadResponseAsync(7);
-                                    if (response.Length == 1 && response[0] == 0xff)
-                                    {
-                                        MessageBox.Show(this, "time out or wrong response", "warnning");
-
-                                        vibHeaterMotor = -1;
-
-
-                                        break;
-                                    }
-
-                                    ushort registerValue = (ushort)((response[3] << 8) | response[4]);
-
-                                    foreach (var bit in vibHeater.BitNumbers)
-                                    {
-
-                                        registerValue &= (ushort)~(1 << bit);
-                                    }
-                                    requstFrame = await _modBusMaster.WriteSingleRegister(ushort.Parse(vibHeater.Address),
-                                        registerValue);
-                                    _port.Write(requstFrame, 0, requstFrame.Length);
-                                    response = await ReadResponseAsync(8);
-                                    if (response.Length == 1 && response[0] == 0xff)
-                                    {
-                                        MessageBox.Show(this, "time out or wrong response", "warnning");
-
-                                        vibHeaterMotor = -1;
-
-
-                                        break;
-                                    }
-                                    Dispatcher.UIThread.Post(() =>
-                                    {
-                                        if (ContentArea.Content is Settings result)
-                                        {
-                                            var StackPanel = result.vibHeaterBtn.Content as StackPanel;
-                                            var Label = StackPanel.Children;
-                                            var underLine = Label[2] as Avalonia.Controls.Shapes.Rectangle;
-                                            var targetLable = Label[1] as Label;
-                                            targetLable.Content = "OFF";
-                                            underLine.Fill = Brush.Parse("#666666");
-                                        }
-                                    });
-                                }
-                                else
-                                {
-                                    Dispatcher.UIThread.Post(() =>
-                                    {
-                                        footerMsg.Text = "Contact Admin";
-                                    });
-                                }
-                            }
-                           
-                            else
-                            {
-                                Dispatcher.UIThread.Post(() =>
-                                {
-                                    footerMsg.Text = "Contact Programming Team";
-                                });
-                            }
-
-                            vibHeaterMotor = -1;
-                        }
-                        else if (vibHeaterMotor == 1) // on VIB. HEATER
-                        {
-                            var vibHeater = _mapping.Find(x => x.Name == "Vibrator Heater");
-                            if (vibHeater!=null)
-                            {
-                                if (vibHeater.BitNumbers.Count>0)
-                                {
-                                    byte[] requstFrame = await _modBusMaster.ReadHoldingRegister(ushort.Parse(vibHeater.Address), 1);
-                                    _port.Write(requstFrame, 0, requstFrame.Length);
-
-                                   var response = await ReadResponseAsync(7);
-                                    if (response.Length == 1 && response[0] == 0xff)
-                                    {
-                                        MessageBox.Show(this, "time out or wrong response", "warnning");
-
-                                        vibHeaterMotor = -1;
-
-
-
-                                        break;
-                                    }
-                                    ushort registerValue = (ushort)((response[3] << 8) | response[4]);
-                                    foreach (var bit in vibHeater.BitNumbers)
-                                    {
-
-                                        registerValue |= (ushort)(1 << bit);
-                                    }
-
-                                    requstFrame = await _modBusMaster.WriteSingleRegister(ushort.Parse(vibHeater.Address),
-                                        registerValue);
-                                    _port.Write(requstFrame, 0, requstFrame.Length);
-                                    response = await ReadResponseAsync(8);
-                                    if (response.Length == 1 && response[0] == 0xff)
-                                    {
-                                        MessageBox.Show(this, "time out or wrong response", "warnning");
-
-                                        vibHeaterMotor = -1;
-
-
-
-                                        break;
-                                    }
-                                    Dispatcher.UIThread.Post(() =>
-                                    {
-                                        if (ContentArea.Content is Settings result)
-                                        {
-                                            var StackPanel = result.vibHeaterBtn.Content as StackPanel;
-                                            var Label = StackPanel.Children;
-                                            var underLine = Label[2] as Avalonia.Controls.Shapes.Rectangle;
-                                            var targetLable = Label[1] as Label;
-                                            targetLable.Content = "ON";
-                                            underLine.Fill = Brush.Parse("#A4275D");
-                                        }
-                                    });
-
-                                }
-                                else
-                                {
-                                    Dispatcher.UIThread.Post(() =>
-                                    {
-                                        footerMsg.Text = "Contact Admin";
-                                    });
-                                }
-
-                            }
-                            else
-                            {
-                                Dispatcher.UIThread.Post(() =>
-                                {
-                                    footerMsg.Text = "Contact Programming Team";
-                                });
-                            }
-
-
-
-                            vibHeaterMotor = -1;
-                        }
-
-                        if (PumbOn == 1)
-                        {
-                            if (pedalMotor == 0) // Manual Pedal
-                            {
-                                var pedal = _mapping.Find(x => x.Name.ToLower() == "pedal");
-                                if (pedal != null)
-                                {
-                                    // READING THE INPUT REGISTER
-                                    var requestFrame = await _modBusMaster.ReadInputRegisters(ushort.Parse(pedal.Address), 1);
-                                    _port.Write(requestFrame, 0, requestFrame.Length);
-
-                                   var response = await ReadResponseAsync(7);
-                                    if (response.Length == 1 && response[0] == 0xff)
-                                    {
-                                        MessageBox.Show(this, "time out or wrong response", "warnning");
-
-                                        pedalMotor = -1;
-
-
-
-
-                                        break;
-                                    }
-
-                                    ushort registerValue = (ushort)((response[3] << 8) | response[4]);
-                                    if (allBitsOn != pedal.BitNumbers.All(bit => (registerValue & (1 << bit)) != 0))
-                                    {
-                                        allBitsOn = pedal.BitNumbers.All(bit => (registerValue & (1 << bit)) != 0);
-                                        pedalStateChanged = 1;
-                                    }
-                                    else
-                                    {
-                                        pedalStateChanged = 0;
-                                    }
-
-
-                                    if (!allBitsOn)
-                                    {
-                                        pedalState = 1;// All bits ON
-                                    }
-                                    else
-                                    {
-                                        pedalState = 0; // At least one bit is OFF
-                                    }
-
-                                    // READING THE motor REGISTER
-                                    var fount = _mapping.Find(x => x.Name.ToLower() == "Pump".ToLower());
-                                    if (fount!=null)
-                                    {
-                                        if (fount.BitNumbers.Count>0)
-                                        {
-                                            requestFrame = await _modBusMaster.ReadHoldingRegister(ushort.Parse(fount.Address), 1);
-                                            _port.Write(requestFrame, 0, requestFrame.Length);
-                                            var MotorResponse = await ReadResponseAsync(7);
-                                            if (response.Length == 1 && response[0] == 0xff)
-                                            {
-                                                MessageBox.Show(this, "time out or wrong response", "warnning");
-
-                                                pedalMotor = -1;
-
-
-
-
-                                                break;
-                                            }
-
-                                            ushort MotorRegister = (ushort)((MotorResponse[3] << 8) | MotorResponse[4]);
-
-
-
-                                            if (pedalState == 1) // If all monitored bits are ON
-                                            {
-                                                foreach (var bit in fount.BitNumbers)
+                                                // Grid Vac
+                                                if (inputValues[2] > 220 * 1.1 || inputValues[3] > 220 * 1.1 || inputValues[4] > 220 * 1.1)
+                                                {
+                                                    if (errors.FirstOrDefault(x => x.Condition == Error.GridCondition.GridVACHigh) == null)
+                                                    {
+                                                        errors.Add(new Error
+                                                        {
+                                                            errorDate = DateTime.Now,
+                                                            Condition = Error.GridCondition.GridVACHigh
+                                                        });
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    if (errors.FirstOrDefault(x => x.Condition == Error.GridCondition.GridVACHigh) != null)
+                                                    {
+                                                        errors.First(x => x.Condition == Error.GridCondition.GridVACHigh).isDeleted = true;
+                                                    }
+
+                                                }
+                                                if (inputValues[2] < 220 * 0.9 || inputValues[3] < 220 * 0.9 || inputValues[4] < 220 * 0.9)
+                                                {
+                                                    if (errors.FirstOrDefault(x => x.Condition == Error.GridCondition.GridVACLow) == null)
+                                                    {
+                                                        errors.Add(new Error
+                                                        {
+                                                            errorDate = DateTime.Now,
+                                                            Condition = Error.GridCondition.GridVACLow
+                                                        });
+                                                    }
+
+                                                }
+                                                else
+                                                {
+                                                    if (errors.FirstOrDefault(x => x.Condition == Error.GridCondition.GridVACLow) != null)
+                                                    {
+                                                        errors.First(x => x.Condition == Error.GridCondition.GridVACLow).isDeleted = true;
+                                                    }
+                                                }
+                                                //// Grid Freq
+                                                _error = _error.ReadErrorSettings()[0];
+                                                if (inputValues[15] > _error.gridFreq * 1.1)
+                                                {
+                                                    if (errors.FirstOrDefault(x => x.Condition == Error.GridCondition.GridFrequencyHigh) == null)
+                                                    {
+                                                        errors.Add(new Error
+                                                        {
+                                                            errorDate = DateTime.Now,
+                                                            Condition = Error.GridCondition.GridFrequencyHigh
+                                                        });
+                                                    }
+
+                                                }
+                                                else
                                                 {
 
-                                                    MotorRegister |= (ushort)(1 << bit);
+                                                    if (errors.FirstOrDefault(x => x.Condition == Error.GridCondition.GridFrequencyHigh) != null)
+                                                    {
+                                                        errors.First(x => x.Condition == Error.GridCondition.GridFrequencyHigh).isDeleted = true;
+                                                    }
+                                                }
+                                                if (inputValues[15] < _error.gridFreq * 0.9)
+                                                {
+                                                    if (errors.FirstOrDefault(x => x.Condition == Error.GridCondition.GridFrequencyLow) == null)
+                                                    {
+                                                        errors.Add(new Error
+                                                        {
+                                                            errorDate = DateTime.Now,
+                                                            Condition = Error.GridCondition.GridFrequencyLow
+                                                        });
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    if (errors.FirstOrDefault(x => x.Condition == Error.GridCondition.GridFrequencyLow) != null)
+                                                    {
+                                                        errors.First(x => x.Condition == Error.GridCondition.GridFrequencyLow).isDeleted = true;
+                                                    }
+                                                }
+                                                //// Ext Power
+                                                if (brdFlags[3])
+                                                {
+                                                    if (errors.FirstOrDefault(x => x.Condition == Error.GridCondition.NoExternalPower) == null)
+                                                    {
+                                                        errors.Add(new Error
+                                                        {
+                                                            errorDate = DateTime.Now,
+                                                            Condition = Error.GridCondition.NoExternalPower
+                                                        });
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    if (errors.FirstOrDefault(x => x.Condition == Error.GridCondition.NoExternalPower) != null)
+                                                    {
+                                                        errors.First(x => x.Condition == Error.GridCondition.NoExternalPower).isDeleted = true;
+                                                    }
+                                                }
+                                                //// missing Phase
+                                                if (brdFlags[5] && _error.ReadErrorSettings()[0].phaseNumber == 3)
+                                                {
+                                                    if (errors.FirstOrDefault(x => x.Condition == Error.GridCondition.MissingPhase) == null)
+                                                    {
+                                                        errors.Add(new Error
+                                                        {
+                                                            errorDate = DateTime.Now,
+                                                            Condition = Error.GridCondition.MissingPhase
+                                                        });
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    if (errors.FirstOrDefault(x => x.Condition == Error.GridCondition.MissingPhase) != null)
+                                                    {
+                                                        errors.First(x => x.Condition == Error.GridCondition.MissingPhase).isDeleted = true;
+                                                    }
+                                                }
+                                                ////  Phase sequence
+                                                if (brdFlags[4] && _error.ReadErrorSettings()[0].phaseNumber == 3)
+                                                {
+                                                    if (errors.FirstOrDefault(x => x.Condition == Error.GridCondition.PhaseSequence) == null)
+                                                    {
+                                                        errors.Add(new Error
+                                                        {
+                                                            errorDate = DateTime.Now,
+                                                            Condition = Error.GridCondition.PhaseSequence
+                                                        });
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    if (errors.FirstOrDefault(x => x.Condition == Error.GridCondition.PhaseSequence) != null)
+                                                    {
+                                                        errors.First(x => x.Condition == Error.GridCondition.PhaseSequence).isDeleted = true;
+                                                    }
                                                 }
                                             }
-                                            else // If at least one monitored bit is OFF
+                                            catch (Exception)
                                             {
-                                                foreach (var bit in fount.BitNumbers)
-                                                {
 
-                                                    MotorRegister &= (ushort)~(1 << bit);
-                                                }
-
-                                            }
-                                            if (pedalStateChanged == 1)
-                                            {
-                                                // WRITE UPDATED VALUE TO HVO REGISTER
-                                                requestFrame = await _modBusMaster.WriteSingleRegister(ushort.Parse(fount.Address), MotorRegister);
-                                                _port.Write(requestFrame, 0, requestFrame.Length);
-                                                 response = await ReadResponseAsync(8);
-                                                if (response.Length == 1 && response[0] == 0xff)
-                                                {
-                                                    MessageBox.Show(this, "time out or wrong response", "warnning");
-
-                                                    pedalMotor = -1;
-                                                    break;
-                                                }
                                             }
                                             
+
+                                            Dispatcher.UIThread.Post(async () =>
+                                            {
+                                                if (ContentArea.Content is Diagnostics diagnostics)
+                                                {
+                                                    //Board Falgs
+                                                    foreach (var item in diagnostics.flagRectangles)
+                                                    {
+                                                        if (brdFlags[int.Parse(item.Tag.ToString())])
+                                                        {
+                                                            item.Fill = Brush.Parse(diagnostics.RedColor);
+                                                        }
+                                                        else
+                                                        {
+                                                            item.Fill = Brush.Parse(diagnostics.GrayColor);
+
+                                                        }
+                                                    }
+                                                    //power Inputes
+                                                    diagnostics.ph1.Text = inputValues[2].ToString();
+                                                    diagnostics.ph2.Text = inputValues[3].ToString();
+                                                    diagnostics.ph3.Text = inputValues[4].ToString();
+
+                                                    diagnostics.i_nut.Text = inputValues[5].ToString();
+                                                    diagnostics.gridFreq.Text = inputValues[17].ToString();
+                                                    // Inputes
+                                                    foreach (var item in diagnostics.InputesElements.OfType<Grid>().ToList())
+                                                    {
+                                                        var text = item.Children[0] as TextBlock;
+                                                        var border = item.Children[1] as Border;
+                                                        if (inputes[int.Parse(item.Tag.ToString())])
+                                                        {
+
+                                                            text.Text = "ACTIVE";
+                                                            border.Background = Brush.Parse(diagnostics.PinkColor);
+                                                            diagnostics.InputesElements.OfType<Ellipse>().ToList().Find(x => x.Tag.ToString() == item.Tag.ToString()).Fill = Brush.Parse(diagnostics.GreenColor);
+
+                                                        }
+                                                        else
+                                                        {
+                                                            text.Text = "PASSIVE";
+                                                            border.Background = Brush.Parse(diagnostics.GrayColor);
+                                                            diagnostics.InputesElements.OfType<Ellipse>().ToList().Find(x => x.Tag.ToString() == item.Tag.ToString()).Fill = Brush.Parse(diagnostics.GrayColor);
+
+
+                                                        }
+                                                    }
+                                                    //Analog
+                                                    diagnostics.an1.Text = inputValues[12].ToString();
+                                                    diagnostics.an2.Text = inputValues[13].ToString();
+                                                    //Temp
+                                                    diagnostics.t1.Text = inputValues[8].ToString();
+                                                    diagnostics.t2.Text = inputValues[9].ToString();
+                                                    diagnostics.t3.Text = inputValues[10].ToString();
+                                                    diagnostics.t4.Text = inputValues[11].ToString();
+                                                    //InternalTemp
+                                                    diagnostics.internalTemp.Text = inputValues[15].ToString();
+                                                    diagnostics.hsTemp.Text = inputValues[14].ToString();
+                                                    diagnostics.ExtPwr.Text = inputValues[16].ToString();
+
+                                                }
+                                            });
+                                            _mapping = _map.ReadMappings();
+                                            //reading Tank Bottom
+                                            tankBottom = _mapping.Find(x => x.Name == "Tank Bottom Temp");
+
+                                            if (tankBottom != null)
+                                            {
+                                                if (tankBottom.BitNumbers.Count > 0)
+                                                {
+                                                    tankTempValue = 0;
+                                                    foreach (var item in tankBottom.BitNumbers)
+                                                    {
+                                                        tankTempValue += inputValues[item]; 
+                                                    }
+                                                    tankTempValue /= tankBottom.BitNumbers.Count;
+                                                    tankTempValue = Math.Round(tankTempValue, 1);
+
+
+                                                }
+
+                                            }
+                                            //reading Fountain
+                                            fountain = _mapping.Find(x => x.Name == "Fountain Temp");
+                                            if (fountain != null)
+                                            {
+                                                if (fountain.BitNumbers.Count > 0)
+                                                {
+                                                    fountainTempValue = 0;
+
+                                                    foreach (var item in fountain.BitNumbers)
+                                                    {
+                                                        fountainTempValue += inputValues[item];
+                                                    }
+                                                    fountainTempValue /= fountain.BitNumbers.Count;
+                                                    fountainTempValue = Math.Round(fountainTempValue, 1);
+
+
+                                                }
+
+                                            }
+                                            Dispatcher.UIThread.Post(() =>
+                                            {
+                                                if (tankTempValue == -1)
+                                                {
+                                                    if (ContentArea.Content is Settings)
+                                                    {
+                                                        footerMsg.Text = "No Tank Data To Read";
+                                                        tankTempValue = 0;
+                                                    }
+
+                                                }
+                                                else
+                                                {
+                                                    comTankTemp = tankTempValue;
+
+                                                }
+                                                if (fountainTempValue == -1)
+                                                {
+                                                    if (ContentArea.Content is Settings)
+                                                    {
+                                                        footerMsg.Text = "No Fountain Data To Read";
+                                                        fountainTempValue = 0;
+                                                    }
+
+                                                }
+                                                else
+                                                {
+                                                    comFountainTemp = fountainTempValue;
+
+                                                }
+                                                if (ContentArea.Content is Settings result)
+                                                {
+                                                    if (result.TankTempValue.Content?.ToString() != comTankTemp.ToString() || result.FountainTempValue.Content?.ToString() != comFountainTemp.ToString())
+                                                    {
+                                                        result.TankTempValue.Content = comTankTemp;
+                                                        result.FountainTempValue.Content = comFountainTemp;
+
+                                                    }
+                                                }
+                                            }
+                                    );
                                         }
 
-                                    }
-                           
-                                }
-                            }
+                                        // reading holding registers
 
-                            else if (pedalMotor == 1) // auto Pedal
-                            {
+                                        var requstHolding = await _modBusMaster.ReadHoldingRegister(0, 8);
 
 
-                                if (pedalState == 0) // on
-                                {
-                                    var fount = _mapping.Find(x => x.Name.ToLower() == "Pump".ToLower());
-                                    if (fount!=null)
-                                    {
-                                        if (fount.BitNumbers.Count>0)
+                                        var HoldingResponse = await keepSending(requstHolding,11);
+                                        if (HoldingResponse.Length != 1 && HoldingResponse[0] != 0xFF)
                                         {
-                                            byte[] requstFrame = await _modBusMaster.ReadHoldingRegister(ushort.Parse(fount.Address), 1);
-                                            _port.Write(requstFrame, 0, requstFrame.Length);
-
-                                           var response = await ReadResponseAsync(7);
-                                            if (response.Length == 1 && response[0] == 0xff)
+                                            var result = HoldingResponse.Skip(3).Take(HoldingResponse.Count() - 5).ToArray();
+                                            for (int i = 0; i < result.Length; i = i + 2)
                                             {
-                                                MessageBox.Show(this, "time out or wrong response", "warnning");
-
-                                                pedalMotor = -1;
-                                                break;
+                                                holdingValues.Add(((result[i] << 8) | result[i + 1]));
                                             }
+                                            var hvo = ToBinary(holdingValues[1]);
+                                            var lvo = ToBinary(holdingValues[2]);
+                                            var motor = ToBinary(holdingValues[3]);
 
-                                            ushort registerValue = (ushort)((response[3] << 8) | response[4]);
-                                            foreach (var bit in fount.BitNumbers)
+                                            Dispatcher.UIThread.Post(async () =>
                                             {
-                                                registerValue |= (ushort)(1 << bit);
-                                            }
+                                                if (ContentArea.Content is Diagnostics diagnostics)
+                                                {
+                                                    // Motore
+                                                    foreach (var item in diagnostics.MotoreState.OfType<Grid>().ToList())
+                                                    {
+                                                        var stackPanel = item.Children[0] as StackPanel;
+                                                        var text = stackPanel.Children[1] as TextBlock;
+                                                        var border = item.Children[1] as Border;
+                                                        if (motor[int.Parse(item.Tag.ToString())])
+                                                        {
 
-                                            requstFrame = await _modBusMaster.WriteSingleRegister(ushort.Parse(fount.Address),
-                                                registerValue);
-                                            _port.Write(requstFrame, 0, requstFrame.Length);
-                                             response = await ReadResponseAsync(8);
-                                            if (response.Length == 1 && response[0] == 0xff)
-                                            {
-                                                MessageBox.Show(this, "time out or wrong response", "warnning");
+                                                            text.Text = "ON";
+                                                            border.Background = Brush.Parse(diagnostics.PinkColor);
+                                                            diagnostics.MotoreState.OfType<Ellipse>().ToList().Find(x => x.Tag.ToString() == item.Tag.ToString()).Fill = Brush.Parse(diagnostics.OrangeColor);
 
-                                                pedalMotor = -1;
-                                                break;
-                                            }
+                                                        }
+                                                        else
+                                                        {
+                                                            text.Text = "OFF";
+                                                            border.Background = Brush.Parse(diagnostics.GrayColor);
+                                                            diagnostics.MotoreState.OfType<Ellipse>().ToList().Find(x => x.Tag.ToString() == item.Tag.ToString()).Fill = Brush.Parse(diagnostics.GrayColor);
+
+
+                                                        }
+                                                    }
+
+                                                    // HVO
+                                                    foreach (var item in diagnostics.hvoOutPuts.OfType<Grid>().ToList())
+                                                    {
+                                                        var text = item.Children[1] as TextBlock;
+                                                        var border = item.Children[2] as Border;
+                                                        if (hvo[int.Parse(item.Tag.ToString())])
+                                                        {
+
+                                                            text.Text = "ON";
+                                                            border.Background = Brush.Parse(diagnostics.PinkColor);
+                                                            diagnostics.hvoOutPuts.OfType<Ellipse>().ToList().Find(x => x.Tag.ToString() == item.Tag.ToString()).Fill = Brush.Parse(diagnostics.OrangeColor);
+
+                                                        }
+                                                        else
+                                                        {
+                                                            text.Text = "OFF";
+                                                            border.Background = Brush.Parse(diagnostics.GrayColor);
+                                                            diagnostics.hvoOutPuts.OfType<Ellipse>().ToList().Find(x => x.Tag.ToString() == item.Tag.ToString()).Fill = Brush.Parse(diagnostics.GrayColor);
+
+
+                                                        }
+                                                    }
+
+                                                    // LVO
+                                                    foreach (var item in diagnostics.lvoOutPuts.OfType<Grid>().ToList())
+                                                    {
+                                                        var text = item.Children[1] as TextBlock;
+                                                        var border = item.Children[2] as Border;
+                                                        if (lvo[int.Parse(item.Tag.ToString())])
+                                                        {
+
+                                                            text.Text = "ON";
+                                                            border.Background = Brush.Parse(diagnostics.PinkColor);
+                                                            diagnostics.lvoOutPuts.OfType<Ellipse>().ToList().Find(x => x.Tag.ToString() == item.Tag.ToString()).Fill = Brush.Parse(diagnostics.GreenColor);
+
+                                                        }
+                                                        else
+                                                        {
+                                                            text.Text = "OFF";
+                                                            border.Background = Brush.Parse(diagnostics.GrayColor);
+                                                            diagnostics.lvoOutPuts.OfType<Ellipse>().ToList().Find(x => x.Tag.ToString() == item.Tag.ToString()).Fill = Brush.Parse(diagnostics.GrayColor);
+
+
+                                                        }
+                                                    }
+                                                    foreach (var item in diagnostics.lvoOutPuts.OfType<StackPanel>().ToList())
+                                                    {
+                                                        var text = item.Children[1] as TextBlock;
+                                                        var border = item.Children[2] as Border;
+                                                        if (lvo[int.Parse(item.Tag.ToString())])
+                                                        {
+
+                                                            text.Text = "ON";
+                                                            border.Background = Brush.Parse(diagnostics.PinkColor);
+                                                            diagnostics.lvoOutPuts.OfType<Ellipse>().ToList().Find(x => x.Tag.ToString() == item.Tag.ToString()).Fill = Brush.Parse(diagnostics.GreenColor);
+
+                                                        }
+                                                        else
+                                                        {
+                                                            text.Text = "OFF";
+                                                            border.Background = Brush.Parse(diagnostics.GrayColor);
+                                                            diagnostics.lvoOutPuts.OfType<Ellipse>().ToList().Find(x => x.Tag.ToString() == item.Tag.ToString()).Fill = Brush.Parse(diagnostics.GrayColor);
+
+
+                                                        }
+                                                    }
+                                                }
+                                            });
                                         }
+                                        //read mot val
 
-                                    }
-              
-                                }
-                                else if (pedalState == 1) // off
-                                {
-                                    var fount = _mapping.Find(x => x.Name.ToLower() == "Pump".ToLower());
-
-                                    if (fount!=null)
-                                    {
-                                        if (fount.BitNumbers.Count>0)
+                                        if (inputValues.Count!=0)
                                         {
-                                            byte[] requstFrame = await _modBusMaster.ReadHoldingRegister(ushort.Parse(fount.Address), 1);
-                                            _port.Write(requstFrame, 0, requstFrame.Length);
 
-                                            var response = await ReadResponseAsync(7);
-                                            if (response.Length == 1 && response[0] == 0xff)
+                                            Dispatcher.UIThread.Post(async () =>
                                             {
-                                                MessageBox.Show(this, "time out or wrong response", "warnning");
+                                                if (ContentArea.Content is Diagnostics diagnostics)
+                                                {
+                                                    diagnostics.curr1.Text = inputValues[6].ToString();
+                                                    diagnostics.curr2.Text = inputValues[7].ToString();
+                                                }
+                                            });
+                                        }
 
-                                                pedalMotor = -1;
-                                                break;
-                                            }
+                                    }
 
-                                            ushort registerValue = (ushort)((response[3] << 8) | response[4]);
+                                    //Board Control
+                                    //Motor
+                                    if (boardIsMotorOn == 1) // turn motor on
+                                    {
+                                        if (holdingValues.Count!=0)
+                                        {
+                                            ushort registerValue = (ushort)(holdingValues[3] | (1 << boardMotorBitNumber));
 
-                                            foreach (var bit in fount.BitNumbers)
-                                            {
-
-                                                registerValue &= (ushort)~(1 << bit);
-                                            }
-
-                                            requstFrame = await _modBusMaster.WriteSingleRegister(ushort.Parse(fount.Address),
+                                           var requstFrame = await _modBusMaster.WriteSingleRegister(3,
                                                 registerValue);
-                                            _port.Write(requstFrame, 0, requstFrame.Length);
-                                             response = await ReadResponseAsync(8);
-                                            if (response.Length == 1 && response[0] == 0xff)
+                                            if (!keepSendingFlag)
                                             {
-                                                MessageBox.Show(this, "time out or wrong response", "warnning");
+                                                keepSendingFlag = true;
+                                                var response = await keepSending(requstFrame, 7);
+                                                keepSendingFlag = false;
+                                            }
+                                        }
+                                        boardIsMotorOn = -1;
+                                    }
+                                    else if (boardIsMotorOn == 0)//turn motor off
+                                    {
+                                        if (holdingValues.Count != 0)
+                                        {
+                                            ushort registerValue = (ushort)(holdingValues[3] & ~(1 << boardMotorBitNumber));
 
-                                                pedalMotor = -1;
-                                                break;
+                                           var requstFrame = await _modBusMaster.WriteSingleRegister(3,
+                                                registerValue);
+                                            if (!keepSendingFlag)
+                                            {
+                                                keepSendingFlag = true;
+                                                var response = await keepSending(requstFrame, 7);
+                                                keepSendingFlag = false;
+                                            }
+                                        }
+                                        boardIsMotorOn = -1;
+                                    }
+                                    //Hvo
+                                    if (boardIsHvoOn == 1) // turn motor on
+                                    {
+                                       
+                                        if (holdingValues.Count!=0)
+                                        {
+                                            ushort registerValue = (ushort)(holdingValues[1] | (1 << boardHvoBitNumber));
+
+                                          var requstFrame = await _modBusMaster.WriteSingleRegister(1,
+                                                registerValue);
+                                            if (!keepSendingFlag)
+                                            {
+                                                keepSendingFlag = true;
+                                                var response = await keepSending(requstFrame, 7);
+                                                keepSendingFlag = false;
+                                            }
+                                        }
+
+
+                                        boardIsHvoOn = -1;
+                                    }
+                                    else if (boardIsHvoOn == 0)//turn motor off
+                                    {
+                                        if (holdingValues.Count!=0)
+                                        {
+                                            ushort registerValue = (ushort)(holdingValues[1] & ~(1 << boardHvoBitNumber));
+
+                                           var requstFrame = await _modBusMaster.WriteSingleRegister(1,
+                                                registerValue);
+                                            if (!keepSendingFlag)
+                                            {
+                                                keepSendingFlag = true;
+                                                var response = await keepSending(requstFrame, 7);
+                                                keepSendingFlag = false;
+                                            }
+                                        }
+                                        boardIsHvoOn = -1;
+
+                                    }
+                                    //Lvo
+                                    if (boardIsLvoOn == 1) // turn motor on
+                                    {
+                                        if (holdingValues.Count!=0)
+                                        {
+                                            ushort registerValue = (ushort)(holdingValues[2] | (1 << boardLvoBitNumber));
+
+                                           var requstFrame = await _modBusMaster.WriteSingleRegister(2,
+                                                registerValue);
+                                            if (!keepSendingFlag)
+                                            {
+                                                keepSendingFlag = true;
+                                                var response = await keepSending(requstFrame, 7);
+                                                keepSendingFlag = false;
+                                            }
+                                        }
+                                        boardIsLvoOn = -1;
+                                    }
+                                    else if (boardIsLvoOn == 0)//turn motor off
+                                    {
+                                        if (holdingValues.Count!=0)
+                                        {
+                                            ushort registerValue = (ushort)(holdingValues[2] & ~(1 << boardLvoBitNumber));
+
+                                          var requstFrame = await _modBusMaster.WriteSingleRegister(2,
+                                                registerValue);
+                                            if (!keepSendingFlag)
+                                            {
+                                                keepSendingFlag = true;
+                                                var response = await keepSending(requstFrame, 7);
+                                                keepSendingFlag = false;
+                                            }
+                                        }
+                                        boardIsLvoOn = -1;
+
+                                    }
+                                    //Reset Error
+                                    if (resetError) // reset error on
+                                    {
+                                        if (holdingValues.Count!=0)
+                                        {
+                                            ushort registerValue = (ushort)(holdingValues[0] | (1 << 0));
+                                          var requstFrame = await _modBusMaster.WriteSingleRegister(0,
+                                            registerValue);
+                                            if (!keepSendingFlag)
+                                            {
+                                                keepSendingFlag = true;
+                                                var response = await keepSending(requstFrame, 7);
+                                                keepSendingFlag = false;
+                                            }
+                                        }
+                                        resetError = false;
+                                    }
+                                    //Pre Heating
+                                    if (startPreHeating == 1)
+                                    {
+                                        List<int> setTempValues = new List<int>();
+                                        setTempValues.AddRange([holdingValues[4], holdingValues[5], holdingValues[6], holdingValues[7]]);
+                                        byte[] response = new byte[] { 0xFF };
+                                        if (writingMaxTemp == 1)
+                                        {
+                                            tankBottom = _mapping.Find(x => x.Name == "Tank Bottom Temp");
+                                            if (tankBottom != null)
+                                            {
+                                                if (tankBottom.BitNumbers.Count > 0)
+                                                {
+                                                    
+                                                    foreach (var item in tankBottom.BitNumbers)
+                                                    {
+                                                        setTempValues[item-8] =(int) _machine.TankMaxHeat;
+                                                    }
+
+                                                }
+
+
+                                            }
+
+                                            fountain = _mapping.Find(x => x.Name == "Fountain Temp");
+                                            if (fountain != null)
+                                            {
+                                                if (fountain.BitNumbers.Count > 0)
+                                                {
+                                                    foreach (var item in fountain.BitNumbers)
+                                                    {
+                                                        setTempValues[item - 8] = (int)_machine.PumbMaxHeat;
+
+                                                    }
+                                                }
+
+
+                                            }
+
+                                            byte[] requstFrame = await _modBusMaster.WriteMultipleRegisters(4, setTempValues.ToArray());
+                                            if (!keepSendingFlag)
+                                            {
+                                                keepSendingFlag = true;
+                                                response = await keepSending(requstFrame, 7);
+                                                keepSendingFlag = false;
+                                            }
+
+                                            if (response.Length != 1 && response[0] != 0xFF)
+                                            {
+                                                Dispatcher.UIThread.Post(() =>
+                                                {
+                                                    if (ContentArea.Content is Settings result)
+                                                    {
+                                                        result.recipeSettings.IsEnabled = false;
+                                                        isFlashPreHeating = true;
+                                                        footerMsg.Text = "Pre-Heating Active";
+                                                    }
+                                                });
+                                            }
+                                            writingMaxTemp = -1;
+                                        }
+
+                                    }
+                                    if (startPreHeating == 0)
+                                    {
+                                        List<int> setTempValues = new List<int>();
+                                        setTempValues.AddRange([holdingValues[4], holdingValues[5], holdingValues[6], holdingValues[7]]);
+                                        byte[] response = new byte[] { 0xFF };
+                                        if (writingMaxTemp == 0)
+                                        {
+                                            tankBottom = _mapping.Find(x => x.Name == "Tank Bottom Temp");
+                                            if (tankBottom != null)
+                                            {
+                                                if (tankBottom.BitNumbers.Count > 0)
+                                                {
+                                                    foreach (var item in tankBottom.BitNumbers)
+                                                    {
+                                                        setTempValues[item - 8] = 0;
+
+                                                    }
+
+                                                }
+
+                                            }
+
+                                            fountain = _mapping.Find(x => x.Name == "Fountain Temp");
+                                            if (fountain != null)
+                                            {
+                                                if (fountain.BitNumbers.Count > 0)
+                                                {
+                                                    foreach (var item in fountain.BitNumbers)
+                                                    {
+                                                        setTempValues[item - 8] = 0;
+
+                                                       
+                                                    }
+                                                }
+
+
+                                            }
+
+                                            byte[] requstFrame = await _modBusMaster.WriteMultipleRegisters(4, setTempValues.ToArray());
+                                            if (!keepSendingFlag)
+                                            {
+                                                keepSendingFlag = true;
+                                                response = await keepSending(requstFrame, 7);
+                                                keepSendingFlag = false;
+                                            }
+                                            if (response.Length != 1 && response[0] != 0xFF)
+                                            {
+                                                Dispatcher.UIThread.Post(() =>
+                                                {
+                                                    if (ContentArea.Content is Settings result)
+                                                    {
+                                                        result.recipeSettings.IsEnabled = true;
+                                                        footerMsg.Text = "Pre-Heating Stopped";
+                                                    }
+                                                });
+                                            }
+                                            writingMaxTemp = -1;
+                                        }
+                                       
+                                    }
+                                    //Mixer Motor
+                                    if (checkMixerTMT_PMT)
+                                    {
+                                        Dispatcher.UIThread.Post(() =>
+                                        {
+                                            if (comTankTemp >= _machine.TankMaxHeat && comFountainTemp >= _machine.PumbMaxHeat)
+                                            {
+                                                if (startMixerMotor != 1)
+                                                {
+                                                    if (setMixerTimerOnce)
+                                                    {
+                                                        mixerTimer = new Timer(MixerTimer, null, 0, 1000);
+                                                        setMixerTimerOnce = false;
+                                                    }
+                                                }
+                                            }
+                                            else
+                                            {
+                                                if (startMixerMotor != 0)
+                                                {
+                                                    sendComMixerMotor = 0;
+
+                                                }
+                                                startMixerMotorFlashing = 1;
+                                            }
+                                        });
+                                    }
+                                    if (!checkMixerTMT_PMT)
+                                    {
+                                        if (sendComMixerMotor == 0 && startMixerMotorFlashing == 0)
+                                        {
+                                            startMixerMotor = -1;
+                                            var mixer = _mapping.Find(x => x.Name.ToLower() == "Mixer".ToLower());
+                                            if (mixer != null)
+                                            {
+                                                if (mixer.BitNumbers.Count > 0)
+                                                {
+                                                    //turn the motor off and make the button stable
+
+                                                    ushort registerValue =(ushort) holdingValues[3];
+
+                                                    foreach (var bit in mixer.BitNumbers)
+                                                    {
+
+                                                        registerValue &= (ushort)~(1 << bit);
+                                                    }
+
+                                                   var requstFrame = await _modBusMaster.WriteSingleRegister(3, registerValue);
+                                                    byte[] response = new byte[] { 0xFF };
+
+                                                    if (!keepSendingFlag)
+                                                    {
+                                                        keepSendingFlag = true;
+                                                         response = await keepSending(requstFrame, 7);
+                                                        keepSendingFlag = false;
+                                                    }
+                                                    if (response.Length != 1 && response[0] != 0xFF)
+                                                    {
+                                                        Dispatcher.UIThread.Post(() =>
+                                                        {
+                                                            if (ContentArea.Content is Settings result)
+                                                            {
+                                                                var motorLable = result.MixerSP.Children[1] as Avalonia.Controls.Label;
+                                                                var motorRectangel = result.MixerSP.Children[2] as
+                                                                Avalonia.Controls.Shapes.Rectangle;
+                                                                motorLable.Content = "OFF";
+                                                                motorLable.Foreground = Brush.Parse("#ff231f20");
+                                                                motorRectangel.Fill = Brush.Parse(PassiveColor);
+                                                                footerMsg.Text = "Mixer is OFF";
+                                                            }
+
+
+                                                        });
+                                                    }
+                                                    sendComMixerMotor = -1;
+                                                    startMixerMotorFlashing = -1;
+                                                }
+                                            }
+
+                                        }
+                                    }
+                                    if (startMixerMotorFlashing == 1)
+                                    {
+                                        if (sendComMixerMotor == 0)
+                                        {
+                                            //turn the motor off 
+                                            startMixerMotor = 0;
+
+                                            var mixer = _mapping.Find(x => x.Name.ToLower() == "Mixer".ToLower());
+                                            if (mixer != null)
+                                            {
+                                                if (mixer.BitNumbers.Count > 0)
+                                                {
+                                                    //turn the motor off and make the button stable
+                                                    ushort registerValue = (ushort)holdingValues[3];
+
+                                                    foreach (var bit in mixer.BitNumbers)
+                                                    {
+
+                                                        registerValue &= (ushort)~(1 << bit);
+                                                    }
+
+                                                    var requstFrame = await _modBusMaster.WriteSingleRegister(3, registerValue);
+                                                    byte[] response = new byte[] { 0xFF };
+
+                                                    if (!keepSendingFlag)
+                                                    {
+                                                        keepSendingFlag = true;
+                                                        response = await keepSending(requstFrame, 7);
+                                                        keepSendingFlag = false;
+                                                    }
+                                                    if (response.Length != 1 && response[0] != 0xFF)
+                                                    {
+                                                        Dispatcher.UIThread.Post(() =>
+                                                        {
+                                                            footerMsg.Text = "waiting for target temperature";
+                                                        });
+                                                    }
+                                                    sendComMixerMotor = -1;
+                                                }
                                             }
                                         }
                                     }
-                                   
-                                }
-
-                                pedalState = -1;
-                                if (setPedalTimerOnce == 1)
-                                {
-                                    pedalOffTimer = new Timer(PedalOffTimer, null, 0, 1000);
-                                    setPedalTimerOnce = -1;
-                                }
-                                else if (setPedalTimerOnce == 0)
-                                {
-                                    pedalOnTimer = new Timer(PedalOnTimer, null, 0, 1000);
-                                    setPedalTimerOnce = -1;
-                                }
-                            }
-
-                        }
-
-                        //Start Recipe
-                        if (startRecipe == 1)
-                        {
-                            var tankBtm = _mapping.Find(x => x.Name.ToLower() == "Tank Bottom Temp".ToLower());
-                            var tankWall = _mapping.Find(x => x.Name.ToLower() == "Tank Wall Temp".ToLower());
-                            var pumb = _mapping.Find(x => x.Name.ToLower() == "Pump Temp".ToLower());
-                            var fount = _mapping.Find(x => x.Name.ToLower() == "Fountain Temp".ToLower());
-                            if (tankBtm!=null &&tankWall!=null&&pumb!=null&&fount!=null)
-                            {
-                                if (tankBtm.BitNumbers.Count>0 && tankWall.BitNumbers.Count > 0&& pumb.BitNumbers.Count > 0&& fount.BitNumbers.Count > 0)
-                                {
-                                    if (sendComTankTemp == 1)
+                                    if (startMixerMotorFlashing == 0 && sendComMixerMotor == 1)
                                     {
+                                        startMixerMotor = 1;
+                                        //turn the motor on and make the button stable
+                                        var mixer = _mapping.Find(x => x.Name.ToLower() == "Mixer".ToLower());
+                                        if (mixer != null)
+                                        {
+                                            if (mixer.BitNumbers.Count > 0)
+                                            {
+                                                ushort registerValue = (ushort)holdingValues[3];
+                                                foreach (var bit in mixer.BitNumbers)
+                                                {
 
-                                        sendComTankTemp = -1;
+                                                    registerValue |= (ushort)(1 << bit);
+                                                }
+
+                                                var requstFrame = await _modBusMaster.WriteSingleRegister(3,
+                                                    registerValue);
+
+                                                byte[] response = new byte[] { 0xFF };
+
+                                                if (!keepSendingFlag)
+                                                {
+                                                    keepSendingFlag = true;
+                                                    response = await keepSending(requstFrame, 7);
+                                                    keepSendingFlag = false;
+                                                }
+                                                if (response.Length != 1 && response[0]!=0xFF)
+                                                {
+                                                    Dispatcher.UIThread.Post(() =>
+                                                    {
+                                                        if (ContentArea.Content is Settings result)
+                                                        {
+                                                            var motorLable = result.MixerSP.Children[1] as Avalonia.Controls.Label;
+                                                            var motorRectangel = result.MixerSP.Children[2] as
+                                                            Avalonia.Controls.Shapes.Rectangle;
+                                                            motorLable.Content = "ON";
+                                                            motorLable.Foreground = Brush.Parse("#ff231f20");
+                                                            motorRectangel.Fill = Brush.Parse(ActiveColor);
+                                                            footerMsg.Text = "Temperature is OK,Mixer is on";
+                                                            if (comTankTemp < result._recipeTable.PouringGoal ||
+                                                                    comFountainTemp < result._recipeTable.PouringGoal)
+                                                            {
+                                                                mixerSeconds = 0;
+                                                                //checkTMT_PMT = true;
+                                                                setMixerTimerOnce = true;
+
+                                                            }
+                                                            else
+                                                            {
+                                                                //checkTMT_PMT = true;
+                                                                setMixerTimerOnce = true;
+
+                                                            }
+
+                                                        }
+
+                                                    });
+                                                }
+                                              
+                                                startMixerMotorFlashing = -1;
+                                                sendComMixerMotor = -1;
+
+                                            }
+                                        }
+
+
                                     }
-                                    if (Heating == 1)
+
+                                    //Fountain Motor
+                                    if (checkFountainTMT_PMT)
                                     {
-                                        if (sendComHeating == 1)
+                                        Dispatcher.UIThread.Post(() =>
+                                        {
+                                            if (comTankTemp >= _machine.TankMaxHeat && comFountainTemp >= _machine.PumbMaxHeat)
+                                            {
+                                                if (startFountainMotor != 1)
+                                                {
+                                                    if (setFountainTimerOnce)
+                                                    {
+                                                        fountainTimer = new Timer(FountainTimer, null, 0, 1000);
+                                                        setFountainTimerOnce = false;
+                                                    }
+                                                }
+
+
+                                            }
+                                            else
+                                            {
+                                                if (startFountainMotor != 0)
+                                                {
+                                                    sendComFountainMotor = 0;
+
+                                                }
+                                                startFountainMotorFlashing = 1;
+                                            }
+                                        });
+                                    }
+                                    if (!checkFountainTMT_PMT)
+                                    {
+                                        if (sendComFountainMotor == 0 && startFountainMotorFlashing == 0)
+                                        {
+                                            startFountainMotor = 0;
+                                            var fount = _mapping.Find(x => x.Name.ToLower() == "Pump".ToLower());
+                                            if (fount != null)
+                                            {
+                                                if (fount.BitNumbers.Count > 0)
+                                                {
+                                                    //turn the motor off and make the button stable
+                                                    ushort registerValue = (ushort)holdingValues[3];
+
+                                                    foreach (var bit in fount.BitNumbers)
+                                                    {
+                                                        registerValue &= (ushort)~(1 << bit);
+                                                    }
+
+                                                    var requstFrame = await _modBusMaster.WriteSingleRegister(3,
+                                                        registerValue);
+                                                    byte[] response = new byte[] { 0xFF };
+
+                                                    if (!keepSendingFlag)
+                                                    {
+                                                        keepSendingFlag = true;
+                                                        response = await keepSending(requstFrame, 7);
+                                                        keepSendingFlag = false;
+                                                    }
+                                                    if (response.Length != 1 && response[0]!=0xFF)
+                                                    {
+                                                        Dispatcher.UIThread.Post(() =>
+                                                        {
+                                                            if (ContentArea.Content is Settings result)
+                                                            {
+                                                                var fountainLable = result.FountainSP.Children[1] as Avalonia.Controls.Label;
+                                                                var fontainRectangel = result.FountainSP.Children[2] as
+                                                                Avalonia.Controls.Shapes.Rectangle;
+                                                                fountainLable.Content = "OFF";
+                                                                fountainLable.Foreground = Brush.Parse("#ff231f20");
+                                                                fontainRectangel.Fill = Brush.Parse(PassiveColor);
+                                                                footerMsg.Text = "Fountain is OFF";
+                                                            }
+
+
+                                                        });
+                                                    }
+                                                 
+                                                    sendComFountainMotor = -1;
+                                                    startFountainMotorFlashing = -1;
+                                                }
+                                            }
+
+                                        }
+                                    }
+                                    if (startFountainMotorFlashing == 1)
+                                    {
+                                        if (sendComFountainMotor == 0)
+                                        {
+                                            startFountainMotor = 0;
+
+                                            //turn the motor off 
+                                            var fount = _mapping.Find(x => x.Name.ToLower() == "Pump".ToLower());
+                                            if (fount != null)
+                                            {
+                                                if (fount.BitNumbers.Count > 0)
+                                                {
+                                                    ushort registerValue = (ushort)holdingValues[3];
+
+                                                    foreach (var bit in fount.BitNumbers)
+                                                    {
+
+                                                        registerValue &= (ushort)~(1 << bit);
+                                                    }
+
+                                                   var requstFrame = await _modBusMaster.WriteSingleRegister(3,
+                                                        registerValue);
+                                                    byte[] response = new byte[] { 0xFF };
+
+                                                    if (!keepSendingFlag)
+                                                    {
+                                                        keepSendingFlag = true;
+                                                        response = await keepSending(requstFrame, 7);
+                                                        keepSendingFlag = false;
+                                                    }
+                                                    if (response.Length != 1 && response[0]!=0xFF)
+                                                    {
+                                                        Dispatcher.UIThread.Post(() =>
+                                                        {
+                                                            footerMsg.Text = "waiting for target temperature";
+                                                        });
+                                                    }
+                                                    //checkTMT_PMT = true;
+                                                    sendComFountainMotor = -1;
+                                                }
+                                            }
+
+                                        }
+                                    }
+                                    if (startFountainMotorFlashing == 0 && sendComFountainMotor == 1)
+                                    {
+                                        startFountainMotor = 1;
+                                        //turn the motor on and make the button stable
+                                        var fount = _mapping.Find(x => x.Name.ToLower() == "Pump".ToLower());
+                                        if (fount != null)
+                                        {
+                                            if (fount.BitNumbers.Count > 0)
+                                            {
+                                                ushort registerValue = (ushort)holdingValues[3];
+                                                foreach (var bit in fount.BitNumbers)
+                                                {
+                                                    registerValue |= (ushort)(1 << bit);
+                                                }
+
+                                               var requstFrame = await _modBusMaster.WriteSingleRegister(ushort.Parse(fount.Address),
+                                                    registerValue);
+                                                byte[] response = new byte[] { 0xFF };
+
+                                                if (!keepSendingFlag)
+                                                {
+                                                    keepSendingFlag = true;
+                                                    response = await keepSending(requstFrame, 7);
+                                                    keepSendingFlag = false;
+                                                }
+                                                if (response.Length != 1 && response[0]!=0xFF)
+                                                {
+                                                    Dispatcher.UIThread.Post(() =>
+                                                    {
+                                                        if (ContentArea.Content is Settings result)
+                                                        {
+                                                            var fountainLable = result.FountainSP.Children[1] as Avalonia.Controls.Label;
+                                                            var fountainRectangel = result.FountainSP.Children[2] as
+                                                            Avalonia.Controls.Shapes.Rectangle;
+                                                            fountainLable.Content = "ON";
+                                                            fountainLable.Foreground = Brush.Parse("#ff231f20");
+                                                            fountainRectangel.Fill = Brush.Parse(ActiveColor);
+                                                            footerMsg.Text = "Temperature is OK,Fountain is on";
+                                                            if (comTankTemp < result._recipeTable.PouringGoal ||
+                                                                    comFountainTemp < result._recipeTable.PouringGoal)
+                                                            {
+                                                                fountainSeconds = 0;
+                                                                setFountainTimerOnce = true;
+
+                                                            }
+                                                            else
+                                                            {
+                                                                setFountainTimerOnce = true;
+
+                                                            }
+
+                                                        }
+
+                                                    });
+
+                                                }
+                                                startFountainMotorFlashing = -1;
+                                                sendComFountainMotor = -1;
+                                            }
+                                        }
+
+                                    }
+
+                                    if (moldHeaterMotor == 0) // off MOLD HEATER
+                                    {
+                                        var moldHeater = _mapping.Find(x => x.Name == "Mold Heater");
+                                        if (moldHeater != null)
+                                        {
+                                            if (moldHeater.BitNumbers.Count > 0)
+                                            {
+
+                                                ushort registerValue = (ushort)holdingValues[2];
+
+                                                foreach (var bit in moldHeater.BitNumbers)
+                                                {
+                                                    registerValue &= (ushort)~(1 << bit);
+                                                }
+
+                                               var requstFrame = await _modBusMaster.WriteSingleRegister(2,
+                                                    registerValue);
+                                                byte[] response = new byte[] { 0xFF };
+
+                                                if (!keepSendingFlag)
+                                                {
+                                                    keepSendingFlag = true;
+                                                    response = await keepSending(requstFrame, 7);
+                                                    keepSendingFlag = false;
+                                                }
+                                                if (response.Length != 1 && response[0] != 0xFF)
+                                                {
+                                                    Dispatcher.UIThread.Post(() =>
+                                                    {
+                                                        if (ContentArea.Content is Settings result)
+                                                        {
+                                                            var StackPanel = result.moldHeaterBtn.Content as StackPanel;
+                                                            var Label = StackPanel.Children;
+                                                            var underLine = Label[2] as Avalonia.Controls.Shapes.Rectangle;
+                                                            var targetLable = Label[1] as Label;
+                                                            targetLable.Content = "OFF";
+                                                            underLine.Fill = Brush.Parse("#666666");
+                                                        }
+                                                    });
+
+                                                }
+                                            }
+                                            else
+                                            {
+                                                Dispatcher.UIThread.Post(() =>
+                                                {
+                                                    footerMsg.Text = "Contact Admin";
+                                                });
+                                            }
+                                        }
+                                        else
                                         {
                                             Dispatcher.UIThread.Post(() =>
                                             {
-                                                if (ContentArea.Content is Settings result)
-                                                {
-                                                    recipeHeatingGoal = result._recipeTable.HeatingGoal;
-                                                    recipeCoolingGoal = result._recipeTable.CoolingGoal;
-                                                    recipePouringGoal = result._recipeTable.PouringGoal;
-                                                }
+                                                footerMsg.Text = "Contact Programming Team";
                                             });
+                                        }
 
-                                            foreach (var item in tankBtm.BitNumbers)
+
+                                        moldHeaterMotor = -1;
+                                    }
+                                    else if (moldHeaterMotor == 1) // on MOLD HEATER
+                                    {
+                                        var moldHeater = _mapping.Find(x => x.Name == "Mold Heater");
+                                        if (moldHeater != null)
+                                        {
+                                            if (moldHeater.BitNumbers.Count > 0)
                                             {
-                                                byte[] heatingFrame = await _modBusMaster.WriteSingleRegister(_map.getSetTempAddress(item), (ushort)_machine.TankMaxHeat);
-                                                _port.Write(heatingFrame, 0, heatingFrame.Length);
-
-                                                var response = await ReadResponseAsync(8);
-                                                if (response.Length == 1 && response[0] == 0xff)
+                                                ushort registerValue = (ushort)holdingValues[2];
+                                                foreach (var bit in moldHeater.BitNumbers)
                                                 {
-                                                    MessageBox.Show(this, "time out or wrong response", "warnning");
 
-                                                    sendComHeating = -1;
-                                                    break;
+                                                    registerValue |= (ushort)(1 << bit);
+                                                }
+
+                                               var requstFrame = await _modBusMaster.WriteSingleRegister(2,
+                                                    registerValue);
+                                                byte[] response = new byte[] { 0xFF };
+
+                                                if (!keepSendingFlag)
+                                                {
+                                                    keepSendingFlag = true;
+                                                    response = await keepSending(requstFrame, 7);
+                                                    keepSendingFlag = false;
+                                                }
+                                                if (response.Length != 1 && response[0] != 0xFF)
+                                                {
+                                                    Dispatcher.UIThread.Post(() =>
+                                                    {
+                                                        if (ContentArea.Content is Settings result)
+                                                        {
+                                                            var StackPanel = result.moldHeaterBtn.Content as StackPanel;
+                                                            var Label = StackPanel.Children;
+                                                            var underLine = Label[2] as Avalonia.Controls.Shapes.Rectangle;
+                                                            var targetLable = Label[1] as Label;
+                                                            targetLable.Content = "ON";
+                                                            underLine.Fill = Brush.Parse("#A4275D");
+                                                        }
+                                                    });
+
                                                 }
                                             }
-                                            foreach (var item in tankWall.BitNumbers)
+                                            else
                                             {
-                                                byte[] heatingFrame = await _modBusMaster.WriteSingleRegister(_map.getSetTempAddress(item), (ushort)_machine.TankMaxHeat);
-                                                _port.Write(heatingFrame, 0, heatingFrame.Length);
-
-                                                var response = await ReadResponseAsync(8);
-                                                if (response.Length == 1 && response[0] == 0xff)
+                                                Dispatcher.UIThread.Post(() =>
                                                 {
-                                                    MessageBox.Show(this, "time out or wrong response", "warnning");
-
-                                                    sendComHeating = -1;
-                                                    break;
-                                                }
+                                                    footerMsg.Text = "Contact Admin";
+                                                });
                                             }
-                                            foreach (var item in pumb.BitNumbers)
+                                        }
+                                        else
+                                        {
+                                            Dispatcher.UIThread.Post(() =>
                                             {
-                                                byte[] heatingFrame = await _modBusMaster.WriteSingleRegister(_map.getSetTempAddress(item), (ushort)_machine.PumbMaxHeat);
-                                                _port.Write(heatingFrame, 0, heatingFrame.Length);
-
-                                                var response = await ReadResponseAsync(8);
-                                                if (response.Length == 1 && response[0] == 0xff)
-                                                {
-                                                    MessageBox.Show(this, "time out or wrong response", "warnning");
-
-                                                    sendComHeating = -1;
-                                                    break;
-                                                }
-                                            }
-                                            foreach (var item in fount.BitNumbers)
-                                            {
-                                                byte[] heatingFrame = await _modBusMaster.WriteSingleRegister(_map.getSetTempAddress(item), (ushort)recipePouringGoal);
-                                                _port.Write(heatingFrame, 0, heatingFrame.Length);
-
-                                                var response = await ReadResponseAsync(8);
-                                                if (response.Length == 1 && response[0] == 0xff)
-                                                {
-                                                    MessageBox.Show(this, "time out or wrong response", "warnning");
-
-                                                    sendComHeating = -1;
-                                                    break;
-                                                }
-                                            }
-
-                                            Dispatcher.UIThread.Post(async () =>
-                                            {
-                                                footerMsg.Text = "waiting Heating Temp";
-
+                                                footerMsg.Text = "Contact Programming Team";
                                             });
-                                            sendComHeating = -1;
+                                        }
+
+
+
+
+                                        moldHeaterMotor = -1;
+                                    }
+                                    if (vibrationMotor == 0) // off VIBRATION
+                                    {
+                                        var vibrator = _mapping.Find(x => x.Name == "Vibrator");
+
+                                        if (vibrator != null)
+                                        {
+                                            if (vibrator.BitNumbers.Count > 0)
+                                            {
+                                                ushort registerValue = (ushort)holdingValues[1];
+
+                                                foreach (var bit in vibrator.BitNumbers)
+                                                {
+                                                    registerValue &= (ushort)~(1 << bit);
+                                                }
+
+                                               var requstFrame = await _modBusMaster.WriteSingleRegister(ushort.Parse(vibrator.Address),
+                                                    registerValue);
+                                                byte[] response = new byte[] { 0xFF };
+
+                                                if (!keepSendingFlag)
+                                                {
+                                                    keepSendingFlag = true;
+                                                    response = await keepSending(requstFrame, 7);
+                                                    keepSendingFlag = false;
+                                                }
+                                                if (response.Length != 1 && response[0] != 0xFF)
+                                                {
+                                                    Dispatcher.UIThread.Post(() =>
+                                                {
+                                                    if (ContentArea.Content is Settings result)
+                                                    {
+                                                        var StackPanel = result.vibrationBtn.Content as StackPanel;
+                                                        var Label = StackPanel.Children;
+                                                        var underLine = Label[2] as Avalonia.Controls.Shapes.Rectangle;
+                                                        var targetLable = Label[1] as Label;
+                                                        targetLable.Content = "OFF";
+                                                        underLine.Fill = Brush.Parse("#666666");
+                                                    }
+                                                });
+
+                                                }
+                                            }
+                                            else
+                                            {
+                                                Dispatcher.UIThread.Post(() =>
+                                                {
+                                                    footerMsg.Text = "Contact Admin";
+                                                });
+                                            }
+
 
                                         }
-                                        //reading the temp untill it reach the heating goal
-                                        //byte[] requstFrame = await _modBusMaster.ReadInputRegisters(30012, 1);
-                                        //_port.Write(requstFrame, 0, requstFrame.Length);
-
-                                        //await Task.Delay(100);
-
-                                        //byte[] Response = new byte[256];
-                                        //int bytesRead = _port.Read(Response, 0, Response.Length);
-                                        Dispatcher.UIThread.Post(async () =>
+                                        else
                                         {
-                                            if (ContentArea.Content is Settings result)
+                                            Dispatcher.UIThread.Post(() =>
                                             {
-                                                if (comFountainTemp < result._recipeTable?.HeatingGoal + 0.5 &&
-                                                comFountainTemp > result._recipeTable?.HeatingGoal - 0.5)
+                                                footerMsg.Text = "Contact Programming Team";
+                                            });
+                                        }
+
+                                        vibrationMotor = -1;
+                                    }
+                                    else if (vibrationMotor == 1) // on VIBRATION
+                                    {
+                                        var vibrator = _mapping.Find(x => x.Name == "Vibrator");
+
+                                        if (vibrator != null)
+                                        {
+                                            if (vibrator.BitNumbers.Count > 0)
+                                            {
+                                                ushort registerValue = (ushort)holdingValues[1];
+                                                foreach (var bit in vibrator.BitNumbers)
                                                 {
-                                                    if (setHeatingTimerOnce == 1)
+                                                    registerValue |= (ushort)(1 << bit);
+                                                }
+
+                                               var requstFrame = await _modBusMaster.WriteSingleRegister(1,
+                                                    registerValue);
+                                                byte[] response = new byte[] { 0xFF };
+
+                                                if (!keepSendingFlag)
+                                                {
+                                                    keepSendingFlag = true;
+                                                    response = await keepSending(requstFrame, 7);
+                                                    keepSendingFlag = false;
+                                                }
+                                                if (response.Length != 1 && response[0] != 0xFF)
+                                                {
+                                                    Dispatcher.UIThread.Post(() =>
                                                     {
-                                                        heatingTimer = new Timer(HeatingTimer, null, 0, 1000);
-                                                        setHeatingTimerOnce = -1;
+                                                    if (ContentArea.Content is Settings result)
+                                                    {
+                                                        var StackPanel = result.vibrationBtn.Content as StackPanel;
+                                                        var Label = StackPanel.Children;
+                                                        var underLine = Label[2] as Avalonia.Controls.Shapes.Rectangle;
+                                                        var targetLable = Label[1] as Label;
+                                                        targetLable.Content = "ON";
+                                                        underLine.Fill = Brush.Parse("#A4275D");
                                                     }
+                                                    });
+
+                                                }
+
+
+                                            }
+                                            else
+                                            {
+                                                Dispatcher.UIThread.Post(() =>
+                                                {
+                                                    footerMsg.Text = "Contact Admin";
+                                                });
+                                            }
+
+
+
+
+
+                                        }
+                                        else
+                                        {
+                                            Dispatcher.UIThread.Post(() =>
+                                            {
+                                                footerMsg.Text = "Contact Programming Team";
+                                            });
+                                        }
+                                        vibrationMotor = -1;
+                                    }
+                                    if (vibHeaterMotor == 0) // off VIB. HEATER
+                                    {
+                                        var vibHeater = _mapping.Find(x => x.Name == "Vibrator Heater");
+                                        if (vibHeater != null)
+                                        {
+                                            if (vibHeater.BitNumbers.Count > 0)
+                                            {
+                                                ushort registerValue = (ushort)holdingValues[2];
+
+                                                foreach (var bit in vibHeater.BitNumbers)
+                                                {
+
+                                                    registerValue &= (ushort)~(1 << bit);
+                                                }
+                                               var requstFrame = await _modBusMaster.WriteSingleRegister(ushort.Parse(vibHeater.Address),
+                                                    registerValue);
+                                                byte[] response = new byte[] { 0xFF };
+
+                                                if (!keepSendingFlag)
+                                                {
+                                                    keepSendingFlag = true;
+                                                    response = await keepSending(requstFrame, 7);
+                                                    keepSendingFlag = false;
+                                                }
+                                                if (response.Length != 1 && response[0] != 0xFF)
+                                                {
+                                                   Dispatcher.UIThread.Post(() =>
+                                                {
+                                                    if (ContentArea.Content is Settings result)
+                                                    {
+                                                        var StackPanel = result.vibHeaterBtn.Content as StackPanel;
+                                                        var Label = StackPanel.Children;
+                                                        var underLine = Label[2] as Avalonia.Controls.Shapes.Rectangle;
+                                                        var targetLable = Label[1] as Label;
+                                                        targetLable.Content = "OFF";
+                                                        underLine.Fill = Brush.Parse("#666666");
+                                                    }
+                                                });
+
                                                 }
                                             }
-                                        });
+                                            else
+                                            {
+                                                Dispatcher.UIThread.Post(() =>
+                                                {
+                                                    footerMsg.Text = "Contact Admin";
+                                                });
+                                            }
+                                        }
+
+                                        else
+                                        {
+                                            Dispatcher.UIThread.Post(() =>
+                                            {
+                                                footerMsg.Text = "Contact Programming Team";
+                                            });
+                                        }
+
+                                        vibHeaterMotor = -1;
+                                    }
+                                    else if (vibHeaterMotor == 1) // on VIB. HEATER
+                                    {
+                                        var vibHeater = _mapping.Find(x => x.Name == "Vibrator Heater");
+                                        if (vibHeater != null)
+                                        {
+                                            if (vibHeater.BitNumbers.Count > 0)
+                                            {
+                                                ushort registerValue = (ushort)holdingValues[2];
+                                                foreach (var bit in vibHeater.BitNumbers)
+                                                {
+                                                    registerValue |= (ushort)(1 << bit);
+                                                }
+
+                                               var requstFrame = await _modBusMaster.WriteSingleRegister(2,
+                                                    registerValue);
+                                                byte[] response = new byte[] { 0xFF };
+
+                                                if (!keepSendingFlag)
+                                                {
+                                                    keepSendingFlag = true;
+                                                    response = await keepSending(requstFrame, 7);
+                                                    keepSendingFlag = false;
+                                                }
+                                                if (response.Length != 1 && response[0] != 0xFF)
+                                                {
+                                                    Dispatcher.UIThread.Post(() =>
+                                                    {
+                                                        if (ContentArea.Content is Settings result)
+                                                        {
+                                                            var StackPanel = result.vibHeaterBtn.Content as StackPanel;
+                                                            var Label = StackPanel.Children;
+                                                            var underLine = Label[2] as Avalonia.Controls.Shapes.Rectangle;
+                                                            var targetLable = Label[1] as Label;
+                                                            targetLable.Content = "ON";
+                                                            underLine.Fill = Brush.Parse("#A4275D");
+                                                        }
+                                                    });
+
+                                                }
+
+                                            }
+                                            else
+                                            {
+                                                Dispatcher.UIThread.Post(() =>
+                                                {
+                                                    footerMsg.Text = "Contact Admin";
+                                                });
+                                            }
+
+                                        }
+                                        else
+                                        {
+                                            Dispatcher.UIThread.Post(() =>
+                                            {
+                                                footerMsg.Text = "Contact Programming Team";
+                                            });
+                                        }
+                                        vibHeaterMotor = -1;
+                                    }
+
+                                    if (PumbOn == 1)
+                                    {
+                                        if (pedalMotor == 0) // Manual Pedal
+                                        {
+                                            var pedal = _mapping.Find(x => x.Name.ToLower() == "pedal");
+                                            if (pedal != null)
+                                            {
+                                                // READING THE INPUT REGISTER
+
+                                                ushort registerValue = (ushort)inputValues[1];
+                                                if (allBitsOn != pedal.BitNumbers.All(bit => (registerValue & (1 << bit)) != 0))
+                                                {
+                                                    allBitsOn = pedal.BitNumbers.All(bit => (registerValue & (1 << bit)) != 0);
+                                                    pedalStateChanged = 1;
+                                                }
+                                                else
+                                                {
+                                                    pedalStateChanged = 0;
+                                                }
+
+
+                                                if (!allBitsOn)
+                                                {
+                                                    pedalState = 1;// All bits ON
+                                                }
+                                                else
+                                                {
+                                                    pedalState = 0; // At least one bit is OFF
+                                                }
+
+                                                // READING THE motor REGISTER
+                                                var fount = _mapping.Find(x => x.Name.ToLower() == "Pump".ToLower());
+                                                if (fount != null)
+                                                {
+                                                    if (fount.BitNumbers.Count > 0)
+                                                    {
+
+                                                        ushort MotorRegister = (ushort)holdingValues[3];
+
+                                                        if (pedalState == 1) // If all monitored bits are ON
+                                                        {
+                                                            foreach (var bit in fount.BitNumbers)
+                                                            {
+                                                                MotorRegister |= (ushort)(1 << bit);
+                                                            }
+                                                        }
+                                                        else // If at least one monitored bit is OFF
+                                                        {
+                                                            foreach (var bit in fount.BitNumbers)
+                                                            {
+
+                                                                MotorRegister &= (ushort)~(1 << bit);
+                                                            }
+
+                                                        }
+                                                        if (pedalStateChanged == 1)
+                                                        {
+                                                            // WRITE UPDATED VALUE TO HVO REGISTER
+                                                           var requestFrame = await _modBusMaster.WriteSingleRegister(3, MotorRegister);
+
+                                                            if (!keepSendingFlag)
+                                                            {
+                                                                keepSendingFlag = true;
+                                                                var response = await keepSending(requestFrame, 7);
+                                                                keepSendingFlag = false;
+                                                            }
+                                                         }
+
+                                                    }
+
+                                                }
+
+                                            }
+                                        }
+
+                                        else if (pedalMotor == 1) // auto Pedal
+                                        {
+
+
+                                            if (pedalState == 0) // on
+                                            {
+                                                var fount = _mapping.Find(x => x.Name.ToLower() == "Pump".ToLower());
+                                                if (fount != null)
+                                                {
+                                                    if (fount.BitNumbers.Count > 0)
+                                                    {
+
+                                                        ushort registerValue = (ushort)holdingValues[3];
+                                                        foreach (var bit in fount.BitNumbers)
+                                                        {
+                                                            registerValue |= (ushort)(1 << bit);
+                                                        }
+
+                                                       var requstFrame = await _modBusMaster.WriteSingleRegister(3,
+                                                            registerValue);
+                                                        if (!keepSendingFlag)
+                                                        {
+                                                            keepSendingFlag = true;
+                                                            var response = await keepSending(requstFrame, 7);
+                                                            keepSendingFlag = false;
+                                                        }
+                                                    }
+
+                                                }
+
+                                            }
+                                            else if (pedalState == 1) // off
+                                            {
+                                                var fount = _mapping.Find(x => x.Name.ToLower() == "Pump".ToLower());
+
+                                                if (fount != null)
+                                                {
+                                                    if (fount.BitNumbers.Count > 0)
+                                                    {
+
+                                                        ushort registerValue = (ushort)holdingValues[3];
+
+                                                        foreach (var bit in fount.BitNumbers)
+                                                        {
+                                                            registerValue &= (ushort)~(1 << bit);
+                                                        }
+
+                                                       var requstFrame = await _modBusMaster.WriteSingleRegister(3,
+                                                            registerValue);
+                                                        if (!keepSendingFlag)
+                                                        {
+                                                            keepSendingFlag = true;
+                                                            var response = await keepSending(requstFrame, 7);
+                                                            keepSendingFlag = false;
+                                                        }
+                                                    }
+                                                }
+
+                                            }
+
+                                            pedalState = -1;
+                                            if (setPedalTimerOnce == 1)
+                                            {
+                                                pedalOffTimer = new Timer(PedalOffTimer, null, 0, 1000);
+                                                setPedalTimerOnce = -1;
+                                            }
+                                            else if (setPedalTimerOnce == 0)
+                                            {
+                                                pedalOnTimer = new Timer(PedalOnTimer, null, 0, 1000);
+                                                setPedalTimerOnce = -1;
+                                            }
+                                        }
 
                                     }
-                                    if (cooling == 1)
+
+                                    //Start Recipe
+                                    if (startRecipe == 1)
                                     {
-                                        if (sendComCooling == 1)
+                                        var tankBtm = _mapping.Find(x => x.Name.ToLower() == "Tank Bottom Temp".ToLower());
+                                        var tankWall = _mapping.Find(x => x.Name.ToLower() == "Tank Wall Temp".ToLower());
+                                        var pumb = _mapping.Find(x => x.Name.ToLower() == "Pump Temp".ToLower());
+                                        var fount = _mapping.Find(x => x.Name.ToLower() == "Fountain Temp".ToLower());
+                                        if (tankBtm != null && tankWall != null && pumb != null && fount != null)
                                         {
-                                            foreach (var item in tankBtm.BitNumbers)
+                                            if (tankBtm.BitNumbers.Count > 0 && tankWall.BitNumbers.Count > 0 && pumb.BitNumbers.Count > 0 && fount.BitNumbers.Count > 0)
                                             {
-                                                byte[] coolingFrame = await _modBusMaster.WriteSingleRegister(_map.getSetTempAddress(item), 0);
-                                                _port.Write(coolingFrame, 0, coolingFrame.Length);
-
-                                                var response = await ReadResponseAsync(8);
-                                                if (response.Length == 1 && response[0] == 0xff)
+                                                List<int> setTempValues = new List<int>();
+                                                setTempValues.AddRange([holdingValues[4], holdingValues[5], holdingValues[6], holdingValues[7]]);
+                                                byte[] response = new byte[] { 0xFF };
+                                                if (sendComTankTemp == 1)
                                                 {
-                                                    MessageBox.Show(this, "time out or wrong response", "warnning");
-
-                                                    sendComCooling = -1;
-
-                                                    break;
+                                                    sendComTankTemp = -1;
                                                 }
-                                            }
-                                            foreach (var item in tankWall.BitNumbers)
-                                            {
-                                                byte[] coolingFrame = await _modBusMaster.WriteSingleRegister(_map.getSetTempAddress(item), 0);
-                                                _port.Write(coolingFrame, 0, coolingFrame.Length);
-
-                                                var response = await ReadResponseAsync(8);
-                                                if (response.Length == 1 && response[0] == 0xff)
+                                                if (Heating == 1)
                                                 {
-                                                    MessageBox.Show(this, "time out or wrong response", "warnning");
-
-                                                    sendComCooling = -1;
-
-                                                    break;
-                                                }
-                                            }
-                                            foreach (var item in pumb.BitNumbers)
-                                            {
-                                                byte[] coolingFrame = await _modBusMaster.WriteSingleRegister(_map.getSetTempAddress(item),(int) _machine.PumbMinHeat);
-                                                _port.Write(coolingFrame, 0, coolingFrame.Length);
-
-                                                var response = await ReadResponseAsync(8);
-                                                if (response.Length == 1 && response[0] == 0xff)
-                                                {
-                                                    MessageBox.Show(this, "time out or wrong response", "warnning");
-
-                                                    sendComCooling = -1;
-
-                                                    break;
-                                                }
-                                            }
-                                            foreach (var item in fount.BitNumbers)
-                                            {
-                                                byte[] coolingFrame = await _modBusMaster.WriteSingleRegister(_map.getSetTempAddress(item),(ushort) recipeCoolingGoal);
-                                                _port.Write(coolingFrame, 0, coolingFrame.Length);
-
-                                                var response = await ReadResponseAsync(8);
-                                                if (response.Length == 1 && response[0] == 0xff)
-                                                {
-                                                    MessageBox.Show(this, "time out or wrong response", "warnning");
-
-                                                    sendComCooling = -1;
-
-                                                    break;
-                                                }
-                                            }
-
-                                            sendComCooling = -1;
-                                            Dispatcher.UIThread.Post(async () =>
-                                            {
-                                                footerMsg.Text = "waiting Cooling Temp";
-                                            });
-
-                                        }
-                                       
-                                        Dispatcher.UIThread.Post(async () =>
-                                        {
-
-                                            if (ContentArea.Content is Settings result)
-                                            {
-                                                if (comFountainTemp < result._recipeTable?.CoolingGoal + 0.5 &&
-                                                comFountainTemp > result._recipeTable?.CoolingGoal - 0.5)
-                                                {
-                                                    if (setCoolingTimerOnce == 1)
+                                                    if (sendComHeating == 1)
                                                     {
-                                                        coolingTimer = new Timer(CoolingTimer, null, 0, 1000);
-                                                        setCoolingTimerOnce = -1;
+                                                        Dispatcher.UIThread.Post(() =>
+                                                        {
+                                                            if (ContentArea.Content is Settings result)
+                                                            {
+                                                                recipeHeatingGoal = result._recipeTable.HeatingGoal;
+                                                                recipeCoolingGoal = result._recipeTable.CoolingGoal;
+                                                                recipePouringGoal = result._recipeTable.PouringGoal;
+                                                            }
+                                                        });
+
+                                                        foreach (var item in tankBtm.BitNumbers)
+                                                        {
+                                                            setTempValues[item - 8] =(int) _machine.TankMaxHeat;
+                                                        }
+                                                        foreach (var item in tankWall.BitNumbers)
+                                                        {
+                                                            setTempValues[item - 8] = (int)_machine.TankMaxHeat;
+                                                        }
+                                                        foreach (var item in pumb.BitNumbers)
+                                                        {
+                                                            setTempValues[item - 8] = (int)_machine.PumbMaxHeat;
+                                                        }
+                                                        foreach (var item in fount.BitNumbers)
+                                                        {
+                                                            setTempValues[item - 8] = (int)recipeHeatingGoal;
+                                                        }
+                                                        byte[] requstFrame = await _modBusMaster.WriteMultipleRegisters(4, setTempValues.ToArray());
+                                                        if (!keepSendingFlag)
+                                                        {
+                                                            keepSendingFlag = true;
+                                                            response = await keepSending(requstFrame, 7);
+                                                            keepSendingFlag = false;
+                                                        }
+                                                        if (response.Length != 1 && response[0] != 0xFF)
+                                                        {
+                                                            Dispatcher.UIThread.Post(async () =>
+                                                            {
+                                                                footerMsg.Text = "waiting Heating Temp";
+
+                                                            });
+                                                        }
+
+                                                     
+                                                        sendComHeating = -1;
+
                                                     }
+                                                    Dispatcher.UIThread.Post(async () =>
+                                                    {
+                                                        if (ContentArea.Content is Settings result)
+                                                        {
+                                                            if (comFountainTemp < result._recipeTable?.HeatingGoal + 0.5 &&
+                                                            comFountainTemp > result._recipeTable?.HeatingGoal - 0.5)
+                                                            {
+                                                                if (setHeatingTimerOnce == 1)
+                                                                {
+                                                                    heatingTimer = new Timer(HeatingTimer, null, 0, 1000);
+                                                                    setHeatingTimerOnce = -1;
+                                                                }
+                                                            }
+                                                        }
+                                                    });
+
                                                 }
-                                            }
-                                        });
-
-                                    }
-                                    if (pouring == 1)
-                                    {
-                                        if (sendComPouring == 1)
-                                        {
-
-                                            foreach (var item in tankBtm.BitNumbers)
-                                            {
-                                                byte[] heatingFrame = await _modBusMaster.WriteSingleRegister(_map.getSetTempAddress(item), (ushort)_machine.TankMaxHeat);
-                                                _port.Write(heatingFrame, 0, heatingFrame.Length);
-
-                                                var response = await ReadResponseAsync(8);
-                                                if (response.Length == 1 && response[0] == 0xff)
+                                                if (cooling == 1)
                                                 {
-                                                    MessageBox.Show(this, "time out or wrong response", "warnning");
+                                                    if (sendComCooling == 1)
+                                                    {
+                                                        foreach (var item in tankBtm.BitNumbers)
+                                                        {
+                                                            setTempValues[item - 8] = 0;
+                                                        }
+                                                        foreach (var item in tankWall.BitNumbers)
+                                                        {
+                                                            setTempValues[item - 8] = 0;
+                                                        }
+                                                        foreach (var item in pumb.BitNumbers)
+                                                        {
+                                                            setTempValues[item - 8] = (int)_machine.PumbMinHeat;
 
-                                                     sendComPouring = -1;
+                                                        }
+                                                        foreach (var item in fount.BitNumbers)
+                                                        {
+                                                            setTempValues[item - 8] = (int)recipeCoolingGoal;
 
-                                                    break;
-                                                }
-                                            }
-                                            foreach (var item in tankWall.BitNumbers)
-                                            {
-                                                byte[] heatingFrame = await _modBusMaster.WriteSingleRegister(_map.getSetTempAddress(item), (ushort)_machine.TankMaxHeat);
-                                                _port.Write(heatingFrame, 0, heatingFrame.Length);
+                                                        }
+                                                        byte[] requstFrame = await _modBusMaster.WriteMultipleRegisters(4, setTempValues.ToArray());
+                                                        if (!keepSendingFlag)
+                                                        {
+                                                            keepSendingFlag = true;
+                                                            response = await keepSending(requstFrame, 7);
+                                                            keepSendingFlag = false;
+                                                        }
+                                                        if (response.Length != 1 && response[0] != 0xFF)
+                                                        {
+                                                            Dispatcher.UIThread.Post(async () =>
+                                                            {
+                                                                footerMsg.Text = "waiting Cooling Temp";
+                                                            });
+                                                        }
+                                                        sendComCooling = -1;
+                                                      
 
-                                                var response = await ReadResponseAsync(8);
-                                                if (response.Length == 1 && response[0] == 0xff)
-                                                {
-                                                    MessageBox.Show(this, "time out or wrong response", "warnning");
+                                                    }
 
-                                                    sendComPouring = -1;
-
-                                                    break;
-                                                }
-                                            }
-                                            foreach (var item in pumb.BitNumbers)
-                                            {
-                                                byte[] heatingFrame = await _modBusMaster.WriteSingleRegister(_map.getSetTempAddress(item), (ushort)_machine.PumbMaxHeat);
-                                                _port.Write(heatingFrame, 0, heatingFrame.Length);
-
-                                                var response = await ReadResponseAsync(8);
-                                                if (response.Length == 1 && response[0] == 0xff)
-                                                {
-                                                    MessageBox.Show(this, "time out or wrong response", "warnning");
-
-                                                    sendComPouring = -1;
-
-                                                    break;
-                                                }
-                                            }
-                                            foreach (var item in fount.BitNumbers)
-                                            {
-                                                byte[] heatingFrame = await _modBusMaster.WriteSingleRegister(_map.getSetTempAddress(item), (ushort)recipePouringGoal);
-                                                _port.Write(heatingFrame, 0, heatingFrame.Length);
-
-                                                var response = await ReadResponseAsync(8);
-                                                if (response.Length == 1 && response[0] == 0xff)
-                                                {
-                                                    MessageBox.Show(this, "time out or wrong response", "warnning");
-
-                                                    sendComPouring = -1;
-
-                                                    break;
-                                                }
-                                            }
-
-                                            sendComPouring = -1;
-                                            Dispatcher.UIThread.Post(async () =>
-                                            {
-                                                footerMsg.Text = "waiting Pouring Temp";
-
-                                            });
-
-                                        }
-                                        Dispatcher.UIThread.Post(async () =>
-                                        {
-                                            if (ContentArea.Content is Settings result)
-                                            {
-                                                if (comFountainTemp < result._recipeTable?.PouringGoal + 0.5 &&
-                                                comFountainTemp > result._recipeTable?.PouringGoal - 0.5)
-                                                {
-                                                    if (setPouringTimerOnce == 1)
+                                                    Dispatcher.UIThread.Post(async () =>
                                                     {
 
-                                                        pouringTimer = new Timer(PouringTimer, null, 0, 1000);
-                                                        setPouringTimerOnce = -1;
+                                                        if (ContentArea.Content is Settings result)
+                                                        {
+                                                            if (comFountainTemp < result._recipeTable?.CoolingGoal + 0.5 &&
+                                                            comFountainTemp > result._recipeTable?.CoolingGoal - 0.5)
+                                                            {
+                                                                if (setCoolingTimerOnce == 1)
+                                                                {
+                                                                    coolingTimer = new Timer(CoolingTimer, null, 0, 1000);
+                                                                    setCoolingTimerOnce = -1;
+                                                                }
+                                                            }
+                                                        }
+                                                    });
+
+                                                }
+                                                if (pouring == 1)
+                                                {
+                                                    if (sendComPouring == 1)
+                                                    {
+
+                                                        foreach (var item in tankBtm.BitNumbers)
+                                                        {
+                                                            setTempValues[item - 8] = (int)_machine.TankMaxHeat;
+
+                                                        }
+                                                        foreach (var item in tankWall.BitNumbers)
+                                                        {
+                                                            setTempValues[item - 8] = (int)_machine.TankMaxHeat;
+
+                                                        }
+                                                        foreach (var item in pumb.BitNumbers)
+                                                        {
+                                                            setTempValues[item - 8] = (int)_machine.PumbMaxHeat;
+
+                                                        }
+                                                        foreach (var item in fount.BitNumbers)
+                                                        {
+                                                            setTempValues[item - 8] = (int)recipePouringGoal;
+
+                                                        }
+                                                        byte[] requstFrame = await _modBusMaster.WriteMultipleRegisters(4, setTempValues.ToArray());
+                                                        if (!keepSendingFlag)
+                                                        {
+                                                            keepSendingFlag = true;
+                                                            response = await keepSending(requstFrame, 7);
+                                                            keepSendingFlag = false;
+                                                        }
+                                                        if (response.Length != 1 && response[0] != 0xFF)
+                                                        {
+                                                            Dispatcher.UIThread.Post(async () =>
+                                                            {
+                                                                footerMsg.Text = "waiting Pouring Temp";
+                                                            });
+                                                        }
+                                                        sendComPouring = -1;
+                                                     
                                                     }
+                                                    Dispatcher.UIThread.Post(async () =>
+                                                    {
+                                                        if (ContentArea.Content is Settings result)
+                                                        {
+                                                            if (comFountainTemp < result._recipeTable?.PouringGoal + 0.5 &&
+                                                            comFountainTemp > result._recipeTable?.PouringGoal - 0.5)
+                                                            {
+                                                                if (setPouringTimerOnce == 1)
+                                                                {
+
+                                                                    pouringTimer = new Timer(PouringTimer, null, 0, 1000);
+                                                                    setPouringTimerOnce = -1;
+                                                                }
+                                                            }
+                                                        }
+                                                    });
+
                                                 }
                                             }
-                                        });
+                                            else
+                                            {
+                                                Dispatcher.UIThread.Post(() => 
+                                                {
+                                                    footerMsg.Text = "Contact Admin";
+                                                });
+                                            }
+                                        }
+
 
                                     }
                                 }
-                            }
-                           
+                                catch (Exception e)
+                                {
 
+                                }
+
+                            }
                         }
 
                     }
@@ -2591,27 +2371,26 @@ namespace DaireApplication.Views
 
                     }
 
-
-
                 }
+
                 // Find the port name corresponding to this serial number
 
-
-
-
-
-                Thread.Sleep(200); // Check every 1 seconds
+                Thread.Sleep(10); // Check every 1 seconds
             }
         }
 
 
-        private async Task<byte[]> ReadResponseAsync(int expectedLength, int timeoutMs = 500)
+        private async Task<byte[]> ReadResponseAsync(int expectedLength, int timeoutMs = 3000, CancellationToken? token = null)
         {
             var buffer = new List<byte>();
             var startTime = DateTime.UtcNow;
-            if (_port!=null &&_port.IsOpen)
+
+            while ((DateTime.UtcNow - startTime).TotalMilliseconds < timeoutMs)
             {
-                while ((DateTime.UtcNow - startTime).TotalMilliseconds < timeoutMs)
+                if (token?.IsCancellationRequested ?? false)
+                    return new byte[] { 0xFF }; // cancelled early
+
+                if (_port != null && _port.IsOpen)
                 {
                     int available = _port.BytesToRead;
                     if (available > 0)
@@ -2626,22 +2405,32 @@ namespace DaireApplication.Views
                         var response = buffer.ToArray();
                         if (IsValidCrc(response))
                         {
+                            var error = errors.FirstOrDefault(x => x.Condition == Error.GridCondition.NoBoardCom);
+                            if (error != null) error.isDeleted = true;
                             return response;
                         }
                         else
                         {
-                            return new byte[] { 0xFF }; // invalid response
+                            return new byte[] { 0xFF };
                         }
                     }
 
-                    await Task.Delay(10);
+                    await Task.Delay(10, token ?? CancellationToken.None);
                 }
-
             }
 
+            if (errors.FirstOrDefault(x => x.Condition == Error.GridCondition.NoBoardCom) == null)
+            {
+                errors.Add(new Error
+                {
+                    errorDate = DateTime.Now,
+                    Condition = Error.GridCondition.NoBoardCom
+                });
+            }
 
-            return new byte[] { 0xFF }; // timeout
+            return new byte[] { 0xFF };
         }
+
         private bool IsValidCrc(byte[] data)
         {
             if (data.Length < 3) return false;
@@ -2678,92 +2467,134 @@ namespace DaireApplication.Views
 
 
 
-        static void ConnectToSerialPort(string portName)
+      public  bool ConnectToSerialPort()
         {
-            int baudRate = 115200;  // Adjust the baud rate according to your device
+            var screenData = _screeen.ReadScreens()?[0];
+
 
             try
             {
-                _port = new SerialPort(portName, baudRate);
-                _port.Parity = Parity.None;
-                _port.StopBits = StopBits.One;
+                if (_port != null && _port.IsOpen)
+                {
+                    _port.Close();
+                }
+                _port = null;
+                _port = new SerialPort(screenData.port, screenData.boundRate );
+                switch (screenData.parity)
+                {
+                    case 0:
+                        _port.Parity = Parity.None;
+                        break;
+                    case 1:
+                        _port.Parity = Parity.Odd;
+                        break;
+                    case 2:
+                        _port.Parity = Parity.Even;
+                        break;
+                    case 3:
+                        _port.Parity = Parity.Mark;
+                        break;
+                    case 4:
+                        _port.Parity = Parity.Space;
+                        break;
+                    default:
+                        _port.Parity = Parity.None;
+                        break;
+                }
+                switch (screenData.stopBits)
+                {
+                    case 0:
+                        _port.StopBits = StopBits.None;
+                        break;
+                    case 1:
+                        _port.StopBits = StopBits.One;
+                        break;
+                    case 2:
+                        _port.StopBits = StopBits.Two;
+                        break;
+                    case 3:
+                        _port.StopBits = StopBits.OnePointFive;
+                        break;
+                    default:
+                        _port.StopBits = StopBits.One;
+                        break;
+                }
                 _port.DataBits = 8;
                 _port.Handshake = Handshake.None;
 
                 // Open the serial port
-                if (_port != null && _port.IsOpen)
-                {
-                    _port.Close();
-                    Console.WriteLine("Closing an already open port.");
-                }
+              
                 _port.Open();
+                return true;
 
-                Console.WriteLine($"Connected to {portName} at {baudRate} baud.");
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error connecting to port {portName}: {ex.Message}");
+
+                Console.WriteLine($"Error connecting to port {screenData.port}: {ex.Message}");
+                _port = null;
+                return false;
             }
         }
         //windows
-        //public static string? FindPortBySerialNumber(string serialNumber)
-        //{
-        //    using var searcher = new ManagementObjectSearcher("SELECT * FROM Win32_PnPEntity WHERE Name LIKE '%(COM%'");
-
-        //    foreach (ManagementObject obj in searcher.Get())
-        //    {
-        //        var name = obj["Name"]?.ToString();
-        //        var deviceId = obj["DeviceID"]?.ToString();
-
-        //        if (name is null || deviceId is null)
-        //            continue;
-
-        //        if (deviceId.Contains(serialNumber, StringComparison.OrdinalIgnoreCase))
-        //        {
-        //            var start = name.LastIndexOf("(COM", StringComparison.OrdinalIgnoreCase);
-        //            var end = name.LastIndexOf(")", StringComparison.OrdinalIgnoreCase);
-        //            if (start >= 0 && end > start)
-        //            {
-        //                return name.Substring(start + 1, end - start - 1);
-        //            }
-        //        }
-        //    }
-
-        //    return null;
-        //}
-        //Linux
-
-        static string? FindPortBySerialNumber(string serialNumber)
+        public static string? FindPortBySerialNumber(string serialNumber)
         {
-            // Get all available serial ports
-            string[] ports = SerialPort.GetPortNames();
+            using var searcher = new ManagementObjectSearcher("SELECT * FROM Win32_PnPEntity WHERE Name LIKE '%(COM%'");
 
-            foreach (string port in ports)
+            foreach (ManagementObject obj in searcher.Get())
             {
-                try
-                {
-                    // Run 'udevadm' to get details about the port
-                    string udevOutput = RunShellCommand($"udevadm info -q all -n {port}");
+                var name = obj["Name"]?.ToString();
+                var deviceId = obj["DeviceID"]?.ToString();
 
-                    // Check if the serial number matches
-                    if (udevOutput.Contains($"ID_SERIAL_SHORT={serialNumber}"))
+                if (name is null || deviceId is null)
+                    continue;
+
+                if (deviceId.Contains(serialNumber, StringComparison.OrdinalIgnoreCase))
+                {
+                    var start = name.LastIndexOf("(COM", StringComparison.OrdinalIgnoreCase);
+                    var end = name.LastIndexOf(")", StringComparison.OrdinalIgnoreCase);
+                    if (start >= 0 && end > start)
                     {
-                        // Match found, return the port name
-                        return port;
+                        return name.Substring(start + 1, end - start - 1);
                     }
                 }
-                catch (Exception ex)
-                {
-                    _port = null;
-
-                    Console.WriteLine($"Error checking port {port}: {ex.Message}");
-                    return null;
-                }
             }
-            _port = null;
 
-            return null;  // No match found
+            return null;
         }
+        //Linux
+
+        //static string? FindPortBySerialNumber(string serialNumber)
+        //{
+        //    // Get all available serial ports
+        //    string[] ports = SerialPort.GetPortNames();
+
+        //    foreach (string port in ports)
+        //    {
+        //        try
+        //        {
+        //            // Run 'udevadm' to get details about the port
+        //            string udevOutput = RunShellCommand($"udevadm info -q all -n {port}");
+
+        //            // Check if the serial number matches
+        //            if (udevOutput.Contains($"ID_SERIAL_SHORT={serialNumber}"))
+        //            {
+        //                // Match found, return the port name
+        //                return port;
+        //            }
+        //        }
+        //        catch (Exception ex)
+        //        {
+        //            _port = null;
+
+        //            Console.WriteLine($"Error checking port {port}: {ex.Message}");
+        //            return null;
+        //        }
+        //    }
+        //    _port = null;
+
+        //    return null;  // No match found
+        //}
 
         static string RunShellCommand(string command)
         {
@@ -2785,6 +2616,8 @@ namespace DaireApplication.Views
             }
         }
 
+
+    
         public void closeConnection()
         {
             isRunning = false;
@@ -2798,7 +2631,21 @@ namespace DaireApplication.Views
 
 
 
+
+
         //Main Window Functions
+        private void errorLogoClick(object? sender, RoutedEventArgs e)
+        {
+            errorPopupOverlay.IsVisible = true;
+            errorTitel.Text = errorLogo.Tag.ToString();
+            errorMsg.Text= errorMsg.Text.Trim();
+        } 
+        private void warningLogoClick(object? sender, RoutedEventArgs e)
+        {
+            warningPopupOverlay.IsVisible = true;
+            warningTitel.Text = warningLogo.Tag.ToString();
+            warningMsg.Text= warningMsg.Text.Trim();
+        }
         private void HomeTraclBtn(object? sender, RoutedEventArgs e)
         {
             if (ContentArea.Content is Settings result)
@@ -3284,6 +3131,14 @@ namespace DaireApplication.Views
             setPedalTimerOnce = -1;
     }
 
+
+        private async void OnWarningPopupOverlayPointerPressed(object? sender, RoutedEventArgs e)
+        {
+            warningPopupOverlay.IsVisible = false;
+
+
+
+        }
         public static class MessageBox
         {
             public static async Task Show(Window owner, string message, string title)

@@ -331,7 +331,7 @@
                 </Border>
                 <Image Source="/Assets/redPlug.png" Width="50" Height="20"></Image>
                 <!-- Apply the #PedalComboBox style by giving it that Name -->
-                <ComboBox Classes="noArrow T"  Margin="0"  Tag="30009" SelectionChanged="TChanged">
+                <ComboBox Classes="noArrow T"  Margin="0"  Tag="8" SelectionChanged="TChanged">
                   <ComboBoxItem Tag="Tank Bottom Temp" Content="TANK BTN. TEMP."/>
                   <ComboBoxItem Tag="Tank Wall Temp" Content="TANK WALL TEMP."/>
                   <ComboBoxItem Tag="Pump Temp" Content="PUMP TEMP."/>
@@ -351,7 +351,7 @@
                 </Border>
                 <Image Source="/Assets/redPlug.png" Width="50" Height="20"></Image>
                 <!-- Apply the #PedalComboBox style by giving it that Name -->
-                <ComboBox Classes="noArrow T"  Margin="0"  Tag="30010" SelectionChanged="TChanged">
+                <ComboBox Classes="noArrow T"  Margin="0"  Tag="9" SelectionChanged="TChanged">
                   <ComboBoxItem Tag="Tank Bottom Temp" Content="TANK BTN. TEMP."/>
                   <ComboBoxItem Tag="Tank Wall Temp" Content="TANK WALL TEMP."/>
                   <ComboBoxItem Tag="Pump Temp" Content="PUMP TEMP."/>
@@ -371,7 +371,7 @@
                 </Border>
                 <Image Source="/Assets/redPlug.png" Width="50" Height="20"></Image>
                 <!-- Apply the #PedalComboBox style by giving it that Name -->
-                <ComboBox Classes="noArrow T"  Margin="0"  Tag="30011" SelectionChanged="TChanged">
+                <ComboBox Classes="noArrow T"  Margin="0"  Tag="10" SelectionChanged="TChanged">
                   <ComboBoxItem Tag="Tank Bottom Temp" Content="TANK BTN. TEMP."/>
                   <ComboBoxItem Tag="Tank Wall Temp" Content="TANK WALL TEMP."/>
                   <ComboBoxItem Tag="Pump Temp" Content="PUMP TEMP."/>
@@ -391,7 +391,7 @@
                 </Border>
                 <Image Source="/Assets/redPlug.png" Width="50" Height="20"></Image>
                 <!-- Apply the #PedalComboBox style by giving it that Name -->
-                <ComboBox Classes="noArrow T"  Margin="0"  Tag="30012" SelectionChanged="TChanged">
+                <ComboBox Classes="noArrow T"  Margin="0"  Tag="11" SelectionChanged="TChanged">
                   <ComboBoxItem Tag="Tank Bottom Temp" Content="TANK BTN. TEMP."/>
                   <ComboBoxItem Tag="Tank Wall Temp" Content="TANK WALL TEMP."/>
                   <ComboBoxItem Tag="Pump Temp" Content="PUMP TEMP."/>
@@ -658,22 +658,30 @@
                               Height="40"
                               Background="#e6e6e6"
                               CornerRadius="5" Padding="5">
-                  <Grid RowDefinitions="*">
-                    <Grid
-                      Grid.Row="0"
-                      ColumnDefinitions="*,Auto">
-                      <TextBlock
-                        Grid.Column="0"
-                        FontSize="22.5"
-                        Foreground="#231f20">
-                        Supply
-                      </TextBlock>
-                      <TextBlock
-                        Grid.Column="1"
-                        FontSize="22.5"
-                        Foreground="#af196f">3-Phases</TextBlock>
+                  <Button Background="Transparent" 
+                          Padding="0,5,5,0"
+                          Width="210"
+                          Height="40"
+                          Click="supplyButtonClick">
+                    <Grid RowDefinitions="*">
+                      <Grid
+                        Grid.Row="0"
+                        ColumnDefinitions="*,Auto">
+                        <TextBlock
+                          Grid.Column="0"
+                          FontSize="22.5"
+                          Foreground="#231f20">
+                          Supply
+                        </TextBlock>
+                        <TextBlock
+                          x:Name="phasesNumberValue"
+                          Grid.Column="1"
+                          FontSize="22.5"
+                          Foreground="#af196f">3-Phases</TextBlock>
+                      </Grid>
                     </Grid>
-                  </Grid>
+                  </Button>
+                  
                 </Border>
                 <!--row 3-->
                 <Border
@@ -681,20 +689,28 @@
                               Height="40"
                               Background="#e6e6e6"
                               CornerRadius="5" Padding="5">
-                  <Grid RowDefinitions="*">
-                    <Grid
-                      Grid.Row="0"
-                      ColumnDefinitions="*,Auto">
-                      <TextBlock
-                        Grid.Column="0"
-                        FontSize="22.5"
-                        Foreground="#231f20">GRID FREQ</TextBlock>
-                      <TextBlock
-                        Grid.Column="1"
-                        FontSize="22.5"
-                        Foreground="#af196f">50Hz</TextBlock>
+                  <Button Background="Transparent"
+                          Width="210"
+                          Height="40"
+                          Padding="0,5,5,0"
+                          Click="gridButtonClick">
+                    <Grid RowDefinitions="*">
+                      <Grid
+                        Grid.Row="0"
+                        ColumnDefinitions="*,Auto">
+                        <TextBlock
+                          Grid.Column="0"
+                          FontSize="22.5"
+                          Foreground="#231f20">GRID FREQ</TextBlock>
+                        <TextBlock
+                          x:Name="gridValue"
+                          Grid.Column="1"
+                          FontSize="22.5"
+                          Foreground="#af196f">50Hz</TextBlock>
+                      </Grid>
                     </Grid>
-                  </Grid>
+                  </Button>
+
                 </Border>
                 <!--row 4-->
                 <Border

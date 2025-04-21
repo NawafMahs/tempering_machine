@@ -10,7 +10,6 @@ namespace AvaloniaApplication1.ViewModels
 {
     public class ModBusMaster
     {
-
         public byte slaveId { get; set; } = 0x01;           // Slave ID (your ESP slave ID)
                                                             //byte functionCode = 0x05;  // Function code for Write Single Coil
                                                             //byte coilAddressHigh = 0x00;  // Coil address (MSB)

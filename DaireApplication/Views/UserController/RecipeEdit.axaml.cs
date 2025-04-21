@@ -235,9 +235,9 @@ public partial class RecipeEdit : UserControl
     {
         //set Values
         _recipeTable = _recipeTable.ReadRecipesById(_recipeTable.Id.ToString());
-        heatingValue.Text = _recipeTable?.HeatingGoal.ToString();
-        coolingValue.Text = _recipeTable?.CoolingGoal.ToString();
-        pouringValue.Text = _recipeTable?.PouringGoal.ToString();
+        heatingValue.Text = _recipeTable?.HeatingGoal == 0 ? "" : _recipeTable?.HeatingGoal.ToString(); 
+        coolingValue.Text = _recipeTable?.CoolingGoal == 0 ? "" : _recipeTable?.CoolingGoal.ToString();
+        pouringValue.Text = _recipeTable?.PouringGoal == 0 ? "" : _recipeTable?.PouringGoal.ToString();
 
         //Set Track Up
         _mainWindow.HomeTrack.IsVisible = true;

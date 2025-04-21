@@ -26,6 +26,7 @@ public partial class AdvanceSettings : UserControl
     public List<Mapping> _mappingRecordes;
     MainWindow _mainWindow;
     private Process? _keyboardProcess;
+    public ErrorSettingsTable _error = new();
     public AdvanceSettings(MainWindow mainWindow)
     {
         InitializeComponent();
@@ -55,12 +56,12 @@ public partial class AdvanceSettings : UserControl
                 // Get the displayed content
 
                 //HVO
-               var result= _mappingRecordes.FindAll(x => x.Address == "40002").Find(c=>c.Name==selectedItem.Content.ToString());
+               var result= _mappingRecordes.FindAll(x => x.Address == "1" && x.IsRead==false).Find(c=>c.Name==selectedItem.Content.ToString());
                 if (result!=null)
                 {
                     if (!result.BitNumbers.Contains(int.Parse(comboBox.Tag.ToString())))
                     {
-                        var oldRecord = _mappingRecordes.Find(x => x.Address == "40002" && x.BitNumbers.Contains(int.Parse(comboBox.Tag.ToString())));
+                        var oldRecord = _mappingRecordes.Find(x => x.Address == "1" && x.IsRead == false && x.BitNumbers.Contains(int.Parse(comboBox.Tag.ToString())));
                         if (oldRecord!=null)
                         {
                             _mapping.DeleteBitNumber(oldRecord.Id, int.Parse(comboBox.Tag.ToString()));
@@ -74,7 +75,7 @@ public partial class AdvanceSettings : UserControl
                 }
                 else
                 {
-                    var oldRecord = _mappingRecordes.Find(x => x.Address == "40002" && x.BitNumbers.Contains(int.Parse(comboBox.Tag.ToString())));
+                    var oldRecord = _mappingRecordes.Find(x => x.Address == "1" && x.IsRead == false && x.BitNumbers.Contains(int.Parse(comboBox.Tag.ToString())));
                     if (oldRecord != null)
                     {
                         _mapping.DeleteBitNumber(oldRecord.Id, int.Parse(comboBox.Tag.ToString()));
@@ -204,12 +205,12 @@ public partial class AdvanceSettings : UserControl
         {
             if (comboBox.SelectedItem is ComboBoxItem selectedItem)
             {
-                var result = _mappingRecordes.FindAll(x => x.Address == "40003").Find(c => c.Name.ToLower() == selectedItem.Tag.ToString().ToLower());
+                var result = _mappingRecordes.FindAll(x => x.Address == "2").Find(c => c.Name.ToLower() == selectedItem.Tag.ToString().ToLower());
                 if (result != null)
                 {
                     if (!result.BitNumbers.Contains(int.Parse(comboBox.Tag.ToString())))
                     {
-                        var oldRecord = _mappingRecordes.Find(x => x.Address == "40003" && x.BitNumbers.Contains(int.Parse(comboBox.Tag.ToString())));
+                        var oldRecord = _mappingRecordes.Find(x => x.Address == "2" && x.BitNumbers.Contains(int.Parse(comboBox.Tag.ToString())));
                         if (oldRecord != null)
                         {
                             _mapping.DeleteBitNumber(oldRecord.Id, int.Parse(comboBox.Tag.ToString()));
@@ -223,7 +224,7 @@ public partial class AdvanceSettings : UserControl
                 }
                 else
                 {
-                    var oldRecord = _mappingRecordes.Find(x => x.Address == "40003" && x.BitNumbers.Contains(int.Parse(comboBox.Tag.ToString())));
+                    var oldRecord = _mappingRecordes.Find(x => x.Address == "2" && x.BitNumbers.Contains(int.Parse(comboBox.Tag.ToString())));
                     if (oldRecord != null)
                     {
                         _mapping.DeleteBitNumber(oldRecord.Id, int.Parse(comboBox.Tag.ToString()));
@@ -232,8 +233,6 @@ public partial class AdvanceSettings : UserControl
 
                     }
                 }
-
-
                 _mappingRecordes = _mapping.ReadMappings();
                 _mainWindow._mapping = _mappingRecordes;
 
@@ -250,12 +249,12 @@ public partial class AdvanceSettings : UserControl
                 // Get the displayed content
 
                 //HVO
-                var result = _mappingRecordes.FindAll(x => x.Address == "30002").Find(c => c.Name.ToLower() == selectedItem.Content.ToString().ToLower());
+                var result = _mappingRecordes.FindAll(x => x.Address == "1" &&x.IsRead==true).Find(c => c.Name.ToLower() == selectedItem.Content.ToString().ToLower());
                 if (result != null)
                 {
                     if (!result.BitNumbers.Contains(int.Parse(comboBox.Tag.ToString())))
                     {
-                        var oldRecord = _mappingRecordes.Find(x => x.Address == "30002" && x.BitNumbers.Contains(int.Parse(comboBox.Tag.ToString())));
+                        var oldRecord = _mappingRecordes.Find(x => x.Address == "1" && x.IsRead == true && x.BitNumbers.Contains(int.Parse(comboBox.Tag.ToString())));
                         if (oldRecord != null)
                         {
                             _mapping.DeleteBitNumber(oldRecord.Id, int.Parse(comboBox.Tag.ToString()));
@@ -269,7 +268,7 @@ public partial class AdvanceSettings : UserControl
                 }
                 else
                 {
-                    var oldRecord = _mappingRecordes.Find(x => x.Address == "30002" && x.BitNumbers.Contains(int.Parse(comboBox.Tag.ToString())));
+                    var oldRecord = _mappingRecordes.Find(x => x.Address == "1" && x.IsRead == true && x.BitNumbers.Contains(int.Parse(comboBox.Tag.ToString())));
                     if (oldRecord != null)
                     {
                         _mapping.DeleteBitNumber(oldRecord.Id, int.Parse(comboBox.Tag.ToString()));
@@ -293,12 +292,12 @@ public partial class AdvanceSettings : UserControl
         {
             if (comboBox.SelectedItem is ComboBoxItem selectedItem)
             {
-                var result = _mappingRecordes.FindAll(x => x.Address == "40004").Find(c => c.Name.ToLower() == selectedItem.Tag.ToString().ToLower());
+                var result = _mappingRecordes.FindAll(x => x.Address == "3").Find(c => c.Name.ToLower() == selectedItem.Tag.ToString().ToLower());
                 if (result != null)
                 {
                     if (!result.BitNumbers.Contains(int.Parse(comboBox.Tag.ToString())))
                     {
-                        var oldRecord = _mappingRecordes.Find(x => x.Address == "40004" && x.BitNumbers.Contains(int.Parse(comboBox.Tag.ToString())));
+                        var oldRecord = _mappingRecordes.Find(x => x.Address == "3" && x.BitNumbers.Contains(int.Parse(comboBox.Tag.ToString())));
                         if (oldRecord != null)
                         {
                             _mapping.DeleteBitNumber(oldRecord.Id, int.Parse(comboBox.Tag.ToString()));
@@ -312,7 +311,7 @@ public partial class AdvanceSettings : UserControl
                 }
                 else
                 {
-                    var oldRecord = _mappingRecordes.Find(x => x.Address == "40004" && x.BitNumbers.Contains(int.Parse(comboBox.Tag.ToString())));
+                    var oldRecord = _mappingRecordes.Find(x => x.Address == "3" && x.BitNumbers.Contains(int.Parse(comboBox.Tag.ToString())));
                     if (oldRecord != null)
                     {
                         _mapping.DeleteBitNumber(oldRecord.Id, int.Parse(comboBox.Tag.ToString()));
@@ -482,6 +481,44 @@ public partial class AdvanceSettings : UserControl
             }
         }
     }
+
+    private async void gridButtonClick(object? sender, RoutedEventArgs e)
+    {
+        var error = _error.ReadErrorSettings()[0];
+        if (gridValue.Text == "50Hz")
+        {
+            error.gridFreq = 60;
+            _error.UpdateError(error);
+            setDefaultValues();
+
+        }
+        else
+        {
+            error.gridFreq = 50;
+            _error.UpdateError(error);
+            setDefaultValues();
+        }
+       
+    }
+    private async void supplyButtonClick(object? sender, RoutedEventArgs e)
+    {
+        var error = _error.ReadErrorSettings()[0];
+        if (phasesNumberValue.Text == "3-Phases")
+        {
+            error.phaseNumber = 1;
+            _error.UpdateError(error);
+            setDefaultValues();
+
+
+        }
+        else
+        {
+            error.phaseNumber = 3;
+            _error.UpdateError(error);
+            setDefaultValues();
+
+        }
+    }
     private void setDefaultValues() 
     {
         _mappingRecordes = _mapping.ReadMappings();
@@ -492,7 +529,7 @@ public partial class AdvanceSettings : UserControl
         //HVO
         for (int i = 0; i < allHVOComboBox.Count; i++)
         {
-            var result = _mappingRecordes.FindAll(x => x.Address == "40002" ).Find(c => c.BitNumbers.Contains(int.Parse(allHVOComboBox[i].Tag.ToString())));
+            var result = _mappingRecordes.FindAll(x => x.Address == "1" && x.IsRead==false ).Find(c => c.BitNumbers.Contains(int.Parse(allHVOComboBox[i].Tag.ToString())));
             if (result != null)
             {
                 allHVOComboBox[i].SelectedIndex = result.Id - 11;
@@ -510,7 +547,7 @@ public partial class AdvanceSettings : UserControl
                  .ToList();
         for (int i = 0; i < allINComboBox.Count; i++)
         {
-            var result = _mappingRecordes.FindAll(x => x.Address == "30002").Find(c => c.BitNumbers.Contains(int.Parse(allINComboBox[i].Tag.ToString())));
+            var result = _mappingRecordes.FindAll(x => x.Address == "1"&&x.IsRead==true).Find(c => c.BitNumbers.Contains(int.Parse(allINComboBox[i].Tag.ToString())));
             if (result != null)
             {
                 allINComboBox[i].SelectedIndex = result.Id - 1;
@@ -529,7 +566,7 @@ public partial class AdvanceSettings : UserControl
                  .ToList();
         for (int i = 0; i < allLOVComboBox.Count; i++)
         {
-            var result = _mappingRecordes.FindAll(x => x.Address == "40003").Find(c => c.BitNumbers.Contains(int.Parse(allLOVComboBox[i].Tag.ToString())));
+            var result = _mappingRecordes.FindAll(x => x.Address == "2" && x.IsRead == false).Find(c => c.BitNumbers.Contains(int.Parse(allLOVComboBox[i].Tag.ToString())));
             if (result != null)
             {
                 allLOVComboBox[i].SelectedIndex = result.Id - 8;
@@ -567,7 +604,7 @@ public partial class AdvanceSettings : UserControl
                .ToList();
         for (int i = 0; i < allMotComboBox.Count; i++)
         {
-            var result = _mappingRecordes.FindAll(x => x.Address == "40004").Find(c => c.BitNumbers.Contains(int.Parse(allMotComboBox[i].Tag.ToString())));
+            var result = _mappingRecordes.FindAll(x => x.Address == "3" && x.IsRead==false).Find(c => c.BitNumbers.Contains(int.Parse(allMotComboBox[i].Tag.ToString())));
             if (result != null)
             {
                 allMotComboBox[i].SelectedIndex = result.Id - 17;
@@ -578,6 +615,11 @@ public partial class AdvanceSettings : UserControl
 
             }
         }
+        var error = _error.ReadErrorSettings()[0];
+
+        phasesNumberValue.Text = $"{error.phaseNumber}-Phases";
+        gridValue.Text = $"{error.gridFreq}Hz";
+
 
     }
 
