@@ -34,13 +34,13 @@ public partial class Admin : UserControl
         InitializeComponent();
         setDefaultSettings();
         setDafaultValues();
-        _mainWindow.logoBtn.DoubleTapped += SoftwareView;
+        _mainWindow.logoBtn.DoubleTapped += AdvanceSettingsView;
     }
-    private void SoftwareView(object? sender, RoutedEventArgs e)
+    private void AdvanceSettingsView(object? sender, RoutedEventArgs e)
     {
         if (_mainWindow.ContentArea.Content== this )
         {
-            _mainWindow.ContentArea.Content = new Software(_mainWindow);
+            _mainWindow.ContentArea.Content = new AdvanceSettings(_mainWindow);
 
         }
 

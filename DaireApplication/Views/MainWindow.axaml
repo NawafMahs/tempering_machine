@@ -215,10 +215,21 @@
         <StackPanel x:Name="footerStartBtn" Orientation="Horizontal" Spacing="20" IsVisible="False">
           <!-- START Button -->
 
-          <Button Content="RECIPE START" Classes="RecipeStart"   Width="320" Height="60" FontSize="40"
+          <Button Content="RECIPE START"
+                  x:Name="recipeStartBtn" Classes="RecipeStart"   Width="320" Height="60" FontSize="40"
                   Background="#008000" Foreground="White" BorderBrush="#008000"
                   CornerRadius="10" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                  VerticalAlignment="Center" Padding="0,0,0,0" Margin="0,0,0,0" Click="RecipeStartBtn"  />
+                  VerticalAlignment="Center" Padding="0,0,0,0" Margin="0,0,0,0" Click="RecipeStartBtn"  >
+            <Button.Styles>
+              <!-- Custom Style for Disabled Button -->
+              <Style Selector="Button:disabled /template/ContentPresenter">
+                <Setter Property="Background" Value="#E6E6E6"/>
+                <Setter Property="Foreground" Value="#231F20"/>
+
+              </Style>
+            </Button.Styles>
+          </Button>
+          
           
           <!--PRE-HEATING Button-->
 
@@ -226,7 +237,16 @@
                  Background="#d45500" Foreground="White" BorderBrush="#d45500"
                  CornerRadius="10" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                  VerticalAlignment="Center" Padding="0,0,0,0" Margin="0,0,0,0"
-                 Click="PreHeatingClick" />
+                 Click="PreHeatingClick" >
+            <Button.Styles>
+              <!-- Custom Style for Disabled Button -->
+              <Style Selector="Button:disabled /template/ContentPresenter">
+                <Setter Property="Background" Value="#E6E6E6"/>
+                <Setter Property="Foreground" Value="#231F20"/>
+
+              </Style>
+            </Button.Styles>
+          </Button>
           
         </StackPanel>
 
@@ -307,7 +327,8 @@
 
 
     <!-- Overlay Background for Popup -->
-    <Border x:Name="errorPopupOverlay" Background="#80000000" Grid.RowSpan="3" IsVisible="False" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" ZIndex="99"  >
+    <Border x:Name="errorPopupOverlay" Background="#80000000" Grid.RowSpan="3" IsVisible="False" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" ZIndex="99"
+            PointerPressed="OnErrorPopupOverlayPointerPressed">
       <!-- Popup User Control -->
 
       <!-- Module for Name Entry -->

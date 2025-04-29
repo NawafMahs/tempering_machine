@@ -15,6 +15,7 @@ namespace AvaloniaApplication1.DataBase
         public string Password { get; set; }
         public bool CanEdit { get; set; }
         public bool IsAdmin { get; set; }
+        public bool IsActive { get; set; }
 
         public List<UserTable> ReadUsers()
         {
@@ -34,7 +35,8 @@ namespace AvaloniaApplication1.DataBase
                         UserName = columns[1],
                         Password = columns[2],
                         CanEdit = columns[3] =="1" ?true:false,
-                        IsAdmin=columns[4] =="1" ?true: false
+                        IsAdmin=columns[4] =="1" ?true: false,
+                        IsActive=columns[5] =="1" ?true: false,
                     });
                 }
                 return users;
@@ -66,6 +68,7 @@ namespace AvaloniaApplication1.DataBase
                     {
                         if (!string.IsNullOrWhiteSpace(updatedUser.Password))
                             columns[2] = updatedUser.Password;
+                        columns[5] = updatedUser.IsActive?"1":"0";
 
                         lines[i] = string.Join(",", columns);
                         mappingFound = true;

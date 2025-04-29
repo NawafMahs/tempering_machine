@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace DaireApplication.DataBase
@@ -12,6 +13,7 @@ namespace DaireApplication.DataBase
         public int Id { get; set; }
         public int gridFreq { get; set; }
         public int phaseNumber { get; set; }
+        public bool extPower { get; set; }
 
 
         public List<ErrorSettingsTable>? ReadErrorSettings()
@@ -33,6 +35,7 @@ namespace DaireApplication.DataBase
                     Id = int.Parse(columns[0]),
                     gridFreq = int.Parse(columns[1]),
                     phaseNumber = int.Parse(columns[2]),
+                    extPower = columns[3] == "1"
                 });
             }
 
@@ -57,6 +60,7 @@ namespace DaireApplication.DataBase
                 {
                     columns[1] = updatedError.gridFreq.ToString();
                     columns[2] = updatedError.phaseNumber.ToString();
+                    columns[3] = updatedError.extPower ? "1" : "0";
 
                     lines[i] = string.Join(",", columns);
                     updated = true;

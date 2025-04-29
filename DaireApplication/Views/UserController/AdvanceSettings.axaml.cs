@@ -6,6 +6,7 @@ using Avalonia.LogicalTree;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
 using Avalonia.Threading;
+using AvaloniaApplication1.DataBase;
 using DaireApplication.DataBase;
 using DaireApplication.Views;
 using DynamicData;
@@ -27,6 +28,9 @@ public partial class AdvanceSettings : UserControl
     MainWindow _mainWindow;
     private Process? _keyboardProcess;
     public ErrorSettingsTable _error = new();
+    TextBlock targetText = new TextBlock();
+    int oldValue = 0;
+
     public AdvanceSettings(MainWindow mainWindow)
     {
         InitializeComponent();
@@ -518,6 +522,25 @@ public partial class AdvanceSettings : UserControl
             setDefaultValues();
 
         }
+    } 
+    private async void extPowerClick(object? sender, RoutedEventArgs e)
+    {
+        var error = _error.ReadErrorSettings()[0];
+        if (extPowerValue.Text == "Yes")
+        {
+            error.extPower = false;
+            _error.UpdateError(error);
+            setDefaultValues();
+
+
+        }
+        else
+        {
+            error.extPower = true;
+            _error.UpdateError(error);
+            setDefaultValues();
+
+        }
     }
     private void setDefaultValues() 
     {
@@ -619,7 +642,85 @@ public partial class AdvanceSettings : UserControl
 
         phasesNumberValue.Text = $"{error.phaseNumber}-Phases";
         gridValue.Text = $"{error.gridFreq}Hz";
+        extPowerValue.Text = error.extPower ? "Yes" : "No";
+        var config = _configration.ReadConfigrations()[0];
+        i_neutValue.Text = config.i_neut.ToString();
+        i_mot1Value.Text = config.i_mot1.ToString();
+        i_mot2Value.Text = config.i_mot2.ToString();
 
+
+
+    }
+    private void OnPopupOverlayPointerPressed(object sender, PointerPressedEventArgs e)
+    {
+        targetText.Text = oldValue.ToString();
+        keyBoardPopup.IsVisible = false;
+    }
+    private void OnKeyClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button button)
+        {
+            targetText.Text += button.Content;
+        }
+
+    }
+    private void OnBackClick(object? sender, RoutedEventArgs e)
+    {
+        if (!string.IsNullOrEmpty(targetText.Text))
+        {
+            // Remove the last character from the text box
+            targetText.Text = targetText.Text.Remove(targetText.Text.Length - 1, 1);
+            //number = number.Remove(number.Length - 1);
+        }
+
+    }
+    private void EnterClick(object? sender, RoutedEventArgs e)
+    {
+        var config = _configration.ReadConfigrations()[0];
+        if (targetText.Name== "i_mot2Value")
+        {
+            config.i_mot2 = Int32.Parse(targetText.Text);
+        }
+        else if (targetText.Name == "i_mot1Value")
+        {
+            config.i_mot1 = Int32.Parse(targetText.Text);
+
+        }
+        else
+        {
+            config.i_neut = Int32.Parse(targetText.Text);
+
+        }
+        _configration.UpdateConfigration(config);
+        setDefaultValues();
+        _mainWindow.sendConfig = true;
+        keyBoardPopup.IsVisible = false;
+
+
+    }
+    private void ShowNumberKeyBoard(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button button)
+        {
+            if (button.Name=="i_mot2")
+            {
+                targetText = i_mot2Value;
+            }
+            else if (button.Name == "i_mot1")
+            {
+                targetText = i_mot1Value;
+
+            }
+            else if (button.Name== "i_neut")
+            {
+                targetText = i_neutValue;
+
+            }
+            oldValue = Int32.Parse(targetText.Text);
+            targetText.Text = "";
+            keyBoardPopup.IsVisible = true;
+
+        }
 
     }
 

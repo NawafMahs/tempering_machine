@@ -46,7 +46,7 @@
                     <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Classes="in" Tag="0">
                       <TextBlock
                         Grid.Column="0"
-                        Text="ACTIVE"
+                        Text="PASSIVE"
                         Foreground="#918f90"
                         FontSize="19"
                         FontWeight="Light"
@@ -58,7 +58,7 @@
                              Width="5"
                               Height="27"
                               CornerRadius="1"
-                             Background="#AF196F"
+                             Background="#666666"
                              HorizontalAlignment="Right"/>
 
                     </Grid>
@@ -154,7 +154,7 @@
                     <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Classes="in" Tag="4">
                       <TextBlock
                         Grid.Column="0"
-                        Text="ACTIVE"
+                        Text="PASSIVE"
                         Foreground="#918f90"
                         FontSize="19"
                         FontWeight="Light"
@@ -166,7 +166,7 @@
                              Width="5"
                               Height="27"
                               CornerRadius="1"
-                             Background="#AF196F"
+                             Background="#666666"
                              HorizontalAlignment="Right"/>
 
                     </Grid>
@@ -181,7 +181,7 @@
                     <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Classes="in" Tag="5">
                       <TextBlock
                         Grid.Column="0"
-                        Text="ACTIVE"
+                        Text="PASSIVE"
                         Foreground="#918f90"
                         FontSize="19"
                         FontWeight="Light"
@@ -193,7 +193,7 @@
                              Width="5"
                               Height="27"
                               CornerRadius="1"
-                             Background="#AF196F"
+                             Background="#666666"
                              HorizontalAlignment="Right"/>
 
                     </Grid>
@@ -243,7 +243,7 @@
                             <TextBlock Foreground="#231F20" Text="Curr="
                             FontSize="18"
                             />
-                            <TextBlock x:Name="curr1" Foreground="#AF196F" Text="0"
+                            <TextBlock x:Name="curr1" Foreground="#AF196F" Text="0.0"
                               FontSize="18"/>
                             <TextBlock Foreground="#231F20" Text="A"
                               FontSize="18"/>
@@ -266,13 +266,13 @@
                             <TextBlock Foreground="#231F20" Text="MOT-1 "
                             FontSize="18"/>
 
-                            <TextBlock Foreground="#231F20" Text="ON"
+                            <TextBlock Foreground="#231F20" Text="OFF"
                               FontSize="18"/>
 
                           </StackPanel>
                           <Border CornerRadius="5" Margin="0,0,0,-8"
                           Width="104" Height="5"
-                          Background="#AF196F"
+                          Background="#666666"
                           HorizontalAlignment="Center" VerticalAlignment="Bottom"/>
 
                         </Grid>
@@ -381,12 +381,12 @@
                             VerticalAlignment="Center" HorizontalAlignment="Center" Classes="hvo" Tag="0">
                           <TextBlock Grid.Row="0" FontSize="19"  Text="1" Foreground="#231F20"
                              VerticalAlignment="Top" HorizontalAlignment="Center"/>
-                          <TextBlock Grid.Row="1" FontSize="19" Text="ON" Foreground="#231F20"
+                          <TextBlock Grid.Row="1" FontSize="19" Text="OFF" Foreground="#231F20"
                              VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,0"/>
                           <!-- Colored bar on the right -->
                           <Border Grid.Row="2"
                                   Width="32" Height="5"
-                                  Background="#AF196F"
+                                  Background="#666666"
                                   HorizontalAlignment="Center"
                                   VerticalAlignment="Bottom" CornerRadius="5" Margin="0,0,0,0"/>
 
@@ -404,12 +404,12 @@
                             VerticalAlignment="Center" HorizontalAlignment="Center" Classes="hvo" Tag="1">
                           <TextBlock Grid.Row="0" FontSize="19"  Text="2" Foreground="#231F20"
                              VerticalAlignment="Top" HorizontalAlignment="Center"/>
-                          <TextBlock Grid.Row="1" FontSize="19" Text="ON" Foreground="#231F20"
+                          <TextBlock Grid.Row="1" FontSize="19" Text="OFF" Foreground="#231F20"
                              VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,0"/>
                           <!-- Colored bar on the right -->
                           <Border Grid.Row="2"
                                   Width="32" Height="5"
-                                  Background="#AF196F"
+                                  Background="#666666"
                                   HorizontalAlignment="Center"
                                   VerticalAlignment="Bottom" CornerRadius="5" Margin="0,0,0,0"/>
 
@@ -428,12 +428,12 @@
                             VerticalAlignment="Center" HorizontalAlignment="Center" Classes="hvo" Tag="2">
                           <TextBlock Grid.Row="0" FontSize="19"  Text="3" Foreground="#231F20"
                              VerticalAlignment="Top" HorizontalAlignment="Center"/>
-                          <TextBlock Grid.Row="1" FontSize="19" Text="ON" Foreground="#231F20"
+                          <TextBlock Grid.Row="1" FontSize="19" Text="OFF" Foreground="#231F20"
                              VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,0"/>
                           <!-- Colored bar on the right -->
                           <Border Grid.Row="2"
                                   Width="32" Height="5"
-                                  Background="#AF196F"
+                                  Background="#666666"
                                   HorizontalAlignment="Center"
                                   VerticalAlignment="Bottom" CornerRadius="5" Margin="0,0,0,0"/>
 
@@ -500,12 +500,12 @@
                               VerticalAlignment="Center" HorizontalAlignment="Center" Classes="hvo" Tag="5">
                             <TextBlock Grid.Row="0" FontSize="19"  Text="6" Foreground="#231F20"
                                VerticalAlignment="Top" HorizontalAlignment="Center"/>
-                            <TextBlock Grid.Row="1" FontSize="19" Text="ON" Foreground="#231F20"
+                            <TextBlock Grid.Row="1" FontSize="19" Text="OFF" Foreground="#231F20"
                                VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,0"/>
                             <!-- Colored bar on the right -->
                             <Border Grid.Row="2"
                                     Width="32" Height="5"
-                                    Background="#AF196F"
+                                    Background="#666666"
                                     HorizontalAlignment="Center"
                                     VerticalAlignment="Bottom" CornerRadius="5" Margin="0,0,0,0"/>
 
@@ -537,12 +537,12 @@
           <Grid Grid.Column="0" RowDefinitions="0.21*,1.31*">
             <Grid Grid.Row="0"></Grid>
             <StackPanel Grid.Row="1" Spacing="30.8"  Height="215"   Orientation="Vertical" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="0,0,5,0">
-              <Ellipse Classes="in" Tag="0"  Width="10" Height="10" Fill="#71C837"/>
+              <Ellipse Classes="in" Tag="0"  Width="10" Height="10" Fill="#666666"/>
               <Ellipse Classes="in" Tag="1"  Width="10" Height="10" Fill="#666666"/>
               <Ellipse Classes="in" Tag="2"  Width="10" Height="10" Fill="#666666" Margin="0,0,0,0"/>
               <Ellipse Classes="in" Tag="3"  Width="10" Height="10" Fill="#666666" Margin="0,0,0,0"/>
-              <Ellipse Classes="in" Tag="4" Width="10" Height="10" Fill="#71C837" Margin="0,0,0,0"/>
-              <Ellipse Classes="in" Tag="5" Width="10" Height="10" Fill="#71C837"/>
+              <Ellipse Classes="in" Tag="4" Width="10" Height="10" Fill="#666666" Margin="0,0,0,0"/>
+              <Ellipse Classes="in" Tag="5" Width="10" Height="10" Fill="#666666"/>
             </StackPanel>
           </Grid>
           <Grid Grid.Column="1" ColumnDefinitions="*,6*">
@@ -562,22 +562,22 @@
                 <Grid Grid.Row="0" ColumnDefinitions="*,*,*" >
                   <Grid Grid.Column="0"   Width="130" Margin="20,0,0,15">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" Spacing="115">
-                      <Ellipse Classes="motorState" Tag="0"  Width="10" Height="10" Fill="#FF6600"  />
+                      <Ellipse Classes="motorState" Tag="0"  Width="10" Height="10" Fill="#666666"  />
                       <Ellipse Classes="motorState" Tag="1"  Width="10" Height="10" Fill="#666666"/>
                     </StackPanel>
                   </Grid>
                   <Grid Grid.Column="1"  Width="155"  Margin="-10,0,0,15" >
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" Spacing="40">
-                      <Ellipse Classes="hvo" Tag="0"  Width="10" Height="10" Fill="#FF6600" />
-                      <Ellipse Classes="hvo" Tag="1"  Width="10" Height="10" Fill="#FF6600"/>
-                      <Ellipse Classes="hvo" Tag="2"  Width="10" Height="10" Fill="#FF6600" Margin="-2,0,0,0"/>
+                      <Ellipse Classes="hvo" Tag="0"  Width="10" Height="10" Fill="#666666" />
+                      <Ellipse Classes="hvo" Tag="1"  Width="10" Height="10" Fill="#666666"/>
+                      <Ellipse Classes="hvo" Tag="2"  Width="10" Height="10" Fill="#666666" Margin="-2,0,0,0"/>
                       <Ellipse Classes="hvo" Tag="3"  Width="10" Height="10" Fill="#666666" Margin="0,0,0,0"/>
                     </StackPanel>
                   </Grid>
                   <Grid Grid.Column="2" Width="" Margin="14,0,0,15" Background="" >
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" Spacing="65">
                       <Ellipse Classes="hvo" Tag="4"  Width="10" Height="10" Fill="#666666"/>
-                      <Ellipse Classes="hvo" Tag="5" Width="10" Height="10" Fill="#FF6600"/>
+                      <Ellipse Classes="hvo" Tag="5" Width="10" Height="10" Fill="#666666"/>
                     </StackPanel>
                   </Grid>
                 </Grid>
@@ -593,28 +593,33 @@
                   </Grid>
                   <Grid Grid.Column="1"  Background="">
                     <StackPanel Orientation="Horizontal" Margin="18,0,0,0" VerticalAlignment="Bottom" Spacing="40">
-                      <Ellipse Classes="lvo" Tag="0" Width="10" Height="10" Fill="#71C837"/>
-                      <Ellipse Classes="lvo" Tag="1" Width="10" Height="10" Fill="#71C837"/>
-                      <Ellipse Classes="lvo" Tag="2" Width="10" Height="10" Fill="#71C837"/>
+                      <Ellipse Classes="lvo" Tag="0" Width="10" Height="10" Fill="#666666"/>
+                      <Ellipse Classes="lvo" Tag="1" Width="10" Height="10" Fill="#666666"/>
+                      <Ellipse Classes="lvo" Tag="2" Width="10" Height="10" Fill="#666666"/>
                       <Ellipse Classes="lvo" Tag="3" Width="10" Height="10" Fill="#666666" Margin="-1,0,0,0"/>
                       <StackPanel  Margin="0,0,0,15" Orientation="Vertical" Spacing="5">
                         <Ellipse Classes="lvo" Tag="5" Width="10" Height="10" Fill="#666666"/>
-                        <Ellipse Classes="lvo" Tag="4" Width="10" Height="10" Fill="#71C837"/>
+                        <Ellipse Classes="lvo" Tag="4" Width="10" Height="10" Fill="#666666"/>
                       </StackPanel>
                       <StackPanel Margin="0,0,0,15" Orientation="Vertical" Spacing="5">
                         <Ellipse Classes="lvo" Tag="7" Width="10" Height="10" Fill="#666666"/>
-                        <Ellipse Classes="lvo" Tag="6" Width="10" Height="10" Fill="#71C837"/>
+                        <Ellipse Classes="lvo" Tag="6" Width="10" Height="10" Fill="#666666"/>
                       </StackPanel>
                       <StackPanel  Margin="0,0,0,15" Orientation="Vertical" Spacing="5">
                         <Ellipse Classes="lvo" Tag="9" Width="10" Height="10" Fill="#666666"/>
-                        <Ellipse Classes="lvo" Tag="8" Width="10" Height="10" Fill="#71C837"/>
+                        <Ellipse Classes="lvo" Tag="8" Width="10" Height="10" Fill="#666666"/>
                       </StackPanel>
-                      
+          
                     </StackPanel>
                   </Grid>
                 </Grid>
               </Grid>
-              <Grid Grid.Row="2" Background=""></Grid>
+              <Grid Grid.Row="2" ColumnDefinitions="*,*,1.1*" Background="">
+                <Grid Background="" Grid.Column="2">
+                  <Ellipse x:Name="extPowerLed" Classes="VDC" Margin="0,0,0,30" Width="10" Height="10" Fill="#666666"/>
+                </Grid>
+               
+              </Grid>
             </Grid>
           </Grid>
           
@@ -657,7 +662,7 @@
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0" Foreground="#231F20" Text="AN-1 =" 
               FontSize="20" HorizontalAlignment="Center" Margin="5,0,0,0"/>
-                        <TextBlock x:Name="an1" Grid.Column="1" Text="60.0" FontSize="20" Foreground="#AF196F" HorizontalAlignment="Center"/>
+                        <TextBlock x:Name="an1" Grid.Column="1" Text="0.0" FontSize="20" Foreground="#AF196F" HorizontalAlignment="Center"/>
                         <TextBlock Grid.Column="2" Foreground="#231F20" Text="%" FontSize="20" HorizontalAlignment="Center"/>
                       </Grid>
                     </Button>
@@ -679,7 +684,7 @@
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0" Foreground="#231F20" Text="AN-2 ="
               FontSize="20" HorizontalAlignment="Center" Margin="5,0,0,0"/>
-                        <TextBlock x:Name="an2"  Grid.Column="1" Text="99.9" FontSize="20" Foreground="#AF196F" HorizontalAlignment="Center"/>
+                        <TextBlock x:Name="an2"  Grid.Column="1" Text="0.0" FontSize="20" Foreground="#AF196F" HorizontalAlignment="Center"/>
                         <TextBlock Grid.Column="2" Foreground="#231F20" Text="%" FontSize="20" HorizontalAlignment="Center"/>
                       </Grid>
                     </Button>
@@ -721,7 +726,7 @@
                           </Grid.ColumnDefinitions>
                           <StackPanel Grid.Column="0" Orientation="Horizontal">
                             <TextBlock  Foreground="#231F20" Text="T-1 =" FontSize="20" HorizontalAlignment="Center" Margin="5,0,0,0"/>
-                            <TextBlock x:Name="t1"   Text="-9.5" FontSize="20" Foreground="#AF196F" HorizontalAlignment="Center"/>
+                            <TextBlock x:Name="t1"   Text="0.0" FontSize="20" Foreground="#AF196F" HorizontalAlignment="Center"/>
                           </StackPanel>
 
                           <TextBlock Grid.Column="1" Foreground="#231F20" Text="°C" FontSize="20" HorizontalAlignment="Center"/>
@@ -746,7 +751,7 @@
                           </Grid.ColumnDefinitions>
                           <StackPanel Grid.Column="0" Orientation="Horizontal">
                             <TextBlock   Foreground="#231F20" Text="T-2 =" FontSize="20" HorizontalAlignment="Center" Margin="5,0,0,0"/>
-                            <TextBlock x:Name="t2" Text="+27.5" FontSize="20" Foreground="#AF196F" HorizontalAlignment="Center"/>
+                            <TextBlock x:Name="t2" Text="0.0" FontSize="20" Foreground="#AF196F" HorizontalAlignment="Center"/>
                           </StackPanel>
 
                           <TextBlock Grid.Column="1" Foreground="#231F20" Text="°C" FontSize="20" HorizontalAlignment="Center"/>
@@ -773,7 +778,7 @@
                           </Grid.ColumnDefinitions>
                           <StackPanel Grid.Column="0" Orientation="Horizontal">
                             <TextBlock  Foreground="#231F20" Text="T-3 =" FontSize="20" HorizontalAlignment="Center" Margin="5,0,0,0"/>
-                            <TextBlock x:Name="t3" Text="+48.1" FontSize="20" Foreground="#AF196F" HorizontalAlignment="Center"/>
+                            <TextBlock x:Name="t3" Text="0.0" FontSize="20" Foreground="#AF196F" HorizontalAlignment="Center"/>
                           </StackPanel>
 
                           <TextBlock Grid.Column="1" Foreground="#231F20" Text="°C" FontSize="20" HorizontalAlignment="Center"/>
@@ -798,7 +803,7 @@
                           </Grid.ColumnDefinitions>
                           <StackPanel Grid.Column="0" Orientation="Horizontal">
                             <TextBlock  Foreground="#231F20" Text="T-4 =" FontSize="20" HorizontalAlignment="Center" Margin="5,0,0,0"/>
-                            <TextBlock x:Name="t4" Text="+103.6" FontSize="20" Foreground="#AF196F" HorizontalAlignment="Center"/>
+                            <TextBlock x:Name="t4" Text="0.0" FontSize="20" Foreground="#AF196F" HorizontalAlignment="Center"/>
                           </StackPanel>
 
                           <TextBlock Grid.Column="1" Foreground="#231F20" Text="°C" FontSize="20" HorizontalAlignment="Center"/>
@@ -845,12 +850,12 @@
                                   VerticalAlignment="Center" HorizontalAlignment="Center" Classes="lvo" Tag="0">
                                 <TextBlock Grid.Row="0" FontSize="19"  Text="1" Foreground="#231F20"
                                    VerticalAlignment="Top" HorizontalAlignment="Center"/>
-                                <TextBlock Grid.Row="1" FontSize="19" Text="ON" Foreground="#231F20"
+                                <TextBlock Grid.Row="1" FontSize="19" Text="OFF" Foreground="#231F20"
                                    VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,0"/>
                                 <!-- Colored bar on the right -->
                                 <Border Grid.Row="2"
                                         Width="32" Height="5"
-                                        Background="#AF196F"
+                                        Background="#666666"
                                         HorizontalAlignment="Center"
                                         VerticalAlignment="Bottom" CornerRadius="5" Margin="0,0,0,0"/>
 
@@ -867,12 +872,12 @@
                                   VerticalAlignment="Center" HorizontalAlignment="Center" Classes="lvo" Tag="1">
                                 <TextBlock Grid.Row="0" FontSize="19"  Text="2" Foreground="#231F20"
                                    VerticalAlignment="Top" HorizontalAlignment="Center"/>
-                                <TextBlock Grid.Row="1" FontSize="19" Text="ON" Foreground="#231F20"
+                                <TextBlock Grid.Row="1" FontSize="19" Text="OFF" Foreground="#231F20"
                                    VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,0"/>
                                 <!-- Colored bar on the right -->
                                 <Border Grid.Row="2"
                                         Width="32" Height="5"
-                                        Background="#AF196F"
+                                        Background="#666666"
                                         HorizontalAlignment="Center"
                                         VerticalAlignment="Bottom" CornerRadius="5" Margin="0,0,0,0"/>
 
@@ -890,12 +895,12 @@
                                   VerticalAlignment="Center" HorizontalAlignment="Center" Classes="lvo" Tag="2">
                                 <TextBlock Grid.Row="0" FontSize="19"  Text="3" Foreground="#231F20"
                                    VerticalAlignment="Top" HorizontalAlignment="Center"/>
-                                <TextBlock Grid.Row="1" FontSize="19" Text="ON" Foreground="#231F20"
+                                <TextBlock Grid.Row="1" FontSize="19" Text="OFF" Foreground="#231F20"
                                    VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,0"/>
                                 <!-- Colored bar on the right -->
                                 <Border Grid.Row="2"
                                         Width="32" Height="5"
-                                        Background="#AF196F"
+                                        Background="#666666"
                                         HorizontalAlignment="Center"
                                         VerticalAlignment="Bottom" CornerRadius="5" Margin="0,0,0,0"/>
 
@@ -1189,8 +1194,8 @@
                               <ColumnDefinition Width="*"/>
                               <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Foreground="#231F20" Text="VAC Ph1:" FontSize="16.5" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,0"/>
-                            <TextBlock x:Name="ph1" Grid.Column="1" Text="220" FontSize="16.5" Foreground="#AF196F" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Column="0" Foreground="#231F20" Text="VAC Ph1: " FontSize="16.5" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,0"/>
+                            <TextBlock x:Name="ph1" Grid.Column="1" Text="0" FontSize="16.5" Foreground="#AF196F" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             <TextBlock Grid.Column="2" Foreground="#231F20" Text="V" FontSize="16.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                           </Grid>
                         </Grid>
@@ -1202,7 +1207,7 @@
                               <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Foreground="#231F20" Text="VAC Ph2:" FontSize="16.5" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,0"/>
-                            <TextBlock x:Name="ph2" Grid.Column="1" Text="220" FontSize="16.5" Foreground="#AF196F" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="ph2" Grid.Column="1" Text="0" FontSize="16.5" Foreground="#AF196F" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             <TextBlock Grid.Column="2" Foreground="#231F20" Text="V" FontSize="16.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                           </Grid>
                         </Grid>
@@ -1214,7 +1219,7 @@
                               <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Foreground="#231F20" Text="VAC Ph3:" FontSize="16.5" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,0"/>
-                            <TextBlock x:Name="ph3" Grid.Column="1" Text="220" FontSize="16.5" Foreground="#AF196F" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="ph3" Grid.Column="1" Text="0" FontSize="16.5" Foreground="#AF196F" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             <TextBlock Grid.Column="2" Foreground="#231F20" Text="V" FontSize="16.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                           </Grid>
                         </Grid>
@@ -1240,7 +1245,7 @@
                             <ColumnDefinition Width="Auto"/>
                           </Grid.ColumnDefinitions>
                           <TextBlock Grid.Column="0" Foreground="#231F20" Text="I-Neutral:" FontSize="16.5" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,0"/>
-                          <TextBlock x:Name="i_nut" Grid.Column="1" Text="8.3" FontSize="16.5" Foreground="#AF196F" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                          <TextBlock x:Name="i_nut" Grid.Column="1" Text="0.0" FontSize="16.5" Foreground="#AF196F" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                           <TextBlock Grid.Column="2" Foreground="#231F20" Text="A" FontSize="16.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Grid>
                       </Button>
@@ -1262,7 +1267,7 @@
                             <ColumnDefinition Width="Auto"/>
                           </Grid.ColumnDefinitions>
                           <TextBlock Grid.Column="0" Foreground="#231F20" Text="Grid Freq:" FontSize="16.5" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,0"/>
-                          <TextBlock x:Name="gridFreq" Grid.Column="1" Text="50.3" FontSize="16.5" Foreground="#AF196F" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                          <TextBlock x:Name="gridFreq" Grid.Column="1" Text="0.0" FontSize="16.5" Foreground="#AF196F" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                           <TextBlock Grid.Column="2" Foreground="#231F20" Text="Hz" FontSize="16.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Grid>
                       </Button>
@@ -1366,7 +1371,7 @@
                                 CornerRadius="4"
                                 Background="#E6E6E6"
                           Padding="5,0,0,0"
-                >
+                          x:Name="phaseContainer">
                           <StackPanel Orientation="Vertical" Spacing="-8">
                             <Button Width="141" Height="36" Padding="0" Margin="0" HorizontalAlignment="Center" Background="Transparent">
                               <Grid RowDefinitions="*,*">
@@ -1389,7 +1394,7 @@
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Grid.Column="0" Text="PhaseLack" Foreground="#020202"
                                   VerticalAlignment="Center" FontSize="17"/>
-                                    <Rectangle  Classes="flag"  Tag="5" Grid.Column="1" RadiusX="4" RadiusY="4" Width="12" Height="12" Fill="#FF0000" HorizontalAlignment="Right" Margin="0,0,5,0"  ></Rectangle>
+                                    <Rectangle  Classes="flag"  Tag="5" Grid.Column="1" RadiusX="4" RadiusY="4" Width="12" Height="12" Fill="#666666" HorizontalAlignment="Right" Margin="0,0,5,0"  ></Rectangle>
                                   </Grid>
                                 </Grid>
                               </Grid>
@@ -1437,7 +1442,7 @@
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Grid.Column="0" Text="HiCurrNeut2" Foreground="#020202"
                                   VerticalAlignment="Center" FontSize="17"/>
-                                    <Rectangle  Classes="flag"  Tag="8" Grid.Column="1" RadiusX="4" RadiusY="4" Width="12" Height="12" Fill="#FF0000" HorizontalAlignment="Right" Margin="0,0,5,0"  ></Rectangle>
+                                    <Rectangle  Classes="flag"  Tag="8" Grid.Column="1" RadiusX="4" RadiusY="4" Width="12" Height="12" Fill="#666666" HorizontalAlignment="Right" Margin="0,0,5,0"  ></Rectangle>
                                   </Grid>
                                 </Grid>
                               </Grid>

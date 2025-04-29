@@ -5,6 +5,7 @@ using DaireApplication.ViewModels;
 using DaireApplication.Views;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Threading;
@@ -33,7 +34,7 @@ namespace DaireApplication.Loops
                 //}
 
 
-                foreach (var item in _mainWindow.errors.ToList())
+                foreach (var item in MainWindow.errors.ToList())
                 {
 
                     if ((DateTime.Now - item.errorDate).TotalSeconds >= 1)
@@ -51,39 +52,59 @@ namespace DaireApplication.Loops
                             Dispatcher.UIThread.Post(() =>
                             {
                                 _mainWindow.errorMsg.Text = _mainWindow.errorMsg.Text.Replace($"- {item.GetDisplayNames(item.Condition)}", "");
-                                _mainWindow.errors.Remove(item);
+                                MainWindow.errors.Remove(item);
                             });
                         }
                         Dispatcher.UIThread.Post(() =>
                         {
                             _mainWindow.errorMsg.Text = _mainWindow.errorMsg.Text.Trim();
+                            if (_mainWindow.ContentArea.Content is Settings settings)
+                            {
+                                settings.mixerBtn.IsEnabled = false;
+                                settings.fountainBtn.IsEnabled = false;
+                                settings.moldHeaterBtn.IsEnabled = false;
+                                settings.vibrationBtn.IsEnabled = false;
+                                settings.vibHeaterBtn.IsEnabled = false;
+                                _mainWindow.PreHeatingBtn.IsEnabled = false;
+                                _mainWindow.recipeStartBtn.IsEnabled = false;
+                            }
                         });
 
                     }
                 }
 
-                if (_mainWindow.errors.Count > 0 && (DateTime.Now - _mainWindow.errors.Min(x => x.errorDate)).TotalSeconds >= 1)
+                if (MainWindow.errors.Count > 0 && (DateTime.Now - MainWindow.errors.Min(x => x.errorDate)).TotalSeconds >= 1)
                 {
-                    await Dispatcher.UIThread.InvokeAsync(() =>
+                     Dispatcher.UIThread.Post(() =>
                     {
                         _mainWindow.errorLogo.IsVisible = true;
 
-                        _mainWindow.errorLogo.Tag = $"Error Numbers: {_mainWindow.errors.Count}";
-                        _mainWindow.footerMsg.Text = $"Error Numbers: {_mainWindow.errors.Count}";
-                        _mainWindow.errorLogoBtn.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        _mainWindow.errorLogo.Tag = $"Error Numbers: {MainWindow.errors.Count}";
+                        _mainWindow.footerMsg.Text = $"Error Numbers: {MainWindow.errors.Count}";
+                        //_mainWindow.errorLogoBtn.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                     });
 
                 }
                 else
                 {
-                    Dispatcher.UIThread.Post(() =>
+                   Dispatcher.UIThread.Post(() =>
                     {
-                        _mainWindow.errors.Clear();
+                        //MainWindow.errors.Clear();
                         _mainWindow.errorLogo.IsVisible = false;
                         _mainWindow.errorPopupOverlay.IsVisible = false;
+                        if (_mainWindow.ContentArea.Content is Settings settings)
+                        {
+                            settings.mixerBtn.IsEnabled = true;
+                            settings.fountainBtn.IsEnabled = true;
+                            settings.moldHeaterBtn.IsEnabled = true;
+                            settings.vibrationBtn.IsEnabled = true;
+                            settings.vibHeaterBtn.IsEnabled = true;
+                            _mainWindow.PreHeatingBtn.IsEnabled = true;
+                            _mainWindow.recipeStartBtn.IsEnabled = true;
+                        }
                     });
                 }
-                Thread.Sleep(1000);
+                await Task.Delay(1000);
             }
         }
 

@@ -6,6 +6,8 @@ using Avalonia.LogicalTree;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
 using AvaloniaApplication1.DataBase;
+using DaireApplication.DataBase;
+using DaireApplication.ViewModels;
 using DaireApplication.Views;
 using System;
 using System.Collections.Generic;
@@ -16,6 +18,7 @@ namespace DaireApplication;
 public partial class Diagnostics : UserControl
 {
     private MainWindow? _mainWindow;
+    private ErrorSettingsTable _error=new();
     public string GrayColor="#666666";
     public string RedColor= "#FF0000";
     public string GreenColor= "#71C837";
@@ -133,12 +136,25 @@ public partial class Diagnostics : UserControl
     {
         if (sender is Button button)
         {
-           _mainWindow.resetError = true; ;
+           _mainWindow.resetError = true; 
         }
 
     }
     private void getUiElementes() 
     {
+        var error = _error.ReadErrorSettings()[0];
+
+        if (error.phaseNumber == 1)
+        {
+            phaseContainer.Background = Avalonia.Media.Brushes.Gray;
+            phaseContainer.IsEnabled = false;
+        }
+        else
+        {
+            phaseContainer.Background = Brush.Parse("#E6E6E6");
+            phaseContainer.IsEnabled = true;
+        }
+
         flagRectangles = this.GetLogicalDescendants()
                .OfType<Rectangle>()
                .Where(cb => cb.Classes.Contains("flag"))

@@ -145,17 +145,17 @@ namespace DaireApplication.Views
         public bool resetPort { get; set; } = false;
         public bool keepSendingFlag { get; set; } = false;
 
-
         public DateTime lastActivity = DateTime.Now;
 
         ScreeenTable screenData = new();
-       public List<Error> errors = new();
+       public static List<Error> errors = new();
 
 
         public MainWindow()
         {
             InitializeComponent();
             ContentArea.Content = new Home(this);
+            this.Closing += OnClosingWindow;
 
 
             _machine = _machine.ReadMachine();
@@ -183,7 +183,11 @@ namespace DaireApplication.Views
             //    IsBackground = true
             //};
             //touchThread.Start();
-            monitorThread = new Thread(MonitorPortsLoop) { IsBackground = true };
+            monitorThread = new Thread(() => MonitorPortsLoop())
+            {
+                IsBackground = true,
+                Priority = ThreadPriority.Highest
+            };
             monitorThread.Start();
 
         }
@@ -261,6 +265,7 @@ namespace DaireApplication.Views
 
             byte[] tankeResponse = new byte[256];
             var fountainResponse = new byte[256];
+            HoldingRegister holdingRegister=new HoldingRegister();
 
             double tankTempValue = -1;
             double fountainTempValue = -1;
@@ -298,48 +303,89 @@ namespace DaireApplication.Views
 
                 Debug.WriteLine("keepSending started");
 
-                var interval = screenData.sendingTime;
+                var interval = screenData.sendingTime; // 50ms interval
                 var stopwatch = Stopwatch.StartNew();
-                var nextTick = stopwatch.ElapsedMilliseconds;
+                var nextTick = stopwatch.ElapsedMilliseconds; // Set the first send time to 0ms
 
                 var timeoutWatch = Stopwatch.StartNew(); // ⏱️ for full loop timeout
+                bool receivedValidResponse = false;
 
-                while (!cts.IsCancellationRequested)
+                // Task for sending data continuously
+                var sendTask = Task.Run(async () =>
                 {
-                    var now = stopwatch.ElapsedMilliseconds;
-                    if (now >= nextTick)
+                    while (!cts.Token.IsCancellationRequested)
                     {
-                        _port.Write(request, 0, request.Length);
-                        Debug.WriteLine($"Sent at {now}ms");
-                        nextTick += interval;
+                        var now = stopwatch.ElapsedMilliseconds;
+
+                        // Send data when the current time has passed the next scheduled send time
+                        if (now >= nextTick)
+                        {
+                            // Send the data packet
+                            _port.Write(request, 0, request.Length);
+                            Debug.WriteLine($"Sent at {now}ms with next {nextTick}");
+
+                            // Update nextTick by adding the interval to the current time
+                            nextTick = now + interval;
+                        }
+
+                        // Add a small delay to prevent a tight loop (allows CPU resources for other tasks)
+                        //await Task.Delay(1, cts.Token);
                     }
+                }, cts.Token);
 
-                    var response = await TryReadOnce(expectedLength, cts.Token);
-                    responses.Add(response);
-
-                    if (response.Length != 1 && response[0] != 0xFF)
+                // Task for receiving responses continuously
+                var receiveTask = Task.Run(async () =>
+                {
+                    while (!cts.Token.IsCancellationRequested && !receivedValidResponse)
                     {
-                        Debug.WriteLine($"Received valid response at {DateTime.Now:HH:mm:ss.fff}");
-                        break;
+                        // Try reading the response (if available)
+                        if (_port.BytesToRead>0)
+                        {
+                            nextTick +=  interval;
+
+                            var response = await TryReadOnce(expectedLength, cts.Token);
+                            responses.Add(response);
+                           
+                            if (response.Length != 1 && response[0] != 0xFF)
+                            {
+                                Debug.WriteLine($"Received valid response at {DateTime.Now:HH:mm:ss.fff}");
+                                receivedValidResponse = true; // Stop reading and sending once valid response is received
+                            }
+                        }     
+                       
+
+                        // ⏱️ hard stop if taking too long
+                        if (timeoutWatch.ElapsedMilliseconds > 3000)
+                        {
+                            if (!errors.Any(x => x.Condition == Error.GridCondition.NoBoardCom))
+                            {
+                                errors.Add(new Error
+                                {
+                                    errorDate = DateTime.Now,
+                                    Condition = Error.GridCondition.NoBoardCom
+                                });
+                            }
+                            Debug.WriteLine($"keepSending timeout hit");
+                            timeoutWatch = Stopwatch.StartNew();
+                            //break;
+                        }
+
+                        // Add a small delay to allow other tasks to run
+                        await Task.Delay(1, cts.Token);
                     }
+                }, cts.Token);
 
-                    // ⏱️ hard stop if taking too long
-                    if (timeoutWatch.ElapsedMilliseconds > 5000)
-                    {
-                        Debug.WriteLine("keepSending timeout hit");
-                        break;
-                    }
+                // Wait for either receiving a valid response or timeout
+                await Task.WhenAny(receiveTask, sendTask);
 
-                    await Task.Delay(1, cts.Token);
-                }
-
+                // Cancel the send task once we have a valid response or timeout
                 cts.Cancel();
+
                 Debug.WriteLine("keepSending end");
 
                 var valid = responses.FirstOrDefault(x => x.Length != 1 && x[0] != 0xFF);
                 return valid ?? new byte[] { 0xFF };
             }
-
 
             async Task<byte[]> TryReadOnce(int expectedLength, CancellationToken token)
             {
@@ -380,14 +426,7 @@ namespace DaireApplication.Views
                     await Task.Delay(10, token);
                 }
 
-                if (!errors.Any(x => x.Condition == Error.GridCondition.NoBoardCom))
-                {
-                    errors.Add(new Error
-                    {
-                        errorDate = DateTime.Now,
-                        Condition = Error.GridCondition.NoBoardCom
-                    });
-                }
+               
 
                 return new byte[] { 0xFF };
             }
@@ -493,6 +532,9 @@ namespace DaireApplication.Views
 
                                         values.Clear();
                                         _configrations = _config.ReadConfigrations();
+                                        values.Add(_configrations[0].i_neut*10);
+                                        values.Add(_configrations[0].i_mot1*10);
+                                        values.Add(_configrations[0].i_mot2*10);
                                         foreach (var item in _configrations)
                                         {
                                             values.Add(item.Max);
@@ -506,11 +548,11 @@ namespace DaireApplication.Views
                                         }
                                         _port.DiscardInBuffer();
                                         _port.DiscardOutBuffer();
-                                        byte[] requstConfig = await _modBusMaster.WriteMultipleRegisters(11, values.ToArray());
+                                        byte[] requstConfig = await _modBusMaster.WriteMultipleRegisters(8, values.ToArray());
                                         await _keepSendingLock.WaitAsync();
                                         try
                                         {
-                                            var response = await keepSending(requstConfig, 8);
+                                            var response = await keepSending(requstConfig, 7);
                                             if (response.Length != 1 && response[0] != 0xFF)
                                             {
 
@@ -533,7 +575,6 @@ namespace DaireApplication.Views
                                         restBoard = false;
                                     }
                                     List<int> inputValues = new List<int>();
-                                    List<int> holdingValues = new List<int>();
 
                                     if (isReadingTemp)
                                     {
@@ -611,7 +652,7 @@ namespace DaireApplication.Views
                                                 }
                                                 //// Grid Freq
                                                 _error = _error.ReadErrorSettings()[0];
-                                                if (inputValues[15] > _error.gridFreq * 1.1)
+                                                if (inputValues[17] > _error.gridFreq * 1.1)
                                                 {
                                                     if (errors.FirstOrDefault(x => x.Condition == Error.GridCondition.GridFrequencyHigh) == null)
                                                     {
@@ -631,7 +672,7 @@ namespace DaireApplication.Views
                                                         errors.First(x => x.Condition == Error.GridCondition.GridFrequencyHigh).isDeleted = true;
                                                     }
                                                 }
-                                                if (inputValues[15] < _error.gridFreq * 0.9)
+                                                if (inputValues[17] < _error.gridFreq * 0.9)
                                                 {
                                                     if (errors.FirstOrDefault(x => x.Condition == Error.GridCondition.GridFrequencyLow) == null)
                                                     {
@@ -735,8 +776,8 @@ namespace DaireApplication.Views
                                                     diagnostics.ph2.Text = inputValues[3].ToString();
                                                     diagnostics.ph3.Text = inputValues[4].ToString();
 
-                                                    diagnostics.i_nut.Text = inputValues[5].ToString();
-                                                    diagnostics.gridFreq.Text = inputValues[17].ToString();
+                                                    diagnostics.i_nut.Text = (inputValues[5]/10.0).ToString();
+                                                    diagnostics.gridFreq.Text = (inputValues[17]/10.0).ToString();
                                                     // Inputes
                                                     foreach (var item in diagnostics.InputesElements.OfType<Grid>().ToList())
                                                     {
@@ -768,9 +809,17 @@ namespace DaireApplication.Views
                                                     diagnostics.t3.Text = inputValues[10].ToString();
                                                     diagnostics.t4.Text = inputValues[11].ToString();
                                                     //InternalTemp
-                                                    diagnostics.internalTemp.Text = inputValues[15].ToString();
-                                                    diagnostics.hsTemp.Text = inputValues[14].ToString();
-                                                    diagnostics.ExtPwr.Text = inputValues[16].ToString();
+                                                    diagnostics.internalTemp.Text = (inputValues[15]/10.0).ToString();
+                                                    diagnostics.hsTemp.Text = (inputValues[14]/10.0).ToString();
+                                                    if (inputValues[16]>40)
+                                                    {
+                                                        diagnostics.extPowerLed.Fill= Brush.Parse(diagnostics.RedColor);
+                                                    }
+                                                    else
+                                                    {
+                                                        diagnostics.extPowerLed.Fill = Brush.Parse(diagnostics.GrayColor);
+                                                    }
+                                                    diagnostics.ExtPwr.Text = (inputValues[16]/10.0).ToString();
 
                                                 }
                                             });
@@ -856,120 +905,7 @@ namespace DaireApplication.Views
                                     );
                                         }
 
-                                        // reading holding registers
-
-                                        var requstHolding = await _modBusMaster.ReadHoldingRegister(0, 8);
-
-
-                                        var HoldingResponse = await keepSending(requstHolding,11);
-                                        if (HoldingResponse.Length != 1 && HoldingResponse[0] != 0xFF)
-                                        {
-                                            var result = HoldingResponse.Skip(3).Take(HoldingResponse.Count() - 5).ToArray();
-                                            for (int i = 0; i < result.Length; i = i + 2)
-                                            {
-                                                holdingValues.Add(((result[i] << 8) | result[i + 1]));
-                                            }
-                                            var hvo = ToBinary(holdingValues[1]);
-                                            var lvo = ToBinary(holdingValues[2]);
-                                            var motor = ToBinary(holdingValues[3]);
-
-                                            Dispatcher.UIThread.Post(async () =>
-                                            {
-                                                if (ContentArea.Content is Diagnostics diagnostics)
-                                                {
-                                                    // Motore
-                                                    foreach (var item in diagnostics.MotoreState.OfType<Grid>().ToList())
-                                                    {
-                                                        var stackPanel = item.Children[0] as StackPanel;
-                                                        var text = stackPanel.Children[1] as TextBlock;
-                                                        var border = item.Children[1] as Border;
-                                                        if (motor[int.Parse(item.Tag.ToString())])
-                                                        {
-
-                                                            text.Text = "ON";
-                                                            border.Background = Brush.Parse(diagnostics.PinkColor);
-                                                            diagnostics.MotoreState.OfType<Ellipse>().ToList().Find(x => x.Tag.ToString() == item.Tag.ToString()).Fill = Brush.Parse(diagnostics.OrangeColor);
-
-                                                        }
-                                                        else
-                                                        {
-                                                            text.Text = "OFF";
-                                                            border.Background = Brush.Parse(diagnostics.GrayColor);
-                                                            diagnostics.MotoreState.OfType<Ellipse>().ToList().Find(x => x.Tag.ToString() == item.Tag.ToString()).Fill = Brush.Parse(diagnostics.GrayColor);
-
-
-                                                        }
-                                                    }
-
-                                                    // HVO
-                                                    foreach (var item in diagnostics.hvoOutPuts.OfType<Grid>().ToList())
-                                                    {
-                                                        var text = item.Children[1] as TextBlock;
-                                                        var border = item.Children[2] as Border;
-                                                        if (hvo[int.Parse(item.Tag.ToString())])
-                                                        {
-
-                                                            text.Text = "ON";
-                                                            border.Background = Brush.Parse(diagnostics.PinkColor);
-                                                            diagnostics.hvoOutPuts.OfType<Ellipse>().ToList().Find(x => x.Tag.ToString() == item.Tag.ToString()).Fill = Brush.Parse(diagnostics.OrangeColor);
-
-                                                        }
-                                                        else
-                                                        {
-                                                            text.Text = "OFF";
-                                                            border.Background = Brush.Parse(diagnostics.GrayColor);
-                                                            diagnostics.hvoOutPuts.OfType<Ellipse>().ToList().Find(x => x.Tag.ToString() == item.Tag.ToString()).Fill = Brush.Parse(diagnostics.GrayColor);
-
-
-                                                        }
-                                                    }
-
-                                                    // LVO
-                                                    foreach (var item in diagnostics.lvoOutPuts.OfType<Grid>().ToList())
-                                                    {
-                                                        var text = item.Children[1] as TextBlock;
-                                                        var border = item.Children[2] as Border;
-                                                        if (lvo[int.Parse(item.Tag.ToString())])
-                                                        {
-
-                                                            text.Text = "ON";
-                                                            border.Background = Brush.Parse(diagnostics.PinkColor);
-                                                            diagnostics.lvoOutPuts.OfType<Ellipse>().ToList().Find(x => x.Tag.ToString() == item.Tag.ToString()).Fill = Brush.Parse(diagnostics.GreenColor);
-
-                                                        }
-                                                        else
-                                                        {
-                                                            text.Text = "OFF";
-                                                            border.Background = Brush.Parse(diagnostics.GrayColor);
-                                                            diagnostics.lvoOutPuts.OfType<Ellipse>().ToList().Find(x => x.Tag.ToString() == item.Tag.ToString()).Fill = Brush.Parse(diagnostics.GrayColor);
-
-
-                                                        }
-                                                    }
-                                                    foreach (var item in diagnostics.lvoOutPuts.OfType<StackPanel>().ToList())
-                                                    {
-                                                        var text = item.Children[1] as TextBlock;
-                                                        var border = item.Children[2] as Border;
-                                                        if (lvo[int.Parse(item.Tag.ToString())])
-                                                        {
-
-                                                            text.Text = "ON";
-                                                            border.Background = Brush.Parse(diagnostics.PinkColor);
-                                                            diagnostics.lvoOutPuts.OfType<Ellipse>().ToList().Find(x => x.Tag.ToString() == item.Tag.ToString()).Fill = Brush.Parse(diagnostics.GreenColor);
-
-                                                        }
-                                                        else
-                                                        {
-                                                            text.Text = "OFF";
-                                                            border.Background = Brush.Parse(diagnostics.GrayColor);
-                                                            diagnostics.lvoOutPuts.OfType<Ellipse>().ToList().Find(x => x.Tag.ToString() == item.Tag.ToString()).Fill = Brush.Parse(diagnostics.GrayColor);
-
-
-                                                        }
-                                                    }
-                                                }
-                                            });
-                                        }
+                                       
                                         //read mot val
 
                                         if (inputValues.Count!=0)
@@ -979,8 +915,8 @@ namespace DaireApplication.Views
                                             {
                                                 if (ContentArea.Content is Diagnostics diagnostics)
                                                 {
-                                                    diagnostics.curr1.Text = inputValues[6].ToString();
-                                                    diagnostics.curr2.Text = inputValues[7].ToString();
+                                                    diagnostics.curr1.Text = (inputValues[6]/10.0).ToString();
+                                                    diagnostics.curr2.Text = (inputValues[7]/10.0).ToString();
                                                 }
                                             });
                                         }
@@ -991,54 +927,59 @@ namespace DaireApplication.Views
                                     //Motor
                                     if (boardIsMotorOn == 1) // turn motor on
                                     {
-                                        if (holdingValues.Count!=0)
-                                        {
-                                            ushort registerValue = (ushort)(holdingValues[3] | (1 << boardMotorBitNumber));
+                                        ushort registerValue = (ushort)(holdingRegister.motor | (1 << boardMotorBitNumber));
 
-                                           var requstFrame = await _modBusMaster.WriteSingleRegister(3,
-                                                registerValue);
-                                            if (!keepSendingFlag)
+                                        var requstFrame = await _modBusMaster.WriteSingleRegister(3,
+                                             registerValue);
+                                        if (!keepSendingFlag)
+                                        {
+                                            keepSendingFlag = true;
+                                            var response = await keepSending(requstFrame, 7);
+                                            if (response.Length != 1 && response[0] != 0xFF)
                                             {
-                                                keepSendingFlag = true;
-                                                var response = await keepSending(requstFrame, 7);
-                                                keepSendingFlag = false;
+                                                holdingRegister.motor = registerValue;
+
                                             }
+                                            keepSendingFlag = false;
                                         }
                                         boardIsMotorOn = -1;
                                     }
                                     else if (boardIsMotorOn == 0)//turn motor off
                                     {
-                                        if (holdingValues.Count != 0)
-                                        {
-                                            ushort registerValue = (ushort)(holdingValues[3] & ~(1 << boardMotorBitNumber));
+                                        ushort registerValue = (ushort)(holdingRegister.motor & ~(1 << boardMotorBitNumber));
 
-                                           var requstFrame = await _modBusMaster.WriteSingleRegister(3,
-                                                registerValue);
-                                            if (!keepSendingFlag)
+                                        var requstFrame = await _modBusMaster.WriteSingleRegister(3,
+                                             registerValue);
+                                        if (!keepSendingFlag)
+                                        {
+                                            keepSendingFlag = true;
+                                            var response = await keepSending(requstFrame, 7);
+                                            if (response.Length != 1 && response[0] != 0xFF)
                                             {
-                                                keepSendingFlag = true;
-                                                var response = await keepSending(requstFrame, 7);
-                                                keepSendingFlag = false;
+                                                holdingRegister.motor = registerValue;
+
                                             }
+                                            keepSendingFlag = false;
                                         }
                                         boardIsMotorOn = -1;
                                     }
+                                  
                                     //Hvo
                                     if (boardIsHvoOn == 1) // turn motor on
                                     {
-                                       
-                                        if (holdingValues.Count!=0)
-                                        {
-                                            ushort registerValue = (ushort)(holdingValues[1] | (1 << boardHvoBitNumber));
+                                        ushort registerValue = (ushort)(holdingRegister.hvOut | (1 << boardHvoBitNumber));
 
-                                          var requstFrame = await _modBusMaster.WriteSingleRegister(1,
-                                                registerValue);
-                                            if (!keepSendingFlag)
+                                        var requstFrame = await _modBusMaster.WriteSingleRegister(1,
+                                              registerValue);
+                                        if (!keepSendingFlag)
+                                        {
+                                            keepSendingFlag = true;
+                                            var response = await keepSending(requstFrame, 7);
+                                            if (response.Length != 0 && response[0] != 0xFF)
                                             {
-                                                keepSendingFlag = true;
-                                                var response = await keepSending(requstFrame, 7);
-                                                keepSendingFlag = false;
+                                                holdingRegister.hvOut = registerValue;
                                             }
+                                            keepSendingFlag = false;
                                         }
 
 
@@ -1046,18 +987,19 @@ namespace DaireApplication.Views
                                     }
                                     else if (boardIsHvoOn == 0)//turn motor off
                                     {
-                                        if (holdingValues.Count!=0)
-                                        {
-                                            ushort registerValue = (ushort)(holdingValues[1] & ~(1 << boardHvoBitNumber));
+                                        ushort registerValue = (ushort)(holdingRegister.hvOut & ~(1 << boardHvoBitNumber));
 
-                                           var requstFrame = await _modBusMaster.WriteSingleRegister(1,
-                                                registerValue);
-                                            if (!keepSendingFlag)
+                                        var requstFrame = await _modBusMaster.WriteSingleRegister(1,
+                                             registerValue);
+                                        if (!keepSendingFlag)
+                                        {
+                                            keepSendingFlag = true;
+                                            var response = await keepSending(requstFrame, 7);
+                                            if (response.Length != 0 && response[0] != 0xFF)
                                             {
-                                                keepSendingFlag = true;
-                                                var response = await keepSending(requstFrame, 7);
-                                                keepSendingFlag = false;
+                                                holdingRegister.hvOut = registerValue;
                                             }
+                                            keepSendingFlag = false;
                                         }
                                         boardIsHvoOn = -1;
 
@@ -1065,35 +1007,37 @@ namespace DaireApplication.Views
                                     //Lvo
                                     if (boardIsLvoOn == 1) // turn motor on
                                     {
-                                        if (holdingValues.Count!=0)
-                                        {
-                                            ushort registerValue = (ushort)(holdingValues[2] | (1 << boardLvoBitNumber));
+                                        ushort registerValue = (ushort)(holdingRegister.lvOut | (1 << boardLvoBitNumber));
 
-                                           var requstFrame = await _modBusMaster.WriteSingleRegister(2,
-                                                registerValue);
-                                            if (!keepSendingFlag)
+                                        var requstFrame = await _modBusMaster.WriteSingleRegister(2,
+                                             registerValue);
+                                        if (!keepSendingFlag)
+                                        {
+                                            keepSendingFlag = true;
+                                            var response = await keepSending(requstFrame, 7);
+                                            if (response.Length != 0 && response[0] != 0xFF)
                                             {
-                                                keepSendingFlag = true;
-                                                var response = await keepSending(requstFrame, 7);
-                                                keepSendingFlag = false;
+                                                holdingRegister.lvOut = registerValue;
                                             }
+                                            keepSendingFlag = false;
                                         }
                                         boardIsLvoOn = -1;
                                     }
                                     else if (boardIsLvoOn == 0)//turn motor off
                                     {
-                                        if (holdingValues.Count!=0)
-                                        {
-                                            ushort registerValue = (ushort)(holdingValues[2] & ~(1 << boardLvoBitNumber));
+                                        ushort registerValue = (ushort)(holdingRegister.lvOut & ~(1 << boardLvoBitNumber));
 
-                                          var requstFrame = await _modBusMaster.WriteSingleRegister(2,
-                                                registerValue);
-                                            if (!keepSendingFlag)
+                                        var requstFrame = await _modBusMaster.WriteSingleRegister(2,
+                                              registerValue);
+                                        if (!keepSendingFlag)
+                                        {
+                                            keepSendingFlag = true;
+                                            var response = await keepSending(requstFrame, 7);
+                                            if (response.Length != 0 && response[0] != 0xFF)
                                             {
-                                                keepSendingFlag = true;
-                                                var response = await keepSending(requstFrame, 7);
-                                                keepSendingFlag = false;
+                                                holdingRegister.lvOut = registerValue;
                                             }
+                                            keepSendingFlag = false;
                                         }
                                         boardIsLvoOn = -1;
 
@@ -1101,17 +1045,18 @@ namespace DaireApplication.Views
                                     //Reset Error
                                     if (resetError) // reset error on
                                     {
-                                        if (holdingValues.Count!=0)
+                                        ushort registerValue = (ushort)(holdingRegister.resetError | (1 << 0));
+                                        var requstFrame = await _modBusMaster.WriteSingleRegister(0,
+                                          registerValue);
+                                        if (!keepSendingFlag)
                                         {
-                                            ushort registerValue = (ushort)(holdingValues[0] | (1 << 0));
-                                          var requstFrame = await _modBusMaster.WriteSingleRegister(0,
-                                            registerValue);
-                                            if (!keepSendingFlag)
+                                            keepSendingFlag = true;
+                                            var response = await keepSending(requstFrame, 7);
+                                            if (response.Length != 0 && response[0] != 0xFF)
                                             {
-                                                keepSendingFlag = true;
-                                                var response = await keepSending(requstFrame, 7);
-                                                keepSendingFlag = false;
+                                                holdingRegister.resetError = registerValue;
                                             }
+                                            keepSendingFlag = false;
                                         }
                                         resetError = false;
                                     }
@@ -1119,7 +1064,7 @@ namespace DaireApplication.Views
                                     if (startPreHeating == 1)
                                     {
                                         List<int> setTempValues = new List<int>();
-                                        setTempValues.AddRange([holdingValues[4], holdingValues[5], holdingValues[6], holdingValues[7]]);
+                                        setTempValues.AddRange([holdingRegister.setTemp1, holdingRegister.setTemp2, holdingRegister.setTemp3, holdingRegister.setTemp4]);
                                         byte[] response = new byte[] { 0xFF };
                                         if (writingMaxTemp == 1)
                                         {
@@ -1164,10 +1109,15 @@ namespace DaireApplication.Views
 
                                             if (response.Length != 1 && response[0] != 0xFF)
                                             {
+                                                holdingRegister.setTemp1 = setTempValues[0];
+                                                holdingRegister.setTemp2 = setTempValues[1];
+                                                holdingRegister.setTemp3 = setTempValues[2];
+                                                holdingRegister.setTemp4 = setTempValues[3];
                                                 Dispatcher.UIThread.Post(() =>
                                                 {
                                                     if (ContentArea.Content is Settings result)
                                                     {
+                                                       
                                                         result.recipeSettings.IsEnabled = false;
                                                         isFlashPreHeating = true;
                                                         footerMsg.Text = "Pre-Heating Active";
@@ -1181,7 +1131,7 @@ namespace DaireApplication.Views
                                     if (startPreHeating == 0)
                                     {
                                         List<int> setTempValues = new List<int>();
-                                        setTempValues.AddRange([holdingValues[4], holdingValues[5], holdingValues[6], holdingValues[7]]);
+                                        setTempValues.AddRange([holdingRegister.setTemp1, holdingRegister.setTemp2, holdingRegister.setTemp3, holdingRegister.setTemp4]);
                                         byte[] response = new byte[] { 0xFF };
                                         if (writingMaxTemp == 0)
                                         {
@@ -1225,6 +1175,10 @@ namespace DaireApplication.Views
                                             }
                                             if (response.Length != 1 && response[0] != 0xFF)
                                             {
+                                                holdingRegister.setTemp1 = setTempValues[0];
+                                                holdingRegister.setTemp2 = setTempValues[1];
+                                                holdingRegister.setTemp3 = setTempValues[2];
+                                                holdingRegister.setTemp4 = setTempValues[3];
                                                 Dispatcher.UIThread.Post(() =>
                                                 {
                                                     if (ContentArea.Content is Settings result)
@@ -1277,7 +1231,7 @@ namespace DaireApplication.Views
                                                 {
                                                     //turn the motor off and make the button stable
 
-                                                    ushort registerValue =(ushort) holdingValues[3];
+                                                    ushort registerValue =(ushort) holdingRegister.motor;
 
                                                     foreach (var bit in mixer.BitNumbers)
                                                     {
@@ -1296,6 +1250,7 @@ namespace DaireApplication.Views
                                                     }
                                                     if (response.Length != 1 && response[0] != 0xFF)
                                                     {
+                                                        holdingRegister.motor = registerValue;
                                                         Dispatcher.UIThread.Post(() =>
                                                         {
                                                             if (ContentArea.Content is Settings result)
@@ -1332,7 +1287,7 @@ namespace DaireApplication.Views
                                                 if (mixer.BitNumbers.Count > 0)
                                                 {
                                                     //turn the motor off and make the button stable
-                                                    ushort registerValue = (ushort)holdingValues[3];
+                                                    ushort registerValue = (ushort)holdingRegister.motor;
 
                                                     foreach (var bit in mixer.BitNumbers)
                                                     {
@@ -1351,6 +1306,7 @@ namespace DaireApplication.Views
                                                     }
                                                     if (response.Length != 1 && response[0] != 0xFF)
                                                     {
+                                                        holdingRegister.motor = registerValue;
                                                         Dispatcher.UIThread.Post(() =>
                                                         {
                                                             footerMsg.Text = "waiting for target temperature";
@@ -1370,7 +1326,7 @@ namespace DaireApplication.Views
                                         {
                                             if (mixer.BitNumbers.Count > 0)
                                             {
-                                                ushort registerValue = (ushort)holdingValues[3];
+                                                ushort registerValue = (ushort)holdingRegister.motor;
                                                 foreach (var bit in mixer.BitNumbers)
                                                 {
 
@@ -1390,6 +1346,7 @@ namespace DaireApplication.Views
                                                 }
                                                 if (response.Length != 1 && response[0]!=0xFF)
                                                 {
+                                                    holdingRegister.motor = registerValue;
                                                     Dispatcher.UIThread.Post(() =>
                                                     {
                                                         if (ContentArea.Content is Settings result)
@@ -1470,7 +1427,7 @@ namespace DaireApplication.Views
                                                 if (fount.BitNumbers.Count > 0)
                                                 {
                                                     //turn the motor off and make the button stable
-                                                    ushort registerValue = (ushort)holdingValues[3];
+                                                    ushort registerValue = (ushort)holdingRegister.motor;
 
                                                     foreach (var bit in fount.BitNumbers)
                                                     {
@@ -1489,6 +1446,7 @@ namespace DaireApplication.Views
                                                     }
                                                     if (response.Length != 1 && response[0]!=0xFF)
                                                     {
+                                                        holdingRegister.motor = registerValue;
                                                         Dispatcher.UIThread.Post(() =>
                                                         {
                                                             if (ContentArea.Content is Settings result)
@@ -1525,7 +1483,7 @@ namespace DaireApplication.Views
                                             {
                                                 if (fount.BitNumbers.Count > 0)
                                                 {
-                                                    ushort registerValue = (ushort)holdingValues[3];
+                                                    ushort registerValue = (ushort)holdingRegister.motor;
 
                                                     foreach (var bit in fount.BitNumbers)
                                                     {
@@ -1545,6 +1503,8 @@ namespace DaireApplication.Views
                                                     }
                                                     if (response.Length != 1 && response[0]!=0xFF)
                                                     {
+                                                        holdingRegister.motor = registerValue;
+
                                                         Dispatcher.UIThread.Post(() =>
                                                         {
                                                             footerMsg.Text = "waiting for target temperature";
@@ -1566,7 +1526,7 @@ namespace DaireApplication.Views
                                         {
                                             if (fount.BitNumbers.Count > 0)
                                             {
-                                                ushort registerValue = (ushort)holdingValues[3];
+                                                ushort registerValue = (ushort)holdingRegister.motor;
                                                 foreach (var bit in fount.BitNumbers)
                                                 {
                                                     registerValue |= (ushort)(1 << bit);
@@ -1584,6 +1544,8 @@ namespace DaireApplication.Views
                                                 }
                                                 if (response.Length != 1 && response[0]!=0xFF)
                                                 {
+                                                    holdingRegister.motor = registerValue;
+
                                                     Dispatcher.UIThread.Post(() =>
                                                     {
                                                         if (ContentArea.Content is Settings result)
@@ -1628,7 +1590,7 @@ namespace DaireApplication.Views
                                             if (moldHeater.BitNumbers.Count > 0)
                                             {
 
-                                                ushort registerValue = (ushort)holdingValues[2];
+                                                ushort registerValue = (ushort)holdingRegister.lvOut;
 
                                                 foreach (var bit in moldHeater.BitNumbers)
                                                 {
@@ -1647,6 +1609,8 @@ namespace DaireApplication.Views
                                                 }
                                                 if (response.Length != 1 && response[0] != 0xFF)
                                                 {
+                                                    holdingRegister.lvOut = registerValue;
+
                                                     Dispatcher.UIThread.Post(() =>
                                                     {
                                                         if (ContentArea.Content is Settings result)
@@ -1688,7 +1652,7 @@ namespace DaireApplication.Views
                                         {
                                             if (moldHeater.BitNumbers.Count > 0)
                                             {
-                                                ushort registerValue = (ushort)holdingValues[2];
+                                                ushort registerValue = (ushort)holdingRegister.lvOut;
                                                 foreach (var bit in moldHeater.BitNumbers)
                                                 {
 
@@ -1707,6 +1671,8 @@ namespace DaireApplication.Views
                                                 }
                                                 if (response.Length != 1 && response[0] != 0xFF)
                                                 {
+                                                    holdingRegister.lvOut = registerValue;
+
                                                     Dispatcher.UIThread.Post(() =>
                                                     {
                                                         if (ContentArea.Content is Settings result)
@@ -1751,7 +1717,7 @@ namespace DaireApplication.Views
                                         {
                                             if (vibrator.BitNumbers.Count > 0)
                                             {
-                                                ushort registerValue = (ushort)holdingValues[1];
+                                                ushort registerValue = (ushort)holdingRegister.hvOut;
 
                                                 foreach (var bit in vibrator.BitNumbers)
                                                 {
@@ -1770,6 +1736,8 @@ namespace DaireApplication.Views
                                                 }
                                                 if (response.Length != 1 && response[0] != 0xFF)
                                                 {
+                                                    holdingRegister.hvOut = registerValue;
+
                                                     Dispatcher.UIThread.Post(() =>
                                                 {
                                                     if (ContentArea.Content is Settings result)
@@ -1813,7 +1781,7 @@ namespace DaireApplication.Views
                                         {
                                             if (vibrator.BitNumbers.Count > 0)
                                             {
-                                                ushort registerValue = (ushort)holdingValues[1];
+                                                ushort registerValue = (ushort)holdingRegister.hvOut;
                                                 foreach (var bit in vibrator.BitNumbers)
                                                 {
                                                     registerValue |= (ushort)(1 << bit);
@@ -1831,6 +1799,8 @@ namespace DaireApplication.Views
                                                 }
                                                 if (response.Length != 1 && response[0] != 0xFF)
                                                 {
+                                                    holdingRegister.hvOut = registerValue;
+
                                                     Dispatcher.UIThread.Post(() =>
                                                     {
                                                     if (ContentArea.Content is Settings result)
@@ -1877,7 +1847,7 @@ namespace DaireApplication.Views
                                         {
                                             if (vibHeater.BitNumbers.Count > 0)
                                             {
-                                                ushort registerValue = (ushort)holdingValues[2];
+                                                ushort registerValue = (ushort)holdingRegister.lvOut;
 
                                                 foreach (var bit in vibHeater.BitNumbers)
                                                 {
@@ -1896,7 +1866,9 @@ namespace DaireApplication.Views
                                                 }
                                                 if (response.Length != 1 && response[0] != 0xFF)
                                                 {
-                                                   Dispatcher.UIThread.Post(() =>
+                                                    holdingRegister.lvOut = registerValue;
+
+                                                    Dispatcher.UIThread.Post(() =>
                                                 {
                                                     if (ContentArea.Content is Settings result)
                                                     {
@@ -1937,7 +1909,7 @@ namespace DaireApplication.Views
                                         {
                                             if (vibHeater.BitNumbers.Count > 0)
                                             {
-                                                ushort registerValue = (ushort)holdingValues[2];
+                                                ushort registerValue = (ushort)holdingRegister.lvOut;
                                                 foreach (var bit in vibHeater.BitNumbers)
                                                 {
                                                     registerValue |= (ushort)(1 << bit);
@@ -1955,6 +1927,8 @@ namespace DaireApplication.Views
                                                 }
                                                 if (response.Length != 1 && response[0] != 0xFF)
                                                 {
+                                                    holdingRegister.lvOut = registerValue;
+
                                                     Dispatcher.UIThread.Post(() =>
                                                     {
                                                         if (ContentArea.Content is Settings result)
@@ -2027,7 +2001,7 @@ namespace DaireApplication.Views
                                                     if (fount.BitNumbers.Count > 0)
                                                     {
 
-                                                        ushort MotorRegister = (ushort)holdingValues[3];
+                                                        ushort MotorRegister = (ushort)holdingRegister.motor;
 
                                                         if (pedalState == 1) // If all monitored bits are ON
                                                         {
@@ -2054,6 +2028,10 @@ namespace DaireApplication.Views
                                                             {
                                                                 keepSendingFlag = true;
                                                                 var response = await keepSending(requestFrame, 7);
+                                                                if (response.Length != 1 && response[0]!=0xFF)
+                                                                {
+                                                                    holdingRegister.motor = MotorRegister;
+                                                                }
                                                                 keepSendingFlag = false;
                                                             }
                                                          }
@@ -2076,8 +2054,7 @@ namespace DaireApplication.Views
                                                 {
                                                     if (fount.BitNumbers.Count > 0)
                                                     {
-
-                                                        ushort registerValue = (ushort)holdingValues[3];
+                                                        ushort registerValue = (ushort)holdingRegister.motor;
                                                         foreach (var bit in fount.BitNumbers)
                                                         {
                                                             registerValue |= (ushort)(1 << bit);
@@ -2105,7 +2082,7 @@ namespace DaireApplication.Views
                                                     if (fount.BitNumbers.Count > 0)
                                                     {
 
-                                                        ushort registerValue = (ushort)holdingValues[3];
+                                                        ushort registerValue = (ushort)holdingRegister.motor;
 
                                                         foreach (var bit in fount.BitNumbers)
                                                         {
@@ -2118,6 +2095,11 @@ namespace DaireApplication.Views
                                                         {
                                                             keepSendingFlag = true;
                                                             var response = await keepSending(requstFrame, 7);
+                                                            if (response.Length!=1 && response[0]!=0xFF)
+                                                            {
+                                                                holdingRegister.motor = registerValue;
+
+                                                            }
                                                             keepSendingFlag = false;
                                                         }
                                                     }
@@ -2152,7 +2134,7 @@ namespace DaireApplication.Views
                                             if (tankBtm.BitNumbers.Count > 0 && tankWall.BitNumbers.Count > 0 && pumb.BitNumbers.Count > 0 && fount.BitNumbers.Count > 0)
                                             {
                                                 List<int> setTempValues = new List<int>();
-                                                setTempValues.AddRange([holdingValues[4], holdingValues[5], holdingValues[6], holdingValues[7]]);
+                                                setTempValues.AddRange([holdingRegister.setTemp1, holdingRegister.setTemp2, holdingRegister.setTemp3, holdingRegister.setTemp4]);
                                                 byte[] response = new byte[] { 0xFF };
                                                 if (sendComTankTemp == 1)
                                                 {
@@ -2197,6 +2179,10 @@ namespace DaireApplication.Views
                                                         }
                                                         if (response.Length != 1 && response[0] != 0xFF)
                                                         {
+                                                            holdingRegister.setTemp1 = setTempValues[0];
+                                                            holdingRegister.setTemp2 = setTempValues[1];
+                                                            holdingRegister.setTemp3 = setTempValues[2];
+                                                            holdingRegister.setTemp4 = setTempValues[3];
                                                             Dispatcher.UIThread.Post(async () =>
                                                             {
                                                                 footerMsg.Text = "waiting Heating Temp";
@@ -2256,6 +2242,10 @@ namespace DaireApplication.Views
                                                         }
                                                         if (response.Length != 1 && response[0] != 0xFF)
                                                         {
+                                                            holdingRegister.setTemp1 = setTempValues[0];
+                                                            holdingRegister.setTemp2 = setTempValues[1];
+                                                            holdingRegister.setTemp3 = setTempValues[2];
+                                                            holdingRegister.setTemp4 = setTempValues[3];
                                                             Dispatcher.UIThread.Post(async () =>
                                                             {
                                                                 footerMsg.Text = "waiting Cooling Temp";
@@ -2318,6 +2308,10 @@ namespace DaireApplication.Views
                                                         }
                                                         if (response.Length != 1 && response[0] != 0xFF)
                                                         {
+                                                            holdingRegister.setTemp1 = setTempValues[0];
+                                                            holdingRegister.setTemp2 = setTempValues[1];
+                                                            holdingRegister.setTemp3 = setTempValues[2];
+                                                            holdingRegister.setTemp4 = setTempValues[3];
                                                             Dispatcher.UIThread.Post(async () =>
                                                             {
                                                                 footerMsg.Text = "waiting Pouring Temp";
@@ -2356,6 +2350,108 @@ namespace DaireApplication.Views
 
 
                                     }
+
+
+                                    //change diag UI
+                                    var hvo = ToBinary(holdingRegister.hvOut);
+                                    var lvo = ToBinary(holdingRegister.lvOut);
+                                    var motor = ToBinary(holdingRegister.motor);
+
+                                    Dispatcher.UIThread.Post(async () =>
+                                    {
+                                        if (ContentArea.Content is Diagnostics diagnostics)
+                                        {
+                                            foreach (var item in diagnostics.MotoreState.OfType<Grid>().ToList())
+                                            {
+                                                var stackPanel = item.Children[0] as StackPanel;
+                                                var text = stackPanel.Children[1] as TextBlock;
+                                                var border = item.Children[1] as Border;
+                                                if (motor[int.Parse(item.Tag.ToString())])
+                                                {
+
+                                                    text.Text = "ON";
+                                                    border.Background = Brush.Parse(diagnostics.PinkColor);
+                                                    diagnostics.MotoreState.OfType<Ellipse>().ToList().Find(x => x.Tag.ToString() == item.Tag.ToString()).Fill = Brush.Parse(diagnostics.OrangeColor);
+
+                                                }
+                                                else
+                                                {
+                                                    text.Text = "OFF";
+                                                    border.Background = Brush.Parse(diagnostics.GrayColor);
+                                                    diagnostics.MotoreState.OfType<Ellipse>().ToList().Find(x => x.Tag.ToString() == item.Tag.ToString()).Fill = Brush.Parse(diagnostics.GrayColor);
+
+
+                                                }
+                                            }
+
+                                            // HVO
+                                            foreach (var item in diagnostics.hvoOutPuts.OfType<Grid>().ToList())
+                                            {
+                                                var text = item.Children[1] as TextBlock;
+                                                var border = item.Children[2] as Border;
+                                                if (hvo[int.Parse(item.Tag.ToString())])
+                                                {
+
+                                                    text.Text = "ON";
+                                                    border.Background = Brush.Parse(diagnostics.PinkColor);
+                                                    diagnostics.hvoOutPuts.OfType<Ellipse>().ToList().Find(x => x.Tag.ToString() == item.Tag.ToString()).Fill = Brush.Parse(diagnostics.OrangeColor);
+
+                                                }
+                                                else
+                                                {
+                                                    text.Text = "OFF";
+                                                    border.Background = Brush.Parse(diagnostics.GrayColor);
+                                                    diagnostics.hvoOutPuts.OfType<Ellipse>().ToList().Find(x => x.Tag.ToString() == item.Tag.ToString()).Fill = Brush.Parse(diagnostics.GrayColor);
+
+
+                                                }
+                                            }
+
+                                            // LVO
+                                            foreach (var item in diagnostics.lvoOutPuts.OfType<Grid>().ToList())
+                                            {
+                                                var text = item.Children[1] as TextBlock;
+                                                var border = item.Children[2] as Border;
+                                                if (lvo[int.Parse(item.Tag.ToString())])
+                                                {
+
+                                                    text.Text = "ON";
+                                                    border.Background = Brush.Parse(diagnostics.PinkColor);
+                                                    diagnostics.lvoOutPuts.OfType<Ellipse>().ToList().Find(x => x.Tag.ToString() == item.Tag.ToString()).Fill = Brush.Parse(diagnostics.GreenColor);
+
+                                                }
+                                                else
+                                                {
+                                                    text.Text = "OFF";
+                                                    border.Background = Brush.Parse(diagnostics.GrayColor);
+                                                    diagnostics.lvoOutPuts.OfType<Ellipse>().ToList().Find(x => x.Tag.ToString() == item.Tag.ToString()).Fill = Brush.Parse(diagnostics.GrayColor);
+
+
+                                                }
+                                            }
+                                            foreach (var item in diagnostics.lvoOutPuts.OfType<StackPanel>().ToList())
+                                            {
+                                                var text = item.Children[1] as TextBlock;
+                                                var border = item.Children[2] as Border;
+                                                if (lvo[int.Parse(item.Tag.ToString())])
+                                                {
+
+                                                    text.Text = "ON";
+                                                    border.Background = Brush.Parse(diagnostics.PinkColor);
+                                                    diagnostics.lvoOutPuts.OfType<Ellipse>().ToList().Find(x => x.Tag.ToString() == item.Tag.ToString()).Fill = Brush.Parse(diagnostics.GreenColor);
+
+                                                }
+                                                else
+                                                {
+                                                    text.Text = "OFF";
+                                                    border.Background = Brush.Parse(diagnostics.GrayColor);
+                                                    diagnostics.lvoOutPuts.OfType<Ellipse>().ToList().Find(x => x.Tag.ToString() == item.Tag.ToString()).Fill = Brush.Parse(diagnostics.GrayColor);
+
+
+                                                }
+                                            }
+                                        }
+                                    });
                                 }
                                 catch (Exception e)
                                 {
@@ -2470,8 +2566,6 @@ namespace DaireApplication.Views
       public  bool ConnectToSerialPort()
         {
             var screenData = _screeen.ReadScreens()?[0];
-
-
             try
             {
                 if (_port != null && _port.IsOpen)
@@ -2521,9 +2615,10 @@ namespace DaireApplication.Views
                 }
                 _port.DataBits = 8;
                 _port.Handshake = Handshake.None;
+                _port.DtrEnable = true;
 
                 // Open the serial port
-              
+
                 _port.Open();
                 return true;
 
@@ -2627,6 +2722,16 @@ namespace DaireApplication.Views
         {
             closeConnection();
 
+        }  
+        private void OnClosingWindow(object? sender, WindowClosingEventArgs e)
+        {
+            if (_port != null && _port.IsOpen)
+            {
+                _port.Close();
+                _port = null;
+            }
+            // Example: Cancel the close if needed
+            // e.Cancel = true;
         }
 
 
@@ -2698,7 +2803,7 @@ namespace DaireApplication.Views
         {
             resetAll();
             footerMsg.Text = "";
-            ContentArea.Content = new AdvanceSettings(this);
+            ContentArea.Content = new Software(this);
 
         }
 
@@ -2710,17 +2815,12 @@ namespace DaireApplication.Views
                 {
                     startPreHeating = 1;
                     writingMaxTemp = 1;
-
-
                 }
                 else
                 {
                     startPreHeating = 0;
                     writingMaxTemp = 0;
                     isFlashPreHeating = false;
-                   
-
-
                 }
             }
 
@@ -3136,7 +3236,10 @@ namespace DaireApplication.Views
         {
             warningPopupOverlay.IsVisible = false;
 
-
+        } 
+        private async void OnErrorPopupOverlayPointerPressed(object? sender, RoutedEventArgs e)
+        {
+            errorPopupOverlay.IsVisible = false;
 
         }
         public static class MessageBox

@@ -21,7 +21,6 @@
     <None Remove="Assets\AdminGraph.png" />
     <None Remove="Assets\AdminMachine.png" />
     <None Remove="Assets\bluePlug.png" />
-    <None Remove="Assets\Board.png" />
     <None Remove="Assets\errorIcon.png" />
     <None Remove="Assets\Fonts\Helvetica.ttf" />
     <None Remove="Assets\greenPlug.png" />

@@ -34,15 +34,18 @@ public partial class Software : UserControl
     public UserTable _user = new();
     public ScreeenTable _screeen = new();
     private Process? _keyboardProcess;
+    private bool _isWindowLoaded = false;
+
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
     private void RaisePropertyChanged([CallerMemberName] string? name = null) =>
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 
-    public ObservableCollection<string> SerialPorts { get; } = new(SerialPort.GetPortNames());
+    public ObservableCollection<string> SerialPorts { get; } = new() { "Choose COM" };
+
     private string? _selectedPort;
-    public string? SelectedPort
+    public string? SelectedPort 
     {
         get => _selectedPort;
         set
@@ -57,15 +60,24 @@ public partial class Software : UserControl
     public Software(MainWindow mainWindow)
     {
         _mainWindow = mainWindow;
+        foreach (var port in SerialPort.GetPortNames())
+        {
+            SerialPorts.Add(port);
+        }
         var screen = _screeen.ReadScreens()[0];
 
         InitializeComponent();
-        if (SerialPorts.Count > 0)
+        this.Loaded += OnWindowLoaded;
+        if (SerialPorts.Count-1 > 0)
             SelectedPort = screen.port;
+        else
+            SelectedPort = SerialPorts[0];
         DataContext = this;
 
         setDefaultSettings();
         showDefaultValues();
+        sendingTimetxt.AddHandler(TextInputEvent, OnTextInput, RoutingStrategies.Tunnel);
+
 
 
 
@@ -76,10 +88,20 @@ public partial class Software : UserControl
         InitializeComponent();
 
     }
-    private void test(object? sender, RoutedEventArgs e)
+    private void OnWindowLoaded(object? sender, RoutedEventArgs e)
     {
-       
-
+        _isWindowLoaded = true;
+    }
+    private void OnTextInput(object? sender, TextInputEventArgs e)
+    {
+        if (sender is TextBox textBox)
+        {
+            string newText = textBox.Text + e.Text;
+            if (!Regex.IsMatch(newText, @"^\d*\.?\d*$"))
+            {
+                e.Handled = true;
+            }
+        }
     }
     private void hidePasswordPopUp(object sender, RoutedEventArgs e)
     {
@@ -91,10 +113,12 @@ public partial class Software : UserControl
     {
         var user = _user.ReadUsers().FirstOrDefault(x=>x.UserName.ToLower()==titelMsg.Tag.ToString().ToLower());
         user.Password = passwordInput.Text;
+        user.IsActive = isActivePass.IsChecked.Value;
         if (_user.UpdateUser(user))
         {
             await MainWindow.MessageBox.Show(_mainWindow, "Password Changed Sucseccfully", "Sucsecc");
-
+            passwordInput.Text = "";
+            passwordPopupOverlay.IsVisible = false;
         }
         else
         {
@@ -110,6 +134,14 @@ public partial class Software : UserControl
             var text = button.Content as TextBlock;
             titelMsg.Text = $"New {text.Text} Password:";
             titelMsg.Tag =  text.Text;
+            if (text.Text== "ADMIN")
+            {
+                isActivePass.IsVisible = false;
+            }
+            else
+            {
+                isActivePass.IsVisible = true;
+            }
             passwordPopupOverlay.IsVisible = true;
         }
 
@@ -150,7 +182,13 @@ public partial class Software : UserControl
         {
             if (!string.IsNullOrEmpty(sliderValue.Text))
             {
+                if ((screenData?.offSec / 60.0) < float.Parse(sliderValue.Text))
+                {
+                    await MainWindow.MessageBox.Show(_mainWindow, "AutoOff Value must be greater than AutoDim Value", "Error");
+                    return;
+                }
                 screenData.dimSec = float.Parse(sliderValue.Text) * 60;
+
                 _screeen.UpdateScreen(screenData);
             }
            
@@ -160,14 +198,20 @@ public partial class Software : UserControl
         {
             if (!string.IsNullOrEmpty(sliderValue.Text))
             {
-                screenData.offSec = float.Parse(sliderValue.Text) * 60;
+                if ((screenData?.dimSec / 60.0)> float.Parse(sliderValue.Text))
+                {
+                  await MainWindow.MessageBox.Show(_mainWindow, "AutoOff Value must be greater than AutoDim Value", "Error");
+                    return;
+                }
+                 screenData.offSec = float.Parse(sliderValue.Text) * 60;
+
                 _screeen.UpdateScreen(screenData);
             }
             
 
         }
         showDefaultValues();
-
+        secreenPopupOverlay.IsVisible = false;
 
 
     }
@@ -183,6 +227,7 @@ public partial class Software : UserControl
 
             if (button.Tag.ToString() == "BRIGHTNESS")
             {
+                slider.Maximum = 100;
                 titelSecreenMsg.Text = $"Enter {button.Tag} percentage:";
                 titelSecreenMsg.Tag = button.Tag;
                 slider.Value = screenData.brightness;
@@ -190,6 +235,8 @@ public partial class Software : UserControl
             }
             if (button.Tag.ToString() == "AUTO DIM")
             {
+                slider.Maximum = 120;
+
                 titelSecreenMsg.Text = $"Enter {button.Tag} value in min:";
                 titelSecreenMsg.Tag = button.Tag;
                 slider.Value = screenData.dimSec / 60;
@@ -198,6 +245,8 @@ public partial class Software : UserControl
             }
             if (button.Tag.ToString() == "AUTO OFF")
             {
+               slider.Maximum = 120;
+
                 titelSecreenMsg.Text = $"Enter {button.Tag} value in min:";
                 titelSecreenMsg.Tag = button.Tag;
                 slider.Value = screenData.offSec / 60;
@@ -281,14 +330,14 @@ public partial class Software : UserControl
         screen.stopBits = Int32.Parse(stopbitsItem.Tag.ToString());
         var parityItem = parityComboBox.SelectedItem as ComboBoxItem;
         screen.parity = Int32.Parse(parityItem.Tag.ToString());
-        var sendingTimeItem = sendingTimeComboBox.SelectedItem as ComboBoxItem;
-        screen.sendingTime = Int32.Parse(sendingTimeItem.Content.ToString());
+        screen.sendingTime = Int32.Parse(sendingTimetxt.Text);
        
         if (_screeen.UpdateScreen(screen))
         {
             _mainWindow.resetPort = true;
             _mainWindow.footerMsg.Text = "Connecting.....";
             _mainWindow.footerMsg.IsVisible = true;
+            comPopupOverlay.IsVisible = false;
 
         }
 
@@ -297,24 +346,37 @@ public partial class Software : UserControl
     {
         var screen = _screeen.ReadScreens()[0];
 
-        boundRateComboBox.SelectedIndex=int.Parse(boundRateComboBox.Items.OfType<ComboBoxItem>().FirstOrDefault(item => item.Content?.ToString() == screen.boundRate.ToString()).Tag.ToString()) ;
+        boundRateComboBox.SelectedIndex=int.Parse(boundRateComboBox.Items.OfType<ComboBoxItem>().FirstOrDefault(item => item.Content?.ToString() == screen.boundRate.ToString()).Tag.ToString());
         stopBitsComboBox.SelectedIndex = screen.stopBits;
         parityComboBox.SelectedIndex = screen.parity;
-        sendingTimeComboBox.SelectedIndex = int.Parse(sendingTimeComboBox.Items.OfType<ComboBoxItem>().First(item => item.Content?.ToString() == screen.sendingTime.ToString()).Tag.ToString());
+        sendingTimetxt.Text=screen.sendingTime.ToString();
         comPopupOverlay.IsVisible = true;
 
 
     }
     private void portChanged(object? sender, RoutedEventArgs e)
     {
+        if (!_isWindowLoaded)
+            return;
         if (sender is ComboBox comboBox)
         {
             
             if (comboBox.SelectedItem is string selectedItem)
             {
                 var screen = _screeen.ReadScreens()[0];
-                screen.port = selectedItem.ToString();
-                _screeen.UpdateScreen(screen);
+                if (selectedItem.ToString()!= "Choose COM")
+                {
+                    screen.port = selectedItem.ToString();
+                    _screeen.UpdateScreen(screen);
+
+                    boundRateComboBox.SelectedIndex = int.Parse(boundRateComboBox.Items.OfType<ComboBoxItem>().FirstOrDefault(item => item.Content?.ToString() == screen.boundRate.ToString()).Tag.ToString());
+                    stopBitsComboBox.SelectedIndex = screen.stopBits;
+                    parityComboBox.SelectedIndex = screen.parity;
+                    sendingTimetxt.Text = screen.sendingTime.ToString();
+                    this.comSaveButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+                }
+
 
             }
 

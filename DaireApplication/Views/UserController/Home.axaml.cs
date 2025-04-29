@@ -219,8 +219,20 @@ public partial class Home : UserControl
                 {
                     if (grid.Children[0] is TextBlock textBlock)
                     {
-                        if (textBlock.Text == item.UserName && inputText == item.Password)
+                        if (textBlock.Text == item.UserName && inputText == item.Password )
                         {
+                            if (! item.IsActive)
+                            {
+                                _mainWindow.TextCenter.HorizontalAlignment = HorizontalAlignment.Center;
+                                _mainWindow.footerMsg.Text = "User Not Active";
+                                _mainWindow.footerMsg.IsVisible = true;
+                                _mainWindow.footer.Background = Avalonia.Media.Brushes.Red;
+                                _mainWindow.footerMsg.Foreground = Avalonia.Media.Brushes.White;
+                                _mainWindow.footerMsg.HorizontalAlignment = HorizontalAlignment.Center;
+                                _mainWindow.footerDateContainer.IsVisible = false;
+                                _mainWindow.footerStartBtn.IsVisible = false;
+                                return;
+                            }
                             var userName = _mainWindow.FindControl<Button>("UserName");
                             userName.Content = item.UserName;
                             Program.currentUser = item;
@@ -564,6 +576,7 @@ public partial class Home : UserControl
                 Password = "1111",
                 CanEdit = true,
                 IsAdmin = true,
+                IsActive=true
             }
            );
             users.Add(new UserTable
@@ -573,6 +586,8 @@ public partial class Home : UserControl
                 Password = "2222",
                 CanEdit = true,
                 IsAdmin = false,
+                IsActive = true
+
             }
           );
             users.Add(new UserTable
@@ -582,6 +597,8 @@ public partial class Home : UserControl
                 Password = "3333",
                 CanEdit = false,
                 IsAdmin = false,
+                IsActive = true
+
 
             }
           );
@@ -592,13 +609,15 @@ public partial class Home : UserControl
                 Password = "4444",
                 CanEdit = false,
                 IsAdmin = false,
+                IsActive = true
+
 
             }
           );
             List<string> lines = new List<string>();
             foreach (var item in users)
             {
-                lines.Add(string.Join(",", [item.Id, item.UserName, item.Password, item.CanEdit ? "1" : "0", item.IsAdmin ? "1" : "0"]));
+                lines.Add(string.Join(",", [item.Id, item.UserName, item.Password, item.CanEdit ? "1" : "0", item.IsAdmin ? "1" : "0",item.IsActive?"1":"0"]));
             }
             File.WriteAllLines(filePath, new string[] { csvHeader });
             File.AppendAllLines(filePath, lines);
@@ -704,14 +723,14 @@ public partial class Home : UserControl
 
         if (!File.Exists(filePath))
         {
-            string csvHeader = "Id,Max,Min,H_out,C_out,kp,ki,kd,kl,Name";
+            string csvHeader = "Id,Max,Min,H_out,C_out,kp,ki,kd,kl,Name,I_Nuet,I_Mot1,I_Mot2";
 
             string[] defaultConfigrations =
             {
-            string.Join(",", "1", $"0", "0", "16", "-1", "0", "0", "0", "0","Tank Heater Bottom"),
-            string.Join(",", "2", $"0", "0", "32", "-1", "0", "0", "0", "0","Tank Heater Wall"),
-            string.Join(",", "3", $"0", $"0", "8", "-1", "0", "0", "0", "0","Pump Heater"),
-            string.Join(",", "4", $"0", "0", "-1", "-1", "0", "0", "0", "0","")
+            string.Join(",", "1", $"0", "0", "16", "-1", "0", "0", "0", "0","Tank Heater Bottom","0","0","0"),
+            string.Join(",", "2", $"0", "0", "32", "-1", "0", "0", "0", "0","Tank Heater Wall","0","0","0"),
+            string.Join(",", "3", $"0", $"0", "8", "-1", "0", "0", "0", "0","Pump Heater","0","0","0"),
+            string.Join(",", "4", $"0", "0", "-1", "-1", "0", "0", "0", "0","","0","0","0")
         };
 
             File.WriteAllLines(filePath, new[] { csvHeader }.Concat(defaultConfigrations));
@@ -757,10 +776,11 @@ public partial class Home : UserControl
                 Id = 1,
                 gridFreq = 50,
                 phaseNumber = 3,
+                extPower = true
             };
 
-            string csvHeader = "Id,gridFreq,phaseNumber";
-            string line = string.Join(",", new[] { error.Id.ToString(), error.gridFreq.ToString(), error.phaseNumber.ToString()});
+            string csvHeader = "Id,gridFreq,phaseNumber,extPower";
+            string line = string.Join(",", new[] { error.Id.ToString(), error.gridFreq.ToString(), error.phaseNumber.ToString(),error.extPower ? "1" : "0" });
 
             File.WriteAllLines(FilePath, new[] { csvHeader, line });
         }
@@ -781,7 +801,7 @@ public partial class Home : UserControl
                 boundRate=9600,
                 parity=0,
                 stopBits=0,
-                sendingTime=20
+                sendingTime=50
             };
 
             string csvHeader = "Id,Brightness,DimSec,OffSec";
