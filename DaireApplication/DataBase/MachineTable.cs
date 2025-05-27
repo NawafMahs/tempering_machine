@@ -13,16 +13,21 @@ namespace DaireApplication.DataBase
     public class MachineTable
     {
         public int Id { get; set; }
-        public float TankMaxHeat { get; set; } = 0;
-        public float PumbMaxHeat { get; set; } = 0;
-        public int PumbDelay { get; set; } = 0;
-        public int MixerDelay { get; set; } = 0;
-        public int HeatingDelay { get; set; } = 0;
-        public int CoolingDelay { get; set; } = 0;
-        public int PouringDelay { get; set; } = 0;
-        public float PumbMinHeat { get; set; } = 0;
-        public float AbsMaxHeat { get; set; } = 0;
-        public float AbsMinHeat { get; set; } = 0;
+        public float TankMaxHeat { get; set; } = 60;
+        public float PumbMaxHeat { get; set; } = 60;
+        public int PumbDelay { get; set; } = 120;
+        public int MixerDelay { get; set; } = 120;
+        public int HeatingDelay { get; set; } = 60;
+        public int CoolingDelay { get; set; } = 60;
+        public int PouringDelay { get; set; } = 60;
+        public float PumbMinHeat { get; set; } = -5;
+        public float AbsMaxHeat { get; set; } = 70;
+        public float AbsMinHeat { get; set; } = -10;
+        public float PreHeatingTemp { get; set; } = 50;
+        public float setTemp1 { get; set; } =0;
+        public float setTemp2 { get; set; } =-10;
+        public float setTemp3 { get; set; } =+5;
+        public float setTemp4 { get; set; } =+0;
 
 
 
@@ -53,6 +58,11 @@ namespace DaireApplication.DataBase
                         machine.PumbMinHeat = int.Parse(columns[8]);
                         machine.AbsMaxHeat = int.Parse(columns[9]);
                         machine.AbsMinHeat = int.Parse(columns[10]);
+                        machine.PreHeatingTemp = float.Parse(columns[11]);
+                        machine.setTemp1=float.Parse(columns[12]);
+                        machine.setTemp2=float.Parse(columns[13]);
+                        machine.setTemp3=float.Parse(columns[14]);
+                        machine.setTemp4=float.Parse(columns[15]);
                         return machine;
                     }
                 }
@@ -124,6 +134,26 @@ namespace DaireApplication.DataBase
                     if (updatedMachine.AbsMinHeat != default(int))
                     {
                         columns[10] = updatedMachine.AbsMinHeat.ToString();
+                    }
+                    if (updatedMachine.PreHeatingTemp != default(float))
+                    {
+                        columns[11] = updatedMachine.PreHeatingTemp.ToString();
+                    }
+                    if (updatedMachine.setTemp1 != default(float))
+                    {
+                        columns[12] = updatedMachine.setTemp1.ToString();
+                    }
+                    if (updatedMachine.setTemp2 != default(float))
+                    {
+                        columns[13] = updatedMachine.setTemp2.ToString();
+                    }
+                    if (updatedMachine.setTemp3 != default(float))
+                    {
+                        columns[14] = updatedMachine.setTemp3.ToString();
+                    }
+                    if (updatedMachine.setTemp4 != default(float))
+                    {
+                        columns[15] = updatedMachine.setTemp4.ToString();
                     }
 
                     lines[i] = string.Join(",", columns);

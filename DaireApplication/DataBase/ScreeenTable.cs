@@ -18,40 +18,54 @@ namespace DaireApplication.DataBase
         public int stopBits { get; set; }
         public int parity { get; set; }
         public int sendingTime { get; set; }
+        public double warningLimit { get; set; }
+        public double errorLimit { get; set; }
 
 
         public List<ScreeenTable>? ReadScreens()
         {
-            string FilePath = "Screen.csv";
-
-            if (!File.Exists(FilePath))
-                return null;
-
-            string[] lines = File.ReadAllLines(FilePath);
-            List<ScreeenTable> screens = new();
-
-            for (int i = 1; i < lines.Length; i++)
+            try
             {
-                string[] columns = lines[i].Split(',');
+                string FilePath = "Screen.csv";
 
-                if (columns.Length < 8)
-                    continue;
+                if (!File.Exists(FilePath))
+                    return null;
 
-                screens.Add(new ScreeenTable
+                string[] lines = File.ReadAllLines(FilePath);
+                List<ScreeenTable> screens = new();
+
+                for (int i = 1; i < lines.Length; i++)
                 {
-                    Id = int.Parse(columns[0]),
-                    brightness = int.Parse(columns[1]),
-                    dimSec = float.Parse(columns[2]),
-                    offSec = float.Parse(columns[3]),
-                    port = columns[4],
-                    boundRate = int.Parse(columns[5]),
-                    stopBits = int.Parse(columns[6]),
-                    parity = int.Parse(columns[7]),
-                    sendingTime = int.Parse(columns[8]),
-                });
-            }
+                    string[] columns = lines[i].Split(',');
 
-            return screens;
+                    if (columns.Length < 8)
+                        continue;
+
+                    screens.Add(new ScreeenTable
+                    {
+                        Id = int.Parse(columns[0]),
+                        brightness = int.Parse(columns[1]),
+                        dimSec = float.Parse(columns[2]),
+                        offSec = float.Parse(columns[3]),
+                        port = columns[4],
+                        boundRate = int.Parse(columns[5]),
+                        stopBits = int.Parse(columns[6]),
+                        parity = int.Parse(columns[7]),
+                        sendingTime = int.Parse(columns[8]),
+                        warningLimit = double.Parse(columns[9]),
+                        errorLimit = double.Parse(columns[10]),
+
+                    });
+                }
+
+                return screens;
+            }
+            catch (Exception)
+            {
+
+                return null;
+            }
+          
         }
 
         public bool UpdateScreen(ScreeenTable updatedScreen)
@@ -81,6 +95,8 @@ namespace DaireApplication.DataBase
                     columns[6] = updatedScreen.stopBits.ToString();
                     columns[7] = updatedScreen.parity.ToString();
                     columns[8] = updatedScreen.sendingTime.ToString();
+                    columns[9] = updatedScreen.warningLimit.ToString();
+                    columns[10] = updatedScreen.errorLimit.ToString();
 
                     lines[i] = string.Join(",", columns);
                     updated = true;

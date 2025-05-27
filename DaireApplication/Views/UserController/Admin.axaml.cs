@@ -1,5 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
@@ -7,6 +9,8 @@ using AvaloniaApplication1.DataBase;
 using DaireApplication.DataBase;
 using DaireApplication.Views;
 using System;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace DaireApplication;
 
@@ -16,6 +20,8 @@ public partial class Admin : UserControl
     private UserTable? _currentUser;
     private MachineTable _machine;
     private ConfigrationTable _configration;
+    private CancellationTokenSource _cancellationTokenSource;
+    private bool _isLongPress = false;
     public Admin()
     {
         InitializeComponent();
@@ -34,9 +40,20 @@ public partial class Admin : UserControl
         InitializeComponent();
         setDefaultSettings();
         setDafaultValues();
-        _mainWindow.logoBtn.DoubleTapped += AdvanceSettingsView;
+        _mainWindow.logoBtn.Holding += AdvanceSettingsView;
+        _mainWindow.UserName.Holding += CloseApplication;
+        _mainWindow.minimizeBtn.Click += MinimizeButton_Click;
     }
-    private void AdvanceSettingsView(object? sender, RoutedEventArgs e)
+    private void MinimizeButton_Click(object? sender, RoutedEventArgs e)
+    {
+        _mainWindow.WindowState = Avalonia.Controls.WindowState.Minimized;
+    }
+    public static void CloseApplication(object? sender, RoutedEventArgs e)
+    {
+        var lifetime = Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime;
+        lifetime?.Shutdown(); // This should correctly shut down the application
+    }
+    public  void AdvanceSettingsView(object? sender, RoutedEventArgs e)
     {
         if (_mainWindow.ContentArea.Content== this )
         {
@@ -45,108 +62,172 @@ public partial class Admin : UserControl
         }
 
     }
-    private void changeValue(object? sender, RoutedEventArgs e)
+    private async void changeValue(object? sender, RoutedEventArgs e)
     {
         if (sender is Button button)
         {
-
-            MachineTable data = new MachineTable();
-            data.Id = _machine.Id;
             var gridParent = button.Parent as Grid;
             var stack = gridParent.Children[1] as StackPanel;
             var targetText = stack.Children[0] as TextBlock;
 
-            if (button.Content == "–")
+            // Handle single click behavior (just increase or decrease by 1)
+            int currentValue = int.TryParse(targetText.Text, out var value) ? value : 0;
+            if (gridParent.Tag.ToString() != "pMint" && gridParent.Tag.ToString() != "aMint")
             {
-                if (int.Parse(targetText.Text) > 0)
+                if (button.Content.ToString() == "+")
                 {
-                    targetText.Text = (int.Parse(targetText.Text) - 1).ToString();
-
+                    targetText.Text = (currentValue + 1).ToString();
                 }
-                else if (gridParent.Tag.ToString() == "pMint" || gridParent.Tag.ToString() == "aMint")
+                else
                 {
-                    targetText.Text = (int.Parse(targetText.Text) - 1).ToString();
+                    if (currentValue>0)
+                    {
+                        targetText.Text = (currentValue - 1).ToString();
 
+                    }
+                }
+
+            }
+            else
+            {
+                if (button.Content.ToString() == "+")
+                {
+                    if (currentValue<0)
+                    {
+                        targetText.Text = (currentValue + 1).ToString();
+
+                    }
+                }
+                else
+                {
+                    targetText.Text = (currentValue - 1).ToString();
                 }
             }
-            else if (button.Content == "+")
-            {
-                targetText.Text = (int.Parse(targetText.Text) + 1).ToString();
 
-            }
+            // Perform machine updates based on the tag
+            MachineTable data = _machine.ReadMachine();
+            data.Id = _machine.Id;
+
             if (gridParent.Tag.ToString() == "pMaxt")
-            {
                 data.PumbMaxHeat = int.Parse(targetText.Text);
-                _machine.UpdateMachine(data);
-            }
-            if (gridParent.Tag.ToString() == "pMint")
-            {
+            else if (gridParent.Tag.ToString() == "pMint")
                 data.PumbMinHeat = int.Parse(targetText.Text);
-                _machine.UpdateMachine(data);
-            }
-            if (gridParent.Tag.ToString() == "tmt")
-            {
+            else if (gridParent.Tag.ToString() == "tmt")
                 data.TankMaxHeat = int.Parse(targetText.Text);
-                _machine.UpdateMachine(data);
-            }
-            if (gridParent.Tag.ToString() == "pd")
-            {
+            else if (gridParent.Tag.ToString() == "pd")
                 data.PumbDelay = int.Parse(targetText.Text);
-                _machine.UpdateMachine(data);
-            }
-            if (gridParent.Tag.ToString() == "md")
-            {
+            else if (gridParent.Tag.ToString() == "pht")
+                data.PreHeatingTemp = int.Parse(targetText.Text);
+            else if (gridParent.Tag.ToString() == "md")
                 data.MixerDelay = int.Parse(targetText.Text);
-                _machine.UpdateMachine(data);
-            }
-            if (gridParent.Tag.ToString() == "pouring")
-            {
+            else if (gridParent.Tag.ToString() == "pouring")
                 data.PouringDelay = int.Parse(targetText.Text);
-                _machine.UpdateMachine(data);
-            }
-            if (gridParent.Tag.ToString() == "cooling")
-            {
+            else if (gridParent.Tag.ToString() == "cooling")
                 data.CoolingDelay = int.Parse(targetText.Text);
-                _machine.UpdateMachine(data);
-            }
-            if (gridParent.Tag.ToString() == "heating")
-            {
+            else if (gridParent.Tag.ToString() == "heating")
                 data.HeatingDelay = int.Parse(targetText.Text);
-                _machine.UpdateMachine(data);
-            }
-            if (gridParent.Tag.ToString() == "aMaxt")
+            else if (gridParent.Tag.ToString() == "aMaxt")
             {
                 data.AbsMaxHeat = int.Parse(targetText.Text);
-                _machine.UpdateMachine(data);
-                _machine = _machine.ReadMachine();
                 var allConfigrations = _configration.ReadConfigrations();
                 foreach (var item in allConfigrations)
                 {
-                    item.Max =(int)_machine.AbsMaxHeat;
+                    item.Max = (int)data.AbsMaxHeat;
                     _configration.UpdateConfigration(item);
-
                 }
                 _mainWindow.sendConfig = true;
-
             }
-            if (gridParent.Tag.ToString() == "aMint")
+            else if (gridParent.Tag.ToString() == "aMint")
             {
                 data.AbsMinHeat = int.Parse(targetText.Text);
-                _machine.UpdateMachine(data);
-                _machine = _machine.ReadMachine();
                 var coolingConfig = _configration.ReadConfigrationById("3");
-                var pumbConfig = _configration.ReadConfigrationById("4");
-                coolingConfig.Min =(int)_machine.AbsMinHeat;
+                //var pumbConfig = _configration.ReadConfigrationById("4");
+                coolingConfig.Min = (int)data.AbsMinHeat;
                 _configration.UpdateConfigration(coolingConfig);
-                pumbConfig.Min = (int)_machine.AbsMinHeat;
-                _configration.UpdateConfigration(pumbConfig);
+                //pumbConfig.Min = 0;
+                //_configration.UpdateConfigration(pumbConfig);
                 _mainWindow.sendConfig = true;
-
             }
+
+            _machine.UpdateMachine(data);
             _mainWindow._machine = _machine.ReadMachine();
         }
-
     }
+
+    // Handle holding event
+    private async void OnLongRecipeClick(object? sender, RoutedEventArgs e)
+    {
+        if (e is HoldingRoutedEventArgs args)
+        {
+            if (args.HoldingState == HoldingState.Started)
+            {
+                _isLongPress = true;
+
+                if (sender is Button button)
+                {
+                    var gridParent = button.Parent as Grid;
+                    var stack = gridParent.Children[1] as StackPanel;
+                    var targetText = stack.Children[0] as TextBlock;
+                    await ChangeValueRapidly(button.Content.ToString()=="+", targetText); // Start rapid increase
+                    args.Handled = true;
+                }
+            }
+            else if (args.HoldingState == HoldingState.Completed || args.HoldingState == HoldingState.Cancelled)
+            {
+                _isLongPress = false;
+
+                // Stop the rapid value change when the holding is completed
+                _cancellationTokenSource?.Cancel();
+            }
+        }
+    }
+
+    private async Task ChangeValueRapidly(bool isIncrease, TextBlock targetText)
+    {
+        // Start rapid value change when the button is held
+        _cancellationTokenSource?.Cancel();  // Cancel any previous task
+        _cancellationTokenSource = new CancellationTokenSource();
+        var token = _cancellationTokenSource.Token;
+        int currentValue = 0;
+
+        while (!token.IsCancellationRequested)
+        {
+             currentValue = int.TryParse(targetText.Text, out var value) ? value : 0;
+
+            if (targetText.Name!= "fountainMinTemp" && targetText.Name != "absMinTemp") 
+            {
+                if (isIncrease)
+                {
+                    targetText.Text = (currentValue + 1).ToString();
+                }
+                else
+                {
+                    if (currentValue>0)
+                    {
+                        targetText.Text = (currentValue -1).ToString();
+                    }
+                }
+            }
+            else
+            {
+                if (isIncrease)
+                {
+                    if (currentValue < 0)
+                    {
+                        targetText.Text = (currentValue + 1).ToString();
+
+                    }
+                }
+                else
+                {
+                    targetText.Text = (currentValue - 1).ToString();
+                }
+            }
+            await Task.Delay(150); // Change speed here
+        }
+    }
+
+
     private void setDafaultValues()
     {
         fountainMaxTemp.Text = _machine.PumbMaxHeat.ToString();
@@ -159,10 +240,11 @@ public partial class Admin : UserControl
         fountainMinTemp.Text=_machine.PumbMinHeat.ToString();
         absMaxTemp.Text= _machine.AbsMaxHeat.ToString();
         absMinTemp.Text= _machine.AbsMinHeat.ToString();
+        preHeatingTemp.Text= _machine.PreHeatingTemp.ToString();
     }
     private void setDefaultSettings()
     {
-        
+        _mainWindow.minimizeBtn.IsVisible = true;
         //Set Track Up
         _mainWindow.HomeTrack.IsVisible = true;
         //_mainWindow.HomePolygon.Stroke = Avalonia.Media.Brushes.Black;

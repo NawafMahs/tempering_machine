@@ -68,6 +68,7 @@ namespace DaireApplication.Loops
 
                     });
                 }
+                
                 // Flashing Fountain on
                 if (_mainWindow.startFountainMotorFlashing == 1)
                 {

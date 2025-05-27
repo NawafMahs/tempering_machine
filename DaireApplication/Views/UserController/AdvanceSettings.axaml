@@ -82,12 +82,13 @@
          ZIndex="50"
          PointerPressed="OnPopupOverlayPointerPressed">
       <Grid MaxWidth="500" MaxHeight="500" HorizontalAlignment="Center" VerticalAlignment="Center"
-            Margin="0,0,150,0">
+            Margin="0,0,150,0"
+            PointerPressed="InnerPopupPointerPressed">
         <Border x:Name="PopupControl"
                 BorderThickness="2"
                 CornerRadius="10"
                 Padding="10"
-                PointerPressed="OnPopupOverlayPointerPressed">
+                PointerPressed="InnerPopupPointerPressed">
           <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="10">
             <!-- Popup Content (Keypad etc.) -->
             <Grid IsVisible="True">
@@ -144,7 +145,6 @@
         </Border>
       </Grid>
     </Border>
-    
 
     <Border Padding="5"> 
       <Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,Auto,*">
@@ -614,7 +614,7 @@
                 <ComboBox Classes="noArrow mot"  Margin="0" Tag="0" SelectionChanged="MotChanged">
                   <ComboBoxItem Tag="Mixer" Content="MIXER MOTOR"/>
                   <ComboBoxItem Tag="Pump" Content="PUMP MOTOR"/>
-                  <ComboBoxItem Content="-"/>
+                  <ComboBoxItem Tag="" Content="-"/>
                 </ComboBox>
 
               </StackPanel>
@@ -631,7 +631,7 @@
                 <ComboBox Classes="noArrow mot"  Margin="0" Tag="1" SelectionChanged="MotChanged" >
                   <ComboBoxItem Tag="Mixer" Content="MIXER MOTOR"/>
                   <ComboBoxItem Tag="Pump" Content="PUMP MOTOR"/>
-                  <ComboBoxItem Content="-"/>
+                  <ComboBoxItem Tag="" Content="-"/>
                 </ComboBox>
 
               </StackPanel>
@@ -818,7 +818,8 @@
                           Grid.Column="1"
                           FontSize="22.5"
                           Foreground="#af196f"
-                          x:Name="i_neutValue">12</TextBlock>
+                          x:Name="i_neutValue"
+                          >12</TextBlock>
                         <TextBlock
                      Grid.Column="2"
                      FontSize="22.5"
@@ -855,7 +856,8 @@
                           Grid.Column="1"
                           FontSize="22.5"
                           Foreground="#af196f"
-                          x:Name="i_mot1Value">3</TextBlock>
+                          x:Name="i_mot1Value"
+                          >3</TextBlock>
                         <TextBlock
                          Grid.Column="2"
                          FontSize="22.5"
@@ -896,7 +898,8 @@
                           Grid.Column="1"
                           FontSize="22.5"
                           Foreground="#af196f"
-                          x:Name="i_mot2Value">3</TextBlock>
+                          x:Name="i_mot2Value"
+                          >3</TextBlock>
                         <TextBlock
                        Grid.Column="2"
                        FontSize="22.5"
@@ -968,7 +971,7 @@
       <!-- Popup User Control -->
 
       <!-- Module for Name Entry -->
-      <Grid  PointerPressed="" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="20" IsVisible="True">
+      <Grid  PointerPressed="InnerPopupPointerPressed" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="20" IsVisible="True">
         <Border Background="White" CornerRadius="10" Padding="20" BorderThickness="1"  ZIndex="101" BorderBrush="#CCC">
           <StackPanel Spacing="15">
             <!-- Label for Text Input -->
@@ -987,28 +990,45 @@
                 Foreground="#333"
                 Margin="5,0"
                 />
-              <TextBox Name="kp"  GotFocus="OnTextBoxFocused"></TextBox>
+
+              <Border  Name="kpBorder">
+                <TextBox Name="kp" KeyUp="OnKeyUp"/>
+              </Border>
+             
+             
               <TextBlock Text="KI"
               FontSize="16"
               FontWeight="Bold"
               Foreground="#333"
               Margin="5,0"
               />
-              <TextBox Name="ki"  GotFocus="OnTextBoxFocused" ></TextBox>
+              <Border  Name="kiBorder">
+                <TextBox Name="ki"
+                      KeyUp="OnKeyUp"></TextBox>
+              </Border>
+             
               <TextBlock Text="KD"
               FontSize="16"
               FontWeight="Bold"
               Foreground="#333"
               Margin="5,0"
              />
-              <TextBox Name="kd"  GotFocus="OnTextBoxFocused" ></TextBox>
+              <Border  Name="kdBorder">
+                <TextBox Name="kd"
+                      KeyUp="OnKeyUp"></TextBox>
+              </Border>
+
               <TextBlock Text="KL"
               FontSize="16"
               FontWeight="Bold"
               Foreground="#333"
               Margin="5,0"
               />
-              <TextBox Name="kl" GotFocus="OnTextBoxFocused" ></TextBox>
+              <Border  Name="klBorder">
+                <TextBox Name="kl" 
+                       KeyUp="OnKeyUp"></TextBox>
+              </Border>
+              
              
             </StackPanel>
 
@@ -1069,7 +1089,7 @@
       <!-- Popup User Control -->
 
       <!-- Module for Name Entry -->
-      <Grid  PointerPressed="" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="20" IsVisible="True">
+      <Grid  PointerPressed="InnerPopupPointerPressed" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="20" IsVisible="True">
         <Border Background="White" CornerRadius="10" Padding="20" BorderThickness="1"  ZIndex="101" BorderBrush="#CCC">
           <StackPanel Spacing="15">
             <!-- Label for Text Input -->

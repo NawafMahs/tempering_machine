@@ -125,11 +125,15 @@ public partial class RecipeEdit : UserControl
                 if (!string.IsNullOrEmpty(targetText.Text))
                 {
                     int value = Int32.Parse(targetText.Text);
-                    if (value > Int32.Parse(heatingText.Text))
+                    if (string.IsNullOrEmpty(heatingText.Text)||string.IsNullOrEmpty(coolingText.Text))
+                    {
+                        tempErrorMsg.Text = $"Enter heating and cooling tempreature first";
+                        return;
+                    }
+                    if (value >  Int32.Parse(heatingText.Text))
                     {
                         tempErrorMsg.Text = $"Pouring Tempreature must be lower than Heating Tempreatur({heatingText.Text}°C)";
                         return;
-
                     }
                     else if (value < Int32.Parse(coolingText.Text))
                     {

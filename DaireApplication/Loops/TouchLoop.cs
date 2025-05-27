@@ -37,7 +37,7 @@ namespace DaireApplication.Loops
             {
                 screenData = _mainWindow._screeen.ReadScreens()?[0];
                 int brightnessValue = (int)((screenData.brightness) / 100.0 * 255);
-
+                MainWindow.isOff = false;
                 WatchInput(brightnessValue, _mainWindow);
                 Thread.Sleep(200);
             }

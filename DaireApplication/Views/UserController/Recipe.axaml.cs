@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
@@ -11,6 +12,7 @@ using System;
 using System.Diagnostics;
 using System.Linq;
 using System.Runtime.InteropServices;
+using System.Threading.Tasks;
 
 namespace DaireApplication;
 
@@ -34,6 +36,8 @@ public partial class Recipe : UserControl
         _currentUser = currentUser;
         _mainWindow = mainWindow;
         InitializeComponent();
+        nameBorder.AddHandler(InputElement.PointerPressedEvent, OnTextBoxFocused, RoutingStrategies.Tunnel, handledEventsToo: true);
+        updateBorder.AddHandler(InputElement.PointerPressedEvent, OnTextBoxFocused, RoutingStrategies.Tunnel, handledEventsToo: true);
         setDefaultSettings();
         addDynamicButtons();
     }
@@ -59,6 +63,7 @@ public partial class Recipe : UserControl
                 else
                 {
                     _mainWindow.FindControl<ContentControl>("ContentArea").Content = new Settings(_mainWindow, _currentUser, _recipeTable.ReadRecipesById(button.Name));
+                    _mainWindow.restBoard = true;
                 }
 
 
@@ -68,37 +73,79 @@ public partial class Recipe : UserControl
 
 
     }
-    private  void OnLongRecipeClick(object? sender, HoldingRoutedEventArgs e)
+    private async void deleteActionClick(object? sender, RoutedEventArgs e)
     {
-        if (e.HoldingState == HoldingState.Started)
+        if (sender is Button button)
         {
-            _isLongPress = true;
+            deleteMsg.Text = $"You are about to delete {button.Tag}";
+            DeletePopupOverlay.IsVisible = true;
 
-            if (sender is Button button)
+        }
+
+    }
+    private async void UpdateActionClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button button)
+        {
+            var text = recipeButton.Content as TextBlock;
+            updateInput.Text = $"{text.Text}";
+            updatePopupOverlay.IsVisible = true;
+
+        }
+
+    }
+    private void OnLongRecipeClick(object? sender, RoutedEventArgs e)
+    {
+        if (e is HoldingRoutedEventArgs args)
+        {
+            if (args.HoldingState == HoldingState.Started)
             {
-                recipeButton = button;
-                if (button.Content is TextBlock targetText)
+                _isLongPress = true;
+
+                if (sender is Button button)
                 {
-                    deleteMsg.Text = $"You are about to delete {targetText.Text}";
+                    var targetText= button.Content as TextBlock;
+                    deleteActionBtn.Tag = targetText.Text;
+                    managePopupOverlay.IsVisible = true;
+                    recipeButton = button;
 
+                    //recipeButton = button;
+                    //if (button.Content is TextBlock targetText)
+                    //{
+                    //    deleteMsg.Text = $"You are about to delete {targetText.Text}";
+                    //}
                 }
-                DeletePopupOverlay.IsVisible = true;
 
+                args.Handled = true;
             }
-
-            e.Handled = true; // Prevent further processing if desired.
+            else if (args.HoldingState == HoldingState.Completed)
+            {
+                _isLongPress = false;
+            }
         }
-        else if (e.HoldingState == HoldingState.Completed)
+    }
+
+    public void AttachHandlers(Button button)
+    {
+        if (button != null)
         {
-            // Reset flag when holding ends (if needed).
-            _isLongPress = false;
+            button.Holding += OnLongRecipeClick;
+
+            button.PointerPressed += (sender, e) =>
+            {
+                // Simulate a long press on any pointer (mouse or touch)
+                var point = e.GetPosition(button);
+                OnLongRecipeClick(sender, new HoldingRoutedEventArgs(HoldingState.Started, point, e.Pointer.Type));
+            };
+
+            button.PointerReleased += (sender, e) =>
+            {
+                // End simulated long press
+                var point = e.GetPosition(button);
+                OnLongRecipeClick(sender, new HoldingRoutedEventArgs(HoldingState.Completed, point, e.Pointer.Type));
+            };
         }
-
-
-        //isHolding = false;
-
-
-    } 
+    }
     private async void OnAddRecipeClick(object? sender, RoutedEventArgs e)
     {
         if (sender is Button button)
@@ -117,8 +164,8 @@ public partial class Recipe : UserControl
     private async void OnDeletePopupOverlayPointerPressed(object? sender, RoutedEventArgs e)
     {
         DeletePopupOverlay.IsVisible = false;
-
-
+        managePopupOverlay.IsVisible = false;
+        updatePopupOverlay.IsVisible = false;
 
     }  
     private async void YesBtnClick(object? sender, RoutedEventArgs e)
@@ -128,11 +175,52 @@ public partial class Recipe : UserControl
         {
             addDynamicButtons();
             DeletePopupOverlay.IsVisible= false;
+            managePopupOverlay.IsVisible = false;
+
         }
         else
         {
 
         }
+
+
+    }   
+    private async void SaveUpdateClick(object? sender, RoutedEventArgs e)
+    {
+        if (!_recipeTable.DoesNameExist(updateInput.Text))
+        {
+            var recipe = _recipeTable.ReadRecipesById(recipeButton.Name);
+            recipe.Name = updateInput.Text;
+            var result = _recipeTable.UpdateRecipe(recipe);
+            if (result)
+            {
+                addDynamicButtons();
+                managePopupOverlay.IsVisible = false;
+                updatePopupOverlay.IsVisible = false;
+                if (_keyboardProcess != null)
+                {
+                    _keyboardProcess.Kill();
+                }
+
+            }
+            else
+            {
+
+            }
+        }
+        else
+        {
+            if (_keyboardProcess != null)
+            {
+                _keyboardProcess.Kill();
+            }
+            await MainWindow.MessageBox.Show(_mainWindow, "this name is already in use", "Error");
+            _mainWindow.Topmost = false;
+            _mainWindow.Focus();
+            _mainWindow.Activate();
+
+        }
+
 
 
     } 
@@ -148,28 +236,54 @@ public partial class Recipe : UserControl
         }
 
     } 
-    private void saveRecipeClick(object? sender, RoutedEventArgs e)
+    private async void saveRecipeClick(object? sender, RoutedEventArgs e)
     {
         if (sender is Button button)
         {
-            RecipeTable data = new RecipeTable();
-            data.Name = NameInput.Text;
-            data.Mixer =false;
-            data.Fountain =false;
-            data.MoldHeater =false;
-            data.Vibration =false;
-            data.VibHeater =false;
-            data.Pedal =false;
-            var result= _recipeTable.AddRecipe(data);
-            if (result)
+            if (!string.IsNullOrEmpty(NameInput.Text))
             {
-                addDynamicButtons();
-                PopupOverlay.IsVisible = false;
-            }
-            else
-            {
+                if (!_recipeTable.DoesNameExist(NameInput.Text))
+                {
+                    RecipeTable data = new RecipeTable();
+                    data.Name = NameInput.Text;
+                    data.Mixer = false;
+                    data.Fountain = false;
+                    data.MoldHeater = false;
+                    data.Vibration = false;
+                    data.VibHeater = false;
+                    data.Pedal = false;
+                    var result = _recipeTable.AddRecipe(data);
+                    if (result)
+                    {
+                        addDynamicButtons();
+                        if (_keyboardProcess != null)
+                        {
+                            _keyboardProcess.Kill();
+                        }
+                        NameInput.Text = "";
+                        PopupOverlay.IsVisible = false;
 
+                    }
+                    else
+                    {
+
+                    }
+                }
+                else
+                {
+                    if (_keyboardProcess != null)
+                    {
+                        _keyboardProcess.Kill();
+
+                    }
+                    await MainWindow.MessageBox.Show(_mainWindow, "this name is already in use", "Error");
+                    _mainWindow.Topmost = false;
+                    _mainWindow.Activate();
+
+                }
             }
+           
+
         }
 
     }
@@ -181,7 +295,7 @@ public partial class Recipe : UserControl
             return ("onboard", ""); // or "florence", "matchbox-keyboard"
         return (null, "");
     }
-    private void OnTextBoxFocused(object? sender, GotFocusEventArgs e)
+    private async void OnTextBoxFocused(object? sender, PointerPressedEventArgs e)
     {
         if (_keyboardProcess is { HasExited: false })
             return;
@@ -196,22 +310,25 @@ public partial class Recipe : UserControl
             {
                 FileName = fileName,
                 Arguments = args,
-                UseShellExecute = RuntimeInformation.IsOSPlatform(OSPlatform.Windows)
+                UseShellExecute = true
             },
             EnableRaisingEvents = true
         };
 
-        _keyboardProcess.Exited += (_, _) =>
-        {
-            Dispatcher.UIThread.Post(() =>
-            {
-                SaveButton.Focus();
-            });
-        };
 
         try
         {
             _keyboardProcess.Start();
+
+            Dispatcher.UIThread.Post(() => 
+            {
+                if (sender is Border border)
+                {
+                    var textbox= border.Child as TextBox;
+                    textbox.SelectionStart =  0;
+                    textbox.SelectionEnd = textbox.Text?.Length ?? 0;
+                }
+            });
         }
         catch
         {
@@ -343,7 +460,8 @@ public partial class Recipe : UserControl
 
                         if (_currentUser.CanEdit)
                         {
-                            button.Holding += OnLongRecipeClick;
+                            //button.Holding += OnLongRecipeClick;
+                            AttachHandlers(button);
                             //button.DoubleTapped += OnDoubleRecipeClick;
 
                         }
@@ -445,7 +563,9 @@ public partial class Recipe : UserControl
 
                         if (_currentUser.CanEdit)
                         {
-                            button.Holding += OnLongRecipeClick;
+                            //button.Holding += OnLongRecipeClick;
+                            AttachHandlers(button);
+
                             //button.DoubleTapped += OnDoubleRecipeClick;
 
                         }
@@ -486,7 +606,9 @@ public partial class Recipe : UserControl
 
                     if (_currentUser.CanEdit)
                     {
-                        button.Holding += OnLongRecipeClick;
+                        //button.Holding += OnLongRecipeClick;
+                        AttachHandlers(button);
+
                         //button.DoubleTapped += OnDoubleRecipeClick;
 
                     }

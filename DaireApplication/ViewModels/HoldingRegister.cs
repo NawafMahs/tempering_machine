@@ -12,9 +12,9 @@ namespace DaireApplication.ViewModels
         public ushort hvOut { get; set; } = 0;
         public ushort lvOut { get; set; } = 0;
         public ushort motor { get; set; } = 0;
-        public int setTemp1 { get; set; } = 0;
-        public int setTemp2 { get; set; } = 0;
-        public int setTemp3 { get; set; } = 0;
-        public int setTemp4 { get; set; } = 0;
+        public int setTemp1 { get; set; } = -10000;
+        public int setTemp2 { get; set; } = -10000;
+        public int setTemp3 { get; set; } = -10000;
+        public int setTemp4 { get; set; } = -10000;
     }
 }

@@ -29,9 +29,48 @@
         </Style>
 
       </Grid.Styles>
-      <Grid ColumnDefinitions="2*,1.4*,2*" >
-        <Grid  HorizontalAlignment="Center"  Grid.Column="0" VerticalAlignment="Center" RowDefinitions="*,7*" Margin="0,0,0,20">
+    
+      <Grid ColumnDefinitions="2*,1.4*,2.2*" >
+        <Grid  Grid.Column="0" RowDefinitions="*,Auto,*,*" >
+          <Grid Grid.Row="1" Margin="5,0,0,0">
+            <StackPanel>
+              <TextBlock FontSize="18" TextWrapping="WrapWithOverflow" x:Name="mixerDelayTxt"
+                         IsVisible="False"
+                         Foreground="Black">Mixer 
+                         Delay: </TextBlock>
+              <TextBlock FontSize="25" 
+                         Margin="50,0,0,0"
+                         x:Name="mixerDelayCounter"
+                         IsVisible="False"
+                         TextWrapping="WrapWithOverflow"
+                         Foreground="Black">120</TextBlock>
 
+            </StackPanel>
+
+          </Grid>
+        </Grid>
+        <Grid  Grid.Column="2"
+               RowDefinitions="*,Auto,*,*" ZIndex="200"
+               Margin="0,0,0,0" >
+          <Grid Grid.Row="1" Margin="305,0,0,0" ZIndex="200">
+            <StackPanel>
+              <TextBlock FontSize="18" TextWrapping="" x:Name="fountainDelayTxt"
+                         IsVisible="False"
+                         Foreground="Black">Fountain Delay: </TextBlock>
+              <TextBlock FontSize="25"
+                         Margin="50,0,0,0"
+                         IsVisible="False"
+                         Foreground="Black"
+                         x:Name="fountainDelayCounter"
+                         TextWrapping="WrapWithOverflow">120</TextBlock>
+
+            </StackPanel>
+
+          </Grid>
+        </Grid>
+        <Grid  HorizontalAlignment="Center"  Grid.Column="0" VerticalAlignment="Center" RowDefinitions="*,7*" Margin="40,0,0,20"  ZIndex="100">
+
+         
           <StackPanel  Grid.Row="1" Orientation="Vertical"   >
             <!--Tank Temp -->
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" >
@@ -46,25 +85,29 @@
 
                   </Style>
                 </Button.Styles>
-                <StackPanel  Width="150" Height="90">
+                <StackPanel  Width="150" Height="90" Spacing="5">
                   <Label  CornerRadius="25"  FontSize="15.5"
                  FontWeight="Normal" Foreground="#8D8D8D" HorizontalContentAlignment="Center"
                           Margin="0,5,0,-5">TANK TEMP</Label>
                   <StackPanel 
+                    Spacing="-10"
                     Orientation="Horizontal"
                     Margin="0,-5,0,0"
-                    HorizontalAlignment="Center">
-                    <Label x:Name="TankTempValue" FontSize="47" FontWeight="Normal">45</Label>
-                    <Label FontSize="47" FontWeight="Normal" >°C</Label>
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+                    <Label x:Name="TankTempValue" FontSize="35" FontWeight="Normal"
+                           HorizontalContentAlignment="Center"
+                           VerticalContentAlignment="Center">-100.0</Label>
+                    <Label FontSize="40" FontWeight="Normal" >°C</Label>
                   </StackPanel>
                   
                 </StackPanel>
               </Button>
             </StackPanel>
             <!--Mixer  -->
-            <StackPanel Orientation="Horizontal"   >
-           
-              <Button x:Name="mixerBtn"  CornerRadius="10"  Margin="10" >
+            <StackPanel Orientation="Horizontal"  >
+
+            <Button x:Name="mixerBtn"  CornerRadius="10"  Margin="10" >
                 <StackPanel x:Name="MixerSP">
                   <Label FontSize="15.5" FontWeight="Normal"  HorizontalContentAlignment="Center" Foreground="#8D8D8D">MIXER</Label>
                   <Label FontSize="47" FontWeight="Normal" HorizontalContentAlignment="Center" Foreground="#231F20" Margin="0,-15,0,0">OFF</Label>
@@ -121,9 +164,9 @@
                   <!-- Auto Mode Button -->
                   <Button Background="#E6E6E6" CornerRadius="5" HorizontalAlignment="Center" Padding="0" Width="130" Height="50" Click="PedalBtn">
                     <StackPanel Width="130" x:Name="PedalSP">
-                      <TextBlock Text="AUTO" Foreground="#231F20" FontSize="26.5" FontWeight="Normal" HorizontalAlignment="Center"/>
+                      <TextBlock x:Name="pedalStateTxt" Text="AUTO" Foreground="#231F20" FontSize="26.5" FontWeight="Normal" HorizontalAlignment="Center"/>
                       <!-- Underline -->
-                      <Rectangle Fill="#A4275D" Height="5" Width="90" Margin="0,-3,0,0"/>
+                      <Rectangle x:Name="pedalUnderLine" Fill="#A4275D" Height="5" Width="90" Margin="0,-3,0,0"/>
                     </StackPanel>
                   </Button>
 
@@ -192,7 +235,7 @@
             <ImageBrush  Source="/Assets/TemperingMachine.png" />
           </Grid.Background>
         </Grid>
-        <Grid Grid.Column="2" RowDefinitions="*,12*"  HorizontalAlignment="Center">
+        <Grid Grid.Column="2" RowDefinitions="*,12*"  HorizontalAlignment="Center" Margin="0,0,15,0">
           <StackPanel Grid.Row="1" Orientation="Vertical" HorizontalAlignment="Left" >
             <!--Fountain Temp -->
             <StackPanel Orientation="Horizontal" >
@@ -204,13 +247,15 @@
                     <Setter Property="Background" Value="#E6E6E6"/>
                   </Style>
                 </Button.Styles>
-                <StackPanel>
+                <StackPanel Spacing="5">
                   <Label FontSize="14.5" FontWeight="Normal" HorizontalContentAlignment="Center" Foreground="#787878">FOUNTAIN TEMP</Label>
                   <StackPanel 
+                    Spacing="-10"
                     Orientation="Horizontal"
-                    Margin="0,-10,0,0" HorizontalAlignment="Center">
-                    <Label x:Name="FountainTempValue" FontSize="47" Foreground="#262223" VerticalAlignment="Center" >29</Label>
-                    <Label FontSize="47" Foreground="#262223" VerticalAlignment="Center" >°C</Label>
+                    Margin="0,-10,0,0" HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+                    <Label x:Name="FountainTempValue" FontSize="35" Foreground="#262223" VerticalAlignment="Center" >-100.0</Label>
+                    <Label FontSize="40" Foreground="#262223" VerticalAlignment="Center" >°C</Label>
                   </StackPanel>
 
                 </StackPanel>
@@ -340,6 +385,79 @@
                       Background="Gray"
                       Foreground="White"
                  Click="OnIgnorePopupOverlayPointerPressed">
+                <Button.Styles>
+                  <Style Selector="Button.SpecialButtonStyle:pointerover /template/ContentPresenter">
+                    <Setter Property="Background" Value="Gray"/>
+                    <Setter Property="Foreground" Value="White"/>
+                  </Style>
+                </Button.Styles>
+              </Button>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </Grid>
+    </Border>
+
+    <!-- Overlay Background for Delet Popup -->
+    <Border x:Name="tempErrorPopupOverlay" Background="#80000000" Grid.RowSpan="3" IsVisible="False" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" ZIndex="99"  PointerPressed="">
+      <!-- Popup User Control -->
+
+      <!-- Module for Name Entry -->
+      <Grid  PointerPressed="" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="20" IsVisible="True">
+        <Border Background="White" CornerRadius="10" Padding="20" BorderThickness="1"  ZIndex="101" BorderBrush="#CCC">
+          <StackPanel Spacing="15">
+            <!-- Label for Text Input -->
+            <!-- Label -->
+
+
+            <TextBlock Text="Temperature Error!!"
+                 FontSize="20"
+                 FontWeight="Bold"
+                 Foreground="Red"
+                 Margin="0,0,0,8" />
+            <StackPanel>
+              <TextBlock x:Name="tempErrorMsg" Text="Error locating temperature do you want to stop?"
+                 FontSize="16"
+                 FontWeight="Bold"
+                 Foreground="#333"
+                 Margin="0,0,0,8" />
+            </StackPanel>
+
+
+
+
+
+            <!-- Button Panel -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10">
+              <!-- yes Button -->
+              <Button
+                      Content="Yes"
+                      FontSize="16"
+                      Padding="10,5"
+                      Click="ErrorYesBtnClick"
+                      Foreground="White" >
+                <Button.Background>
+                  <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="#A4275D" Offset="0" />
+                    <GradientStop Color="#A4275D" Offset="1" />
+                  </LinearGradientBrush>
+                </Button.Background>
+                <Button.Styles>
+                  <Style Selector="Button.SpecialButtonStyle:pointerover /template/ContentPresenter">
+                    <Setter Property="Background" Value="#A4275D"/>
+                    <Setter Property="Foreground" Value="White"/>
+                  </Style>
+                </Button.Styles>
+
+              </Button>
+              <!-- No Button -->
+              <Button
+                      Content="No"
+                      FontSize="16"
+                      Padding="10,5"
+                      Background="Gray"
+                      Foreground="White"
+                 Click="HideTempErrorPopUp">
                 <Button.Styles>
                   <Style Selector="Button.SpecialButtonStyle:pointerover /template/ContentPresenter">
                     <Setter Property="Background" Value="Gray"/>

@@ -323,24 +323,20 @@ x:DataType="local:Software"
                     COM Settings
                   </TextBlock>
                 </Button>
-              
-
-
               </Border>
               <!--row-->
-              <Border Width="210" Height="40" Background="#e6e6e6" CornerRadius="5" Padding="10" >
-                <Grid RowDefinitions="*">
-                  <Grid Grid.Row="0" ColumnDefinitions="Auto,*">
-                  
-                    <StackPanel Grid.Column="1" Orientation="Horizontal"
-                     Spacing="5"     HorizontalAlignment="Right">
-                      
-                    </StackPanel>
-
-                  </Grid>
-                </Grid>
-
-
+              <Border Width="210" Height="40" Background="#e6e6e6" CornerRadius="5" Padding="0" >
+                <Button Background="Transparent"
+                   Width="210"
+                   Click="ShowTempPopUp">
+                  <TextBlock
+            Foreground="#231f20"
+            FontSize="18.5"
+            VerticalAlignment="Center"
+          HorizontalAlignment="Center" >
+                    Temperature Settings
+                  </TextBlock>
+                </Button>
               </Border>
             </StackPanel>
           </Border>
@@ -370,28 +366,22 @@ x:DataType="local:Software"
                 Foreground="#333"
                 Margin="0,0,0,8"  />
 
-            <TextBox x:Name="passwordInput"
-                     Width="300"
-                     Height="30"
-                     BorderBrush="#CCC"
-                     BorderThickness="1"
-                     GotFocus="OnTextBoxFocused"
-                     MaxLength="9"
-                     Tag="password"
+            <Border Name="passwordBorder">
+              <TextBox x:Name="passwordInput"
+                Width="300"
+                Height="30"
+                BorderBrush="#CCC"
+                BorderThickness="1"
+                MaxLength="9"
+                Tag="password"
                     
-                     >
+                     ></TextBox>
+          
+            </Border>
+       
               <!-- Local styles for this specific TextBox -->
-              <TextBox.Styles>
-                <!-- Normal (unfocused) style -->
-                <Style Selector="TextBox">
-                  <Setter Property="Background" Value="White" />
-                  <Setter Property="Foreground" Value="Black" />
-                </Style>
-
-
-              </TextBox.Styles>
-            </TextBox>
-            <CheckBox x:Name="isActivePass" Content="Is Active?" Foreground="Black">
+             
+            <CheckBox x:Name="isActivePass" Content="Enable/Disable" Foreground="Black">
               <CheckBox.Styles>
                 <Style Selector="CheckBox">
                   <Setter Property="Foreground" Value="Black"/>
@@ -515,7 +505,7 @@ x:DataType="local:Software"
       <!-- Popup User Control -->
 
       <!-- Module for Name Entry -->
-      <Grid  PointerPressed="InnerPopupPointerPressed" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="20" IsVisible="True">
+      <Grid  PointerPressed="InnerPopupPointerPressed" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="20" IsVisible="True">
         <Border Background="White" CornerRadius="10" Padding="20" BorderThickness="1"  ZIndex="101" BorderBrush="#CCC"  >
           <StackPanel Spacing="15">
             <!-- Label for Text Input -->
@@ -590,15 +580,15 @@ x:DataType="local:Software"
 
             </StackPanel>
             <StackPanel>
-              <TextBlock Foreground="Black" Margin="0,0,0,5">Sending Time (ms):</TextBlock>
-
+              <TextBlock Foreground="Black" Margin="0,0,0,5">Packets Sending Intervals :</TextBlock>
               <TextBox x:Name="sendingTimetxt"
-                       BorderBrush="#CCC"
-                       BorderThickness="1"
-                       GotFocus="OnTextBoxFocused"
-                       MaxLength="9"
+                     BorderBrush="#CCC"
+                     BorderThickness="1"
+                     GotFocus="ShowNumberKeyBoard"
+                     MaxLength="9"
                      ></TextBox>
-            
+
+
 
             </StackPanel>
 
@@ -637,6 +627,154 @@ x:DataType="local:Software"
                 </Button.Effect>
               </Button>
             </StackPanel>
+          </StackPanel>
+        </Border>
+      </Grid>
+    </Border>
+    <!-- Overlay Background for Com Settings Popup -->
+    <Border x:Name="tempPopupOverlay" Background="#80000000" Grid.RowSpan="3" IsVisible="False" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"  PointerPressed="hideTempPopUp">
+      <!-- Popup User Control -->
+
+      <!-- Module for Name Entry -->
+      <Grid  PointerPressed="InnerPopupPointerPressed" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="20" IsVisible="True">
+        <Border Background="White" CornerRadius="10" Padding="20" BorderThickness="1"  ZIndex="101" BorderBrush="#CCC"  >
+          <StackPanel Spacing="15">
+            <!-- Label for Text Input -->
+            <!-- Label -->
+
+            <StackPanel Spacing="10">
+              <TextBlock Foreground="Black" Margin="0,0,0,5">Warning Limit :</TextBlock>
+
+              <Border x:Name="warningBorder">
+                <TextBox x:Name="warningLimit"
+                     BorderBrush="#CCC"
+                     BorderThickness="1"
+                     MaxLength="9"
+                     ></TextBox>
+              </Border>
+
+
+              <TextBlock Foreground="Black" Margin="0,0,0,5">Error Limit :</TextBlock>
+
+              <Border x:Name="errorBorder">
+                <TextBox x:Name="errorLimit"
+                      BorderBrush="#CCC"
+                      BorderThickness="1"
+                      MaxLength="9"
+                     ></TextBox>
+              </Border>
+             
+
+
+            </StackPanel>
+
+
+            <!-- Button Panel -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+              <!-- Save Button -->
+              <Button x:Name="tempSaveButton"
+                      Content="OK"
+                      FontSize="16"
+                      Padding="10,5"
+                      Click="tempSaveBtn"
+                      Foreground="White" >
+                <Button.Background>
+                  <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="#A4275D" Offset="0" />
+                    <GradientStop Color="#A4275D" Offset="1" />
+                  </LinearGradientBrush>
+                </Button.Background>
+                <Button.Effect>
+
+                </Button.Effect>
+              </Button>
+              <!-- Cancel Button -->
+              <Button x:Name="CancelTempButton"
+                      Content="Cancel"
+                      FontSize="16"
+                      Padding="10,5"
+                      Background="Gray"
+                      Foreground="White"
+                      Click="hideTempPopUp"
+                 
+                      >
+                <Button.Effect>
+
+                </Button.Effect>
+              </Button>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </Grid>
+    </Border>
+
+    <!--number keyBoard-->
+    <Border x:Name="keyBoardPopup"
+         Background="#80000000"
+         HorizontalAlignment="Stretch"
+         VerticalAlignment="Stretch"
+         IsVisible="False"
+         ZIndex="50"
+         PointerPressed="OnPopupOverlayPointerPressed">
+      <Grid MaxWidth="500" MaxHeight="500" HorizontalAlignment="Right" VerticalAlignment="Center"
+            Margin="0,0,150,0">
+        <Border x:Name="PopupControl"
+                BorderThickness="2"
+                CornerRadius="10"
+                Padding="10"
+                PointerPressed="OnPopupOverlayPointerPressed">
+          <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="10">
+            <!-- Popup Content (Keypad etc.) -->
+            <Grid IsVisible="True">
+              <Grid.Styles>
+                <Style Selector="Button">
+                  <Setter Property="Background" Value="White"/>
+                  <Setter Property="CornerRadius" Value="20"/>
+                  <Setter Property="Width" Value="100"/>
+                  <Setter Property="Height" Value="100"/>
+                  <Setter Property="FontSize" Value="50"/>
+                  <Setter Property="Foreground" Value="Black"/>
+                  <Setter Property="VerticalContentAlignment" Value="Center"/>
+                  <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                </Style>
+                <Style Selector="Button:pointerover /template/ContentPresenter">
+                  <Setter Property="Foreground" Value="Black"/>
+                  <Setter Property="Background" Value="White"/>
+                  <Setter Property="CornerRadius" Value="20"/>
+                  <Setter Property="RenderTransform" Value="scale(1.11)"/>
+                </Style>
+              </Grid.Styles>
+              <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+              </Grid.RowDefinitions>
+              <Grid Grid.Row="1" Margin="10">
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="1*"/>
+                  <RowDefinition Height="1*"/>
+                  <RowDefinition Height="1*"/>
+                  <RowDefinition Height="1*"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="1*"/>
+                  <ColumnDefinition Width="1*"/>
+                  <ColumnDefinition Width="1*"/>
+                </Grid.ColumnDefinitions>
+                <!-- Keypad Buttons -->
+                <Button Content="1" Grid.Row="0" Grid.Column="0" FontSize="24" Background="White" Margin="5" Click="OnKeyClick"/>
+                <Button Content="2" Grid.Row="0" Grid.Column="1" FontSize="24" Background="White" Margin="5" Click="OnKeyClick"/>
+                <Button Content="3" Grid.Row="0" Grid.Column="2" FontSize="24" Background="White" Margin="5" Click="OnKeyClick"/>
+                <Button Content="4" Grid.Row="1" Grid.Column="0" FontSize="24" Background="White" Margin="5" Click="OnKeyClick"/>
+                <Button Content="5" Grid.Row="1" Grid.Column="1" FontSize="24" Background="White" Margin="5" Click="OnKeyClick"/>
+                <Button Content="6" Grid.Row="1" Grid.Column="2" FontSize="24" Background="White" Margin="5" Click="OnKeyClick"/>
+                <Button Content="7" Grid.Row="2" Grid.Column="0" FontSize="24" Background="White" Margin="5" Click="OnKeyClick"/>
+                <Button Content="8" Grid.Row="2" Grid.Column="1" FontSize="24" Background="White" Margin="5" Click="OnKeyClick"/>
+                <Button Content="9" Grid.Row="2" Grid.Column="2" FontSize="24" Background="White" Margin="5" Click="OnKeyClick"/>
+                <Button Content="BACK" Grid.Row="3" Grid.Column="0" FontSize="20" Background="#D3D3D3" Margin="5" Click="OnBackClick"/>
+                <Button Content="0" Grid.Row="3" Grid.Column="1" FontSize="24" Background="White" Margin="5" Click="OnKeyClick"/>
+                <Button Content="ENTER" Grid.Row="3" Grid.Column="2" FontSize="20" Background="#A4275D" Foreground="White" Margin="5" Click="EnterClick"/>
+              </Grid>
+            </Grid>
           </StackPanel>
         </Border>
       </Grid>

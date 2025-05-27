@@ -32,8 +32,6 @@ public partial class Home : UserControl
         _mainWindow = mainWindow;
         InitializeComponent();
 
-
-
         setDefaultSettings();
         setDefaultUsers();
         setDefaultRecipe();
@@ -44,133 +42,14 @@ public partial class Home : UserControl
         SetDefaultErrorSettings();
 
         addDynamicButtons();
-        //var port = MainWindow._port;
+        _mainWindow.UserName.Holding -=Admin.CloseApplication;
+
 
 
 
     }
     private async void OnUserButtonClick(object? sender, RoutedEventArgs e)
     {
-        //Serial Port Sending...
-        //List<byte> send = new List<byte>();
-        //send.Clear();
-        //if (_port != null)
-        //{
-        //    if (!_port.IsOpen)
-        //    {
-        //        _port.Open();
-        //    }
-        //    if (sender is Button button)
-        //    {
-
-        //        //Test Registers
-        //        _port.DiscardOutBuffer();
-        //        byte[] requstFrame1 = await _modBusMaster.WriteMultipleRegisters(10,[11111,9999,8888]);
-        //        _port.Write(requstFrame1, 0, requstFrame1.Length);
-        //        Thread.Sleep(500);
-        //        _port.DiscardInBuffer();
-
-
-
-        //        byte[] requstFrame = await _modBusMaster.ReadHoldingRegister(10, 3);
-        //        _port.Write(requstFrame, 0, requstFrame.Length);
-
-        //        Thread.Sleep(500);
-
-        //        // Buffer for the response (modbus slave response size can vary)
-        //        byte[] response = new byte[256];
-        //        int bytesRead = _port.Read(response, 0, response.Length);
-
-        //        //End Registers
-        //        button.IsEnabled = false;
-        //        //ErrorMessage.Text = "Connected";
-
-        //        var textBlock = button.Content as TextBlock;
-        //        ushort coilAddress = 0; // Modbus coil address
-
-        //        switch (textBlock.Text)
-        //        {
-        //            case "1LED":
-        //                coilAddress = 0;
-        //                break;
-        //            case "2LED":
-        //                coilAddress = 1;
-        //                break;
-        //            case "3LED":
-        //                coilAddress = 2;
-        //                break;
-        //            case "4LED":
-        //                coilAddress = 3;
-        //                break;
-        //            default:
-        //                coilAddress = 4;
-        //                break;
-        //        }
-
-        //        _port.DiscardOutBuffer();
-        //        bool[] coilValue = await _modBusMaster.ReadCoils(_port, coilAddress, 1);
-        //        if (coilValue!=null)
-        //        {
-        //            Console.WriteLine($"Read Holding Registers request sent.{coilValue[0]}");
-
-        //            byte[] requstWrite = await _modBusMaster.WriteSingleCoil(coilAddress, !coilValue[0]);
-        //            _port.Write(requstWrite, 0, requstWrite.Length);
-        //            Console.WriteLine("write sent");
-
-        //            _port.DiscardInBuffer();
-        //        }
-        //        else
-        //        {
-        //            Console.WriteLine($"Read Holding Registers request sent.was Null");
-        //            bool toggel = true;
-        //            byte[] requstWrite = await _modBusMaster.WriteSingleCoil(coilAddress, !toggel);
-        //            _port.Write(requstWrite, 0, requstWrite.Length);
-        //            Console.WriteLine("write sent");
-
-        //            _port.DiscardInBuffer();
-        //        }
-        //        button.IsEnabled = true;
-
-        //    }
-
-        //}
-        //else
-        //{
-        //    ErrorMessage.Text = "Device NOT Connected!!";
-        //    ErrorMessage.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center;
-        //    var stackPanel = ErrorMessage.Parent as StackPanel;
-        //    stackPanel.Background = Avalonia.Media.Brushes.Red;
-        //    ErrorMessage.Foreground = Avalonia.Media.Brushes.White;
-        //}
-        //End serial Port...
-
-        //UI Start
-        //var x= MainWindow._port;
-        // if (MainWindow._port !=null)
-        // {
-        //     if (!MainWindow._port.IsOpen)
-        //     {
-        //         MainWindow._port.Open();
-
-        //     }
-        //     ModBusMaster modBusMaster = new ModBusMaster();
-
-        //     byte[] requstFrame = await modBusMaster.ReadInputRegisters(30003, 1);
-        //     x.Write(requstFrame, 0, requstFrame.Length);
-
-        //     Thread.Sleep(500);
-
-        //     // Buffer for the response (modbus slave response size can vary)
-        //     byte[] response = new byte[256];
-        //     int bytesRead = x.Read(response, 0, response.Length);
-        //     //var result = modBusMaster.ReadInputRegisters(30001, 1);
-
-        // }
-        // else
-        // {
-        //     _mainWindow.footerMsg.IsVisible = true;
-        //     _mainWindow.footerMsg.Text = "Not connected";
-        // }
         if (sender is Button button)  // Ensure the sender is the button that triggered the event
         {
             currentButton = button;
@@ -178,9 +57,18 @@ public partial class Home : UserControl
             {
                 if (_previousButton == button)
                 {
-                    CalcGrid.IsVisible = !CalcGrid.IsVisible;
-                    machinePic.IsVisible = !machinePic.IsVisible;
-                    return;
+                    if (button.Tag=="1")
+                    {
+                        CalcGrid.IsVisible = !CalcGrid.IsVisible;
+                        machinePic.IsVisible = !machinePic.IsVisible;
+                        return;
+                    }
+                    else
+                    {
+                        loginBtn.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+                    }
+
                 }
 
 
@@ -196,8 +84,18 @@ public partial class Home : UserControl
             button.BorderBrush = Avalonia.Media.Brushes.DeepPink;
             button.BorderThickness = new Thickness(3);
             _previousButton = button;
-            CalcGrid.IsVisible = !CalcGrid.IsVisible;
-            machinePic.IsVisible = !machinePic.IsVisible;
+            if (button.Tag == "1")
+            {
+                CalcGrid.IsVisible = !CalcGrid.IsVisible;
+                machinePic.IsVisible = !machinePic.IsVisible;
+            }
+            else
+            {
+                loginBtn.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+            }
+            //CalcGrid.IsVisible = !CalcGrid.IsVisible;
+            //machinePic.IsVisible = !machinePic.IsVisible;
 
 
         }
@@ -219,51 +117,68 @@ public partial class Home : UserControl
                 {
                     if (grid.Children[0] is TextBlock textBlock)
                     {
-                        if (textBlock.Text == item.UserName && inputText == item.Password )
+                        if (textBlock.Text == item.UserName)
                         {
-                            if (! item.IsActive)
+                            if (item.IsActive)
                             {
-                                _mainWindow.TextCenter.HorizontalAlignment = HorizontalAlignment.Center;
-                                _mainWindow.footerMsg.Text = "User Not Active";
-                                _mainWindow.footerMsg.IsVisible = true;
-                                _mainWindow.footer.Background = Avalonia.Media.Brushes.Red;
-                                _mainWindow.footerMsg.Foreground = Avalonia.Media.Brushes.White;
-                                _mainWindow.footerMsg.HorizontalAlignment = HorizontalAlignment.Center;
-                                _mainWindow.footerDateContainer.IsVisible = false;
-                                _mainWindow.footerStartBtn.IsVisible = false;
-                                return;
-                            }
-                            var userName = _mainWindow.FindControl<Button>("UserName");
-                            userName.Content = item.UserName;
-                            Program.currentUser = item;
-                            if (item.IsAdmin == true)
-                            {
-                                _mainWindow.FindControl<ContentControl>("ContentArea").Content = new Admin(_mainWindow, item);
+                                if (inputText == item.Password)
+                                {
+                                    var userName = _mainWindow.FindControl<Button>("UserName");
+                                    userName.Content = item.UserName;
+                                    Program.currentUser = item;
+                                    if (item.IsAdmin == true)
+                                    {
+                                        _mainWindow.FindControl<ContentControl>("ContentArea").Content = new Admin(_mainWindow, item);
 
-                                return;
+                                        return;
 
+                                    }
+                                    else
+                                    {
+                                        _mainWindow.FindControl<ContentControl>("ContentArea").Content = new Recipe(_mainWindow, item);
+
+
+                                        InputTextBox.Text = string.Empty;
+                                        return;
+                                    }
+
+                                }
+                                else
+                                {
+                                    _mainWindow.TextCenter.HorizontalAlignment = HorizontalAlignment.Center;
+                                    _mainWindow.footerMsg.Text = "Wrong Password!!";
+                                    _mainWindow.footerMsg.IsVisible = true;
+                                    _mainWindow.footer.Background = Avalonia.Media.Brushes.Red;
+                                    _mainWindow.footerMsg.Foreground = Avalonia.Media.Brushes.White;
+                                    _mainWindow.footerMsg.HorizontalAlignment = HorizontalAlignment.Center;
+                                    _mainWindow.footerDateContainer.IsVisible = false;
+                                    _mainWindow.footerStartBtn.IsVisible = false;
+                                }
                             }
                             else
                             {
-                                _mainWindow.FindControl<ContentControl>("ContentArea").Content = new Recipe(_mainWindow, item);
+                                var userName = _mainWindow.FindControl<Button>("UserName");
+                                userName.Content = item.UserName;
+                                Program.currentUser = item;
+                                if (item.IsAdmin == true)
+                                {
+                                    _mainWindow.FindControl<ContentControl>("ContentArea").Content = new Admin(_mainWindow, item);
+
+                                    return;
+
+                                }
+                                else
+                                {
+                                    _mainWindow.FindControl<ContentControl>("ContentArea").Content = new Recipe(_mainWindow, item);
 
 
-                                InputTextBox.Text = string.Empty;
-                                return;
+                                    InputTextBox.Text = string.Empty;
+                                    return;
+                                }
                             }
-
                         }
-                        else
-                        {
-                            _mainWindow.TextCenter.HorizontalAlignment = HorizontalAlignment.Center;
-                            _mainWindow.footerMsg.Text = "Wrong Password!!";
-                            _mainWindow.footerMsg.IsVisible = true;
-                            _mainWindow.footer.Background = Avalonia.Media.Brushes.Red;
-                            _mainWindow.footerMsg.Foreground = Avalonia.Media.Brushes.White;
-                            _mainWindow.footerMsg.HorizontalAlignment = HorizontalAlignment.Center;
-                            _mainWindow.footerDateContainer.IsVisible = false;
-                            _mainWindow.footerStartBtn.IsVisible = false;
-                        }
+                        
+                       
                     }
                 }
 
@@ -422,6 +337,7 @@ public partial class Home : UserControl
                         Height = 190,
                         Margin = new Thickness(10),
                         Content = buttonContent,
+                        Tag = users[userIdex + col].IsActive ? "1" : "0",
                         CornerRadius = new CornerRadius(10),
                         Background = Avalonia.Media.Brushes.White,
                         HorizontalAlignment = HorizontalAlignment.Center,
@@ -541,6 +457,7 @@ public partial class Home : UserControl
                         Width = 290,
                         Height = 190,
                         Margin = new Thickness(10),
+                        Tag = users[userIdex + col].IsActive ? "1" : "0",
                         Content = buttonContent,
                         CornerRadius = new CornerRadius(10),
                         Background = Avalonia.Media.Brushes.White,
@@ -576,7 +493,7 @@ public partial class Home : UserControl
                 Password = "1111",
                 CanEdit = true,
                 IsAdmin = true,
-                IsActive=true
+                IsActive=false
             }
            );
             users.Add(new UserTable
@@ -586,7 +503,7 @@ public partial class Home : UserControl
                 Password = "2222",
                 CanEdit = true,
                 IsAdmin = false,
-                IsActive = true
+                IsActive = false
 
             }
           );
@@ -597,7 +514,7 @@ public partial class Home : UserControl
                 Password = "3333",
                 CanEdit = false,
                 IsAdmin = false,
-                IsActive = true
+                IsActive = false
 
 
             }
@@ -609,7 +526,7 @@ public partial class Home : UserControl
                 Password = "4444",
                 CanEdit = false,
                 IsAdmin = false,
-                IsActive = true
+                IsActive = false
 
 
             }
@@ -669,11 +586,11 @@ public partial class Home : UserControl
 
         if (!File.Exists(filePath))
         {
-            string csvHeader = "ID,TankMaxHeat,PumbMaxHeat,PumbDelay,MixerDelay,HeatingDelay,CoolingDelay,PouringDelay,PumbMinHeat,AbsMaxTemp,AbsMinTemp";
+            string csvHeader = "ID,TankMaxHeat,PumbMaxHeat,PumbDelay,MixerDelay,HeatingDelay,CoolingDelay,PouringDelay,PumbMinHeat,AbsMaxTemp,AbsMinTemp,PreHeatingTemp";
 
             string line = "";
 
-            line = (string.Join(",", ["1", machine.TankMaxHeat, machine.PumbMaxHeat, machine.PumbDelay, machine.MixerDelay, machine.HeatingDelay, machine.CoolingDelay, machine.PouringDelay, machine.PumbMinHeat, machine.AbsMaxHeat, machine.AbsMinHeat]));
+            line = (string.Join(",", ["1", machine.TankMaxHeat, machine.PumbMaxHeat, machine.PumbDelay, machine.MixerDelay, machine.HeatingDelay, machine.CoolingDelay, machine.PouringDelay, machine.PumbMinHeat, machine.AbsMaxHeat, machine.AbsMinHeat,machine.PreHeatingTemp,machine.setTemp1, machine.setTemp2, machine.setTemp3, machine.setTemp4]));
 
 
 
@@ -727,10 +644,10 @@ public partial class Home : UserControl
 
             string[] defaultConfigrations =
             {
-            string.Join(",", "1", $"0", "0", "16", "-1", "0", "0", "0", "0","Tank Heater Bottom","0","0","0"),
-            string.Join(",", "2", $"0", "0", "32", "-1", "0", "0", "0", "0","Tank Heater Wall","0","0","0"),
-            string.Join(",", "3", $"0", $"0", "8", "-1", "0", "0", "0", "0","Pump Heater","0","0","0"),
-            string.Join(",", "4", $"0", "0", "-1", "-1", "0", "0", "0", "0","","0","0","0")
+            string.Join(",", "1", $"70", "0", "4", "-1", "2", "1", "0", "1","Tank Heater Bottom","14","3","3"),
+            string.Join(",", "2", $"70", "0", "5", "-1", "2", "1", "0", "1","Tank Heater Wall","0","0","0"),
+            string.Join(",", "3", $"70", $"-10", "3", "2", "2", "1", "0", "1","Pump Heater","0","0","0"),
+            string.Join(",", "4", $"70", "0", "4|5|3", "2", "40", "0", "0", "0","","0","0","0")
         };
 
             File.WriteAllLines(filePath, new[] { csvHeader }.Concat(defaultConfigrations));
@@ -739,6 +656,8 @@ public partial class Home : UserControl
 
     private void setDefaultSettings()
     {
+        _mainWindow.minimizeBtn.IsVisible = false;
+
         //Set Track Up
         _mainWindow.HomeTrack.IsVisible = true;
         //_mainWindow.HomePolygon.Stroke = Brush.Parse("#A4275D");
@@ -795,17 +714,19 @@ public partial class Home : UserControl
             {
                 Id = 1,
                 brightness = 100,
-                dimSec = 30,
+                dimSec = 55,
                 offSec = 60,
                 port="",
-                boundRate=9600,
-                parity=0,
+                boundRate=19200,
+                parity=1,
                 stopBits=0,
-                sendingTime=50
+                sendingTime=50,
+                warningLimit=0.5,
+                errorLimit=2
             };
 
             string csvHeader = "Id,Brightness,DimSec,OffSec";
-            string line = string.Join(",", new[] { screen.Id.ToString(), screen.brightness.ToString(), screen.dimSec.ToString(), screen.offSec.ToString(), screen.port, screen.boundRate.ToString(), screen.parity.ToString(), screen.stopBits.ToString(), screen.sendingTime.ToString() });
+            string line = string.Join(",", new[] { screen.Id.ToString(), screen.brightness.ToString(), screen.dimSec.ToString(), screen.offSec.ToString(), screen.port, screen.boundRate.ToString(), screen.parity.ToString(), screen.stopBits.ToString(), screen.sendingTime.ToString(),screen.warningLimit.ToString(),screen.errorLimit.ToString() });
 
             File.WriteAllLines(FilePath, new[] { csvHeader, line });
         }

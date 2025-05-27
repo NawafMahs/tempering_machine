@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
@@ -25,6 +26,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Threading.Tasks;
 
 namespace DaireApplication;
 
@@ -35,6 +37,8 @@ public partial class Software : UserControl
     public ScreeenTable _screeen = new();
     private Process? _keyboardProcess;
     private bool _isWindowLoaded = false;
+    TextBox targetText = new TextBox();
+    int oldValue = 0;
 
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -68,8 +72,22 @@ public partial class Software : UserControl
 
         InitializeComponent();
         this.Loaded += OnWindowLoaded;
-        if (SerialPorts.Count-1 > 0)
-            SelectedPort = screen.port;
+        if (SerialPorts.Count - 1 > 0)
+        {
+            if (!string.IsNullOrEmpty(screen.port))
+            {
+                SerialPorts[0] = "Close Comunication";
+                SelectedPort = screen.port;
+
+            }
+            else
+            {
+                SerialPorts[0] = "Choose COM";
+
+                SelectedPort = SerialPorts[0];
+
+            }
+        }     
         else
             SelectedPort = SerialPorts[0];
         DataContext = this;
@@ -77,15 +95,24 @@ public partial class Software : UserControl
         setDefaultSettings();
         showDefaultValues();
         sendingTimetxt.AddHandler(TextInputEvent, OnTextInput, RoutingStrategies.Tunnel);
-
-
-
-
+        passwordBorder.AddHandler(InputElement.PointerPressedEvent, OnTextBoxFocused, RoutingStrategies.Tunnel, handledEventsToo: true);
+        warningBorder.AddHandler(InputElement.PointerPressedEvent, OnTextBoxFocused, RoutingStrategies.Tunnel, handledEventsToo: true);
+        errorBorder.AddHandler(InputElement.PointerPressedEvent, OnTextBoxFocused, RoutingStrategies.Tunnel, handledEventsToo: true);
+        _mainWindow.logoBtn.Holding += AdvanceSettingsView;
 
     }
     public Software()
     {
         InitializeComponent();
+
+    }
+    public void AdvanceSettingsView(object? sender, RoutedEventArgs e)
+    {
+        if (_mainWindow.ContentArea.Content == this)
+        {
+            _mainWindow.ContentArea.Content = new AdvanceSettings(_mainWindow);
+
+        }
 
     }
     private void OnWindowLoaded(object? sender, RoutedEventArgs e)
@@ -107,6 +134,11 @@ public partial class Software : UserControl
     {
 
         passwordInput.Text = "";
+        if (_keyboardProcess!=null)
+        {
+            _keyboardProcess.Kill();
+
+        }
         passwordPopupOverlay.IsVisible = false;
     }
     private async void passwordSaveClick(object? sender, RoutedEventArgs e)
@@ -116,14 +148,24 @@ public partial class Software : UserControl
         user.IsActive = isActivePass.IsChecked.Value;
         if (_user.UpdateUser(user))
         {
-            await MainWindow.MessageBox.Show(_mainWindow, "Password Changed Sucseccfully", "Sucsecc");
+            //await MainWindow.MessageBox.Show(_mainWindow, "Password Changed Sucseccfully", "Sucsecc");
             passwordInput.Text = "";
+            if (_keyboardProcess!=null)
+            {
+                _keyboardProcess.Kill();
+
+            }
+
             passwordPopupOverlay.IsVisible = false;
         }
         else
         {
+            if (_keyboardProcess != null)
+            {
+                _keyboardProcess.Kill();
+            }
             await MainWindow.MessageBox.Show(_mainWindow, "Password Does Not Changed Try Again", "Error");
-
+            _mainWindow.Topmost = false;
         }
 
     }
@@ -131,17 +173,14 @@ public partial class Software : UserControl
     {
         if (sender is Button button)
         {
+            
+
             var text = button.Content as TextBlock;
             titelMsg.Text = $"New {text.Text} Password:";
             titelMsg.Tag =  text.Text;
-            if (text.Text== "ADMIN")
-            {
-                isActivePass.IsVisible = false;
-            }
-            else
-            {
-                isActivePass.IsVisible = true;
-            }
+            var user = _user.ReadUsers().FirstOrDefault(x => x.UserName.ToLower() == titelMsg.Tag.ToString().ToLower());
+            isActivePass.IsVisible = true;
+            isActivePass.IsChecked = user.IsActive;
             passwordPopupOverlay.IsVisible = true;
         }
 
@@ -184,7 +223,12 @@ public partial class Software : UserControl
             {
                 if ((screenData?.offSec / 60.0) < float.Parse(sliderValue.Text))
                 {
+                    if (_keyboardProcess != null)
+                    {
+                        _keyboardProcess.Kill();
+                    }
                     await MainWindow.MessageBox.Show(_mainWindow, "AutoOff Value must be greater than AutoDim Value", "Error");
+                    _mainWindow.Topmost = false;
                     return;
                 }
                 screenData.dimSec = float.Parse(sliderValue.Text) * 60;
@@ -200,7 +244,13 @@ public partial class Software : UserControl
             {
                 if ((screenData?.dimSec / 60.0)> float.Parse(sliderValue.Text))
                 {
-                  await MainWindow.MessageBox.Show(_mainWindow, "AutoOff Value must be greater than AutoDim Value", "Error");
+                    if (_keyboardProcess != null)
+                    {
+                        _keyboardProcess.Kill();
+                    }
+                    await MainWindow.MessageBox.Show(_mainWindow, "AutoOff Value must be greater than AutoDim Value", "Error");
+                    _mainWindow.Topmost = false;
+
                     return;
                 }
                  screenData.offSec = float.Parse(sliderValue.Text) * 60;
@@ -320,6 +370,10 @@ public partial class Software : UserControl
     {
         //comSlider.Value = 0;
         comPopupOverlay.IsVisible = false;
+    }  
+    private void hideTempPopUp(object sender, RoutedEventArgs e)
+    {
+        tempPopupOverlay.IsVisible = false;
     }
     private async void comSaveClick(object? sender, RoutedEventArgs e)
     {
@@ -351,8 +405,27 @@ public partial class Software : UserControl
         parityComboBox.SelectedIndex = screen.parity;
         sendingTimetxt.Text=screen.sendingTime.ToString();
         comPopupOverlay.IsVisible = true;
+    } 
+    private void ShowTempPopUp(object? sender, RoutedEventArgs e)
+    {
+        var screen = _screeen.ReadScreens()[0];
+        warningLimit.Text=screen.warningLimit.ToString();
+        errorLimit.Text=screen.errorLimit.ToString();
+        tempPopupOverlay.IsVisible = true;
+    }
+    private void tempSaveBtn(object? sender, RoutedEventArgs e)
+    {
+        var screen = _screeen.ReadScreens()[0];
+        screen.warningLimit = double.Parse(warningLimit.Text);
+        screen.errorLimit = double.Parse(errorLimit.Text);
+        _screeen.UpdateScreen(screen);
+        if (_keyboardProcess != null)
+        {
+            _keyboardProcess.Kill();
 
+        }
 
+        tempPopupOverlay.IsVisible=false;
     }
     private void portChanged(object? sender, RoutedEventArgs e)
     {
@@ -360,22 +433,25 @@ public partial class Software : UserControl
             return;
         if (sender is ComboBox comboBox)
         {
-            
             if (comboBox.SelectedItem is string selectedItem)
             {
                 var screen = _screeen.ReadScreens()[0];
-                if (selectedItem.ToString()!= "Choose COM")
+                if (selectedItem.ToString()!= "Choose COM" && selectedItem.ToString()!= "Close Comunication")
                 {
                     screen.port = selectedItem.ToString();
                     _screeen.UpdateScreen(screen);
 
-                    boundRateComboBox.SelectedIndex = int.Parse(boundRateComboBox.Items.OfType<ComboBoxItem>().FirstOrDefault(item => item.Content?.ToString() == screen.boundRate.ToString()).Tag.ToString());
-                    stopBitsComboBox.SelectedIndex = screen.stopBits;
-                    parityComboBox.SelectedIndex = screen.parity;
-                    sendingTimetxt.Text = screen.sendingTime.ToString();
-                    this.comSaveButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-
                 }
+                else
+                {
+                    screen.port = "";
+                    _screeen.UpdateScreen(screen);
+                }
+                boundRateComboBox.SelectedIndex = int.Parse(boundRateComboBox.Items.OfType<ComboBoxItem>().FirstOrDefault(item => item.Content?.ToString() == screen.boundRate.ToString()).Tag.ToString());
+                stopBitsComboBox.SelectedIndex = screen.stopBits;
+                parityComboBox.SelectedIndex = screen.parity;
+                sendingTimetxt.Text = screen.sendingTime.ToString();
+                this.comSaveButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
 
             }
@@ -392,7 +468,8 @@ public partial class Software : UserControl
             return ("onboard", ""); // or "florence", "matchbox-keyboard"
         return (null, "");
     }
-    private void OnTextBoxFocused(object? sender, GotFocusEventArgs e)
+  
+    private async void OnTextBoxFocused(object? sender, PointerPressedEventArgs e)
     {
         if (_keyboardProcess is { HasExited: false })
             return;
@@ -407,25 +484,29 @@ public partial class Software : UserControl
             {
                 FileName = fileName,
                 Arguments = args,
-                UseShellExecute = RuntimeInformation.IsOSPlatform(OSPlatform.Windows)
+                UseShellExecute = true,
+                WorkingDirectory = "/usr/bin"
             },
             EnableRaisingEvents = true
         };
 
-        _keyboardProcess.Exited += (_, _) =>
-        {
-            Dispatcher.UIThread.Post(() =>
-            {
-                if (sender is TextBox textBox)
-                {
-                    CancelButton.Focus();
-                }
-            });
-        };
 
         try
         {
             _keyboardProcess.Start();
+
+
+
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (sender is Border border)
+                {
+                    var textbox = border.Child as TextBox;
+                    textbox.SelectionStart = 0;
+                    textbox.SelectionEnd = textbox.Text?.Length ?? 0;
+                }
+            });
+
         }
         catch
         {
@@ -433,8 +514,47 @@ public partial class Software : UserControl
         }
     }
 
+
+    private void OnPopupOverlayPointerPressed(object sender, PointerPressedEventArgs e)
+    {
+        targetText.Text = oldValue.ToString();
+        CancelComButton.Focus();
+
+        keyBoardPopup.IsVisible = false;
+    }
+    private void OnKeyClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button button)
+        {
+            targetText.Text += button.Content;
+        }
+    }
+    private void ShowNumberKeyBoard(object? sender, RoutedEventArgs e)
+    {
+        targetText = sendingTimetxt;
+        oldValue = Int32.Parse(targetText.Text);
+        targetText.Text = "";
+        keyBoardPopup.IsVisible = true;
+    } 
+    private void OnBackClick(object? sender, RoutedEventArgs e)
+    {
+        if (!string.IsNullOrEmpty(targetText.Text))
+        {
+            // Remove the last character from the text box
+            targetText.Text = targetText.Text.Remove(targetText.Text.Length - 1, 1);
+        }
+
+    }
+
+    private void EnterClick(object? sender, RoutedEventArgs e)
+    {
+
+        CancelComButton.Focus();
+        keyBoardPopup.IsVisible = false;
+    }
     private void setDefaultSettings()
     {
+        _mainWindow.minimizeBtn.IsVisible = false;
 
 
         //Set Track Up
@@ -479,6 +599,7 @@ public partial class Software : UserControl
         brightnessValue.Text = screenData?.brightness.ToString();
         dimValue.Text = (screenData?.dimSec/60.0).ToString();
         offValue.Text = (screenData?.offSec/60.0).ToString();
+
     }
 
 

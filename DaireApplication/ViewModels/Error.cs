@@ -44,7 +44,7 @@ namespace DaireApplication.ViewModels
                 GridCondition.PhaseSequence => "Phase Sequence",
                 GridCondition.LoadDisconnection => "Load Disconnection",
                 GridCondition.MotorDisconnection => "Motor Disconnection",
-                GridCondition.NoBoardCom => "No Board Com",
+                GridCondition.NoBoardCom => "Communication Timeout",
                 GridCondition.NoInternetAccess => "No InternetAccess",
                 _ => string.Empty
             };

@@ -42,6 +42,8 @@
     <None Remove="Assets\TemperingMachine.png" />
     <None Remove="Assets\UpArrow.png" />
     <None Remove="Assets\warningIcon.png" />
+    <None Remove="Assets\wifi.png" />
+    <None Remove="Assets\wifioff.png" />
   </ItemGroup>
 
   <ItemGroup>

@@ -38,7 +38,7 @@ public class Mapping
                     Id = int.Parse(columns[0]),
                     Name = columns[1],
                     Address = columns[2],
-                    IsRead = columns[3] == "1",
+                    IsRead = columns[3] == "1"|| columns[3] == "True",
                     BitNumbers =columns[4]!=""? columns[4].Split('|').Select(int.Parse).ToList():new List<int>()
                 });
             }
@@ -151,6 +151,7 @@ public class Mapping
 
                     lines[i] = string.Join(",", columns);
                     mappingFound = true;
+                    break;
                 }
             }
 

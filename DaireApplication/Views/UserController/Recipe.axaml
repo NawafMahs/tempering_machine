@@ -82,26 +82,17 @@
                  Foreground="#333"
                  Margin="0,0,0,8"  />
 
-            <TextBox x:Name="NameInput"
+            <Border x:Name="nameBorder">
+              <TextBox x:Name="NameInput"
                      Width="300"
                      Height="30"
                      BorderBrush="#CCC"
                      BorderThickness="1"
-                     
                      MaxLength="9"
-                     GotFocus="OnTextBoxFocused"
-                     >
+                     ></TextBox>
+            </Border>
+            
               <!-- Local styles for this specific TextBox -->
-              <TextBox.Styles>
-                <!-- Normal (unfocused) style -->
-                <Style Selector="TextBox">
-                  <Setter Property="Background" Value="White" />
-                  <Setter Property="Foreground" Value="Black" />
-                </Style>
-
-               
-              </TextBox.Styles>
-            </TextBox>
 
             <!-- Button Panel -->
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
@@ -140,7 +131,142 @@
       </Grid>
     </Border>
 
+    <!-- Overlay Background for Delet Popup -->
+    <Border x:Name="managePopupOverlay" Background="#80000000" Grid.RowSpan="3" IsVisible="False" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" ZIndex="99"  PointerPressed="OnDeletePopupOverlayPointerPressed">
+      <!-- Popup User Control -->
 
+      <!-- Module for Name Entry -->
+      <Grid  PointerPressed="" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="20" IsVisible="True">
+        <Border Background="White" CornerRadius="10" Padding="20" BorderThickness="1"  ZIndex="101" BorderBrush="#CCC">
+          <StackPanel Spacing="15">
+            <!-- Label for Text Input -->
+            <!-- Label -->
+
+
+            <TextBlock Text="modify the action "
+                 FontSize="20"
+                 FontWeight="Bold"
+                 Foreground="Red"
+                 Margin="0,0,0,8"
+                 HorizontalAlignment="Center"/>
+
+            <!-- Button Panel -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10">
+              <!-- update Button -->
+              <Button
+                Name="updateActionBtn"
+                      Content="Update"
+                      FontSize="16"
+                      Padding="10,5"
+                      Click="UpdateActionClick"
+                      Foreground="White" >
+                <Button.Background>
+                  <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="#A4275D" Offset="0" />
+                    <GradientStop Color="#A4275D" Offset="1" />
+                  </LinearGradientBrush>
+                </Button.Background>
+              </Button>
+              <!-- delete Button -->
+              <Button
+                Name="deleteActionBtn"
+                      Content="Delete"
+                      FontSize="16"
+                      Padding="10,5"
+                      Click="deleteActionClick"
+                      Foreground="White"
+                      Background="Red">
+                              </Button>
+              <!-- No Button -->
+              <Button
+                      Content="Cancel"
+                      FontSize="16"
+                      Padding="10,5"
+                      Background="Gray"
+                      Foreground="White"
+                 Click="OnDeletePopupOverlayPointerPressed">
+                <Button.Effect>
+
+                </Button.Effect>
+              </Button>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </Grid>
+    </Border>
+    <!-- Overlay Background for Add Popup -->
+    <Border x:Name="updatePopupOverlay" Background="#80000000" Grid.RowSpan="3" IsVisible="False" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" ZIndex="99"  PointerPressed="OnDeletePopupOverlayPointerPressed">
+      <!-- Popup User Control -->
+
+      <!-- Module for Name Entry -->
+      <Grid  PointerPressed="" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="20" IsVisible="True">
+        <Border Background="White" CornerRadius="10" Padding="20" BorderThickness="1"  ZIndex="101" BorderBrush="#CCC">
+          <StackPanel Spacing="15">
+            <!-- Label for Text Input -->
+            <!-- Label -->
+
+            <TextBlock Text="Rename:"
+                 FontSize="18"
+                 FontWeight="Bold"
+                 Foreground="#333"
+                 Margin="0,0,0,8"  />
+
+            <Border x:Name="updateBorder">
+              <TextBox x:Name="updateInput"
+                     Width="300"
+                     Height="30"
+                     BorderBrush="#CCC"
+                     BorderThickness="1"
+                     
+                     MaxLength="9"
+                     >
+                <!-- Local styles for this specific TextBox -->
+                <TextBox.Styles>
+                  <!-- Normal (unfocused) style -->
+                  <Style Selector="TextBox">
+                    <Setter Property="Background" Value="White" />
+                    <Setter Property="Foreground" Value="Black" />
+                  </Style>
+
+
+                </TextBox.Styles>
+              </TextBox>
+            </Border>
+
+
+            <!-- Button Panel -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+              <!-- Save Button -->
+              <Button x:Name="saveUpdateBtn"
+                      Content="Save"
+                      FontSize="16"
+                      Padding="10,5"
+                      Click="SaveUpdateClick"
+                      Foreground="White" >
+                <Button.Background>
+                  <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="#A4275D" Offset="0" />
+                    <GradientStop Color="#A4275D" Offset="1" />
+                  </LinearGradientBrush>
+                </Button.Background>
+              </Button>
+              <!-- Cancel Button -->
+              <Button x:Name="cancelBtn"
+                      Content="Cancel"
+                      FontSize="16"
+                      Padding="10,5"
+                      Background="Gray"
+                      Foreground="White"
+                      Click="OnDeletePopupOverlayPointerPressed">
+                <Button.Effect>
+
+                </Button.Effect>
+              </Button>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </Grid>
+    </Border>
 
     <!-- Overlay Background for Delet Popup -->
     <Border x:Name="DeletePopupOverlay" Background="#80000000" Grid.RowSpan="3" IsVisible="False" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" ZIndex="99"  PointerPressed="OnDeletePopupOverlayPointerPressed">

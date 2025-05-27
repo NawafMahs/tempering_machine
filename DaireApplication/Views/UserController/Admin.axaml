@@ -78,7 +78,9 @@
                              Foreground="#af196f"
                              FontSize="25"
                                FontWeight="Normal"
-                               Click="changeValue"
+                                Click="changeValue"
+                    Holding="OnLongRecipeClick"
+                    
                          />
                       <StackPanel  Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center">
                         <!-- Numeric text -->
@@ -111,6 +113,7 @@
                           FontSize="25"
                             FontWeight="Normal"
                                Click="changeValue"
+                    Holding="OnLongRecipeClick"
                          />
                     </Grid>
 
@@ -158,6 +161,7 @@ COOLING TEMP."
                              FontSize="25"
                                FontWeight="Normal"
                                Click="changeValue"
+                                Holding="OnLongRecipeClick"
                          />
                       <StackPanel  Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center">
                         <!-- Numeric text -->
@@ -190,6 +194,7 @@ COOLING TEMP."
                           FontSize="25"
                             FontWeight="Normal"
                                Click="changeValue"
+                                Holding="OnLongRecipeClick"
                          />
                     </Grid>
 
@@ -257,6 +262,7 @@ HEATING TEMP."
                              FontSize="25"
                                FontWeight="Normal"
                                Click="changeValue"
+                                Holding="OnLongRecipeClick"
                          />
                       <StackPanel  Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center">
                         <!-- Numeric text -->
@@ -289,6 +295,7 @@ HEATING TEMP."
                           FontSize="25"
                             FontWeight="Normal"
                                Click="changeValue"
+                                Holding="OnLongRecipeClick"
                          />
                     </Grid>
 
@@ -336,6 +343,7 @@ COOLING TEMP."
                              FontSize="25"
                                FontWeight="Normal"
                                Click="changeValue"
+                                Holding="OnLongRecipeClick"
                          />
                       <StackPanel  Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center">
                         <!-- Numeric text -->
@@ -368,6 +376,7 @@ COOLING TEMP."
                           FontSize="25"
                             FontWeight="Normal"
                                Click="changeValue"
+                                Holding="OnLongRecipeClick"
                          />
                     </Grid>
 
@@ -441,6 +450,7 @@ COOLING TEMP."
                            FontSize="25"
                              FontWeight="Normal"
                              Click="changeValue"
+                              Holding="OnLongRecipeClick"
                          />
                     <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center">
                       <!-- Numeric text -->
@@ -472,6 +482,7 @@ COOLING TEMP."
                         FontSize="25"
                           FontWeight="Normal"
                              Click="changeValue"
+                              Holding="OnLongRecipeClick"
                          />
                   </Grid>
 
@@ -483,6 +494,95 @@ COOLING TEMP."
           </Grid>
           <StackPanel Grid.Row="2" Orientation="Vertical" Margin="0,10,0,0" Spacing="10">
             <!-- A "card" with a label on top, and a row for minus-button / numeric text / plus-button -->
+            <!--first card-->
+            <Border
+                CornerRadius="12"
+                Background="White"
+                Padding="9,5"
+                BorderBrush="#DDDDDD"
+                BorderThickness="1"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Width="180"
+                Height="90">
+
+              <Grid>
+                <!-- Three rows: label, spacing, buttons row -->
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto"/>
+                  <!-- Label row -->
+                  <RowDefinition Height="4"/>
+                  <!-- Spacer -->
+                  <RowDefinition Height="Auto" />
+                  <!-- Buttons + numeric -->
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Grid.ColumnSpan="3"
+                           Text="TANK AND PUMP
+PRE-HEATING TEMP."
+                           TextWrapping="Wrap"
+                           HorizontalAlignment="Center"
+                           Foreground="#666666"
+                           FontSize="13" Width="142" Margin="0,0,0,0"
+                           TextAlignment="Center"/>
+                <Grid RowDefinitions="*" Grid.Row="2" >
+                  <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Tag="pht">
+                    <!-- Minus button -->
+                    <Button  Grid.Column="0"
+                           Content="–"
+                           Width="32" Height="32"
+                           Background="#E6E6E6"
+                           BorderThickness="0"
+                           CornerRadius="16"
+                           Foreground="#af196f"
+                           FontSize="25"
+                             FontWeight="Normal"
+                             Click="changeValue"
+                              Holding="OnLongRecipeClick"
+                         />
+
+                    <StackPanel
+                      Grid.Column="1"
+                      Orientation="Horizontal" HorizontalAlignment="Center">
+                      <!-- Numeric text -->
+                      <TextBlock x:Name="preHeatingTemp" Grid.Column="1"
+                            Text="47"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            FontSize="23.5"
+                            FontWeight="Normal"
+                            Foreground="#ff0000"
+                            Margin="16,0,0,0"/>
+                      <TextBlock  Grid.Column="1"
+                         Text=" °C"
+                         HorizontalAlignment="Center"
+                         VerticalAlignment="Center"
+                         FontSize="23.5"
+                         FontWeight="Normal"
+                         Foreground="#ff0000"
+                         Margin="0,0,16,0"/>
+                    </StackPanel>
+
+
+                    <!-- Plus button -->
+                    <Button  Grid.Column="2"
+                        Content="+"
+                        Width="32" Height="32"
+                        Background="#E6E6E6"
+                        BorderThickness="0"
+                        CornerRadius="16"
+                        Foreground="#af196f"
+                        FontSize="25"
+                          FontWeight="Normal"
+                             Click="changeValue"
+                              Holding="OnLongRecipeClick"
+                         />
+                  </Grid>
+                </Grid>
+
+
+              </Grid>
+            </Border>
             <!--first card-->
             <Border
                 CornerRadius="12"
@@ -526,6 +626,7 @@ COOLING TEMP."
                            FontSize="25"
                              FontWeight="Normal"
                              Click="changeValue"
+                              Holding="OnLongRecipeClick"
                          />
 
                     <StackPanel 
@@ -562,6 +663,7 @@ COOLING TEMP."
                         FontSize="25"
                           FontWeight="Normal"
                              Click="changeValue"
+                              Holding="OnLongRecipeClick"
                          />
                   </Grid>
                 </Grid>
@@ -611,6 +713,7 @@ COOLING TEMP."
                            FontSize="25"
                              FontWeight="Normal"
                              Click="changeValue"
+                              Holding="OnLongRecipeClick"
                          />
 
                     <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center">
@@ -645,6 +748,7 @@ COOLING TEMP."
                         FontSize="25"
                           FontWeight="Normal"
                              Click="changeValue"
+                              Holding="OnLongRecipeClick"
                          />
                   </Grid>
                 </Grid>
@@ -716,6 +820,7 @@ COOLING TEMP."
                                FontSize="25"
                                  FontWeight="Normal"
                                  Click="changeValue"
+                                  Holding="OnLongRecipeClick"
                          />
                         <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center">
                           <!-- Numeric text -->
@@ -750,6 +855,7 @@ COOLING TEMP."
                             FontSize="25"
                               FontWeight="Normal"
                                  Click="changeValue"
+                                  Holding="OnLongRecipeClick"
                          />
                       </Grid>
                     </Grid>
@@ -803,6 +909,7 @@ COOLING TEMP."
                                FontSize="25"
                                  FontWeight="Normal"
                                  Click="changeValue"
+                                  Holding="OnLongRecipeClick"
                          />
 
                         <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center">
@@ -837,6 +944,7 @@ COOLING TEMP."
                             FontSize="25"
                               FontWeight="Normal"
                                  Click="changeValue"
+                                  Holding="OnLongRecipeClick"
                          />
                       </Grid>
                     </Grid>
@@ -899,6 +1007,7 @@ COOLING TEMP."
                            FontSize="25"
                              FontWeight="Normal"
                              Click="changeValue"
+                              Holding="OnLongRecipeClick"
                          />
 
                     <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center">
@@ -933,6 +1042,7 @@ COOLING TEMP."
                         FontSize="25"
                           FontWeight="Normal"
                              Click="changeValue"
+                              Holding="OnLongRecipeClick"
                          />
                   </Grid>
                 </Grid>

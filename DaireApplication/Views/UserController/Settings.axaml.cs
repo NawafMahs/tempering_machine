@@ -8,6 +8,7 @@ using Avalonia.Markup.Xaml;
 using Avalonia.Media;
 using AvaloniaApplication1.DataBase;
 using DaireApplication.DataBase;
+using DaireApplication.ViewModels;
 using DaireApplication.Views;
 using System;
 using System.Drawing;
@@ -23,8 +24,8 @@ public partial class Settings : UserControl
     private UserTable? _currentUser;
     public RecipeTable? _recipeTable;
     private MachineTable _machine;
-    private string ActiveColor { get; set; } = "#A4275D";
-    private string PassiveColor { get; set; } = "#666666";
+    public string ActiveColor { get; set; } = "#A4275D";
+    public string PassiveColor { get; set; } = "#666666";
 
     public Settings()
     {
@@ -160,7 +161,7 @@ public partial class Settings : UserControl
             {
                 if (button.Content == "−")
                 {
-                    if (Int32.Parse(PedalOffTime.Text) >= 0)
+                    if (Int32.Parse(PedalOffTime.Text) > 0)
                     {
                         PedalOffTime.Text = (Int32.Parse(PedalOffTime.Text) - 1).ToString();
                     }
@@ -177,7 +178,7 @@ public partial class Settings : UserControl
             {
                 if (button.Content == "−")
                 {
-                    if (Int32.Parse(PedalOnTime.Text) >= 0)
+                    if (Int32.Parse(PedalOnTime.Text) > 0)
                     {
                         PedalOnTime.Text = (Int32.Parse(PedalOnTime.Text) - 1).ToString();
                     }
@@ -202,6 +203,12 @@ public partial class Settings : UserControl
 
 
 
+    } 
+    private async void HideTempErrorPopUp(object? sender, RoutedEventArgs e)
+    {
+        _mainWindow.pauseTimer = false;
+        _mainWindow.pauseTempTracking = true;
+        tempErrorPopupOverlay.IsVisible = false;
     }
     private async void YesBtnClick(object? sender, RoutedEventArgs e)
     {
@@ -225,6 +232,58 @@ public partial class Settings : UserControl
       
 
 
+    } 
+    private async void ErrorYesBtnClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button button)
+        {
+            //_mainWindow.pause = true;
+            //_mainWindow.pauseTempTracking = true;
+            //_mainWindow.pauseTimer = true;
+
+            // stop the recipe
+            _mainWindow.startRecipe = 0;
+            _mainWindow.Heating = 0;
+            _mainWindow.cooling = 0;
+            _mainWindow.pouring = 0;
+            _mainWindow.PumbOn = -1;
+            _mainWindow.pedalMotor = -1;
+            if (_mainWindow.heatingTimer != null)
+            {
+                _mainWindow.heatingTimer.Change(Timeout.Infinite, Timeout.Infinite);
+                _mainWindow.heatingSeconds = 0;
+            }
+            if (_mainWindow.coolingTimer != null)
+            {
+                _mainWindow.coolingTimer.Change(Timeout.Infinite, Timeout.Infinite);
+                _mainWindow.coolingSeconds = 0;
+            }
+            if (_mainWindow.pouringTimer != null)
+            {
+                _mainWindow.pouringTimer.Change(Timeout.Infinite, Timeout.Infinite);
+                _mainWindow.pouringSeconds = 0;
+            }
+            var fount = _mainWindow._mapping.Find(x => x.Name.ToLower() == "Pump".ToLower());
+            if (fount != null)
+            {
+                if (fount.BitNumbers.Count > 0)
+                {
+                    foreach (var bit in fount.BitNumbers)
+                    {
+
+                        _mainWindow.holdingRegister.motor &= (ushort)~(1 << bit);
+                    }
+                }
+            }
+            _mainWindow.holdingRegister.setTemp1 = -10000;
+            _mainWindow.holdingRegister.setTemp2 = -10000;
+            _mainWindow.holdingRegister.setTemp3 = -10000;
+            _mainWindow.holdingRegister.setTemp4 = -10000;
+            _mainWindow.isWriting = true;
+            tempErrorPopupOverlay.IsVisible = false;
+            _mainWindow.footerMsg.Text = "Recipe Stoped";
+            _mainWindow.recipeStartBtn.Content = "START RECIPE";
+        }
     }
 
 

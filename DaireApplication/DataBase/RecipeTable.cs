@@ -23,9 +23,9 @@ namespace AvaloniaApplication1.DataBase
         public bool? Pedal { get; set; } = false;
         public int PedalOnTime { get; set; } = 0;
         public int PedalOffTime { get; set; } = 0;
-        public float HeatingGoal { get; set; } = 0;
-        public float CoolingGoal { get; set; } = 0;
-        public float PouringGoal { get; set; } = 0;
+        public float HeatingGoal { get; set; } = 37;
+        public float CoolingGoal { get; set; } = 25;
+        public float PouringGoal { get; set; } = 30;
 
         public RecipeTable()
         {
@@ -78,7 +78,22 @@ namespace AvaloniaApplication1.DataBase
             {
                 return null;
             }
-        } 
+        }
+        public bool DoesNameExist(string searchName)
+        {
+            string filePath = "Recipe.csv";
+
+            if (!File.Exists(filePath))
+                return false;
+
+            string[] lines = File.ReadAllLines(filePath);
+
+            return lines
+                .Select(line => line.Split(','))
+                .Where(columns => columns.Length > 1) // Make sure there is a second column
+                .Any(columns => string.Equals(columns[1].Trim(), searchName, StringComparison.OrdinalIgnoreCase));
+        }
+
         public int GetMaxId()
         {
             string filePath = "Recipe.csv";

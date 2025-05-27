@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
@@ -16,6 +17,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 using static DaireApplication.Views.MainWindow;
 
 namespace DaireApplication;
@@ -44,6 +46,10 @@ public partial class AdvanceSettings : UserControl
         ki.AddHandler(TextInputEvent, OnTextInput, RoutingStrategies.Tunnel);
         kd.AddHandler(TextInputEvent, OnTextInput, RoutingStrategies.Tunnel);
         kl.AddHandler(TextInputEvent, OnTextInput, RoutingStrategies.Tunnel);
+        kpBorder.AddHandler(InputElement.PointerPressedEvent, OnTextBoxFocused, RoutingStrategies.Tunnel, handledEventsToo: true);
+        kiBorder.AddHandler(InputElement.PointerPressedEvent, OnTextBoxFocused, RoutingStrategies.Tunnel, handledEventsToo: true);
+        kdBorder.AddHandler(InputElement.PointerPressedEvent, OnTextBoxFocused, RoutingStrategies.Tunnel, handledEventsToo: true);
+        klBorder.AddHandler(InputElement.PointerPressedEvent, OnTextBoxFocused, RoutingStrategies.Tunnel, handledEventsToo: true);
         setDefaultSettings();
 
     }
@@ -334,6 +340,10 @@ public partial class AdvanceSettings : UserControl
         }
     }
 
+    private void test(object sender, PointerPressedEventArgs e)
+    {
+        Console.WriteLine("TextBox clicked!");
+    }
 
 
     private (string? fileName, string args) GetKeyboardCommand()
@@ -344,7 +354,7 @@ public partial class AdvanceSettings : UserControl
             return ("onboard", ""); // or "florence", "matchbox-keyboard"
         return (null, "");
     }
-    private void OnTextBoxFocused(object? sender, GotFocusEventArgs e)
+    private async void OnTextBoxFocused(object? sender, PointerPressedEventArgs e)
     {
         if (_keyboardProcess is { HasExited: false })
             return;
@@ -360,6 +370,7 @@ public partial class AdvanceSettings : UserControl
                 FileName = fileName,
                 Arguments = args,
                 UseShellExecute = RuntimeInformation.IsOSPlatform(OSPlatform.Windows)
+                              || RuntimeInformation.IsOSPlatform(OSPlatform.Linux)
             },
             EnableRaisingEvents = true
         };
@@ -368,13 +379,27 @@ public partial class AdvanceSettings : UserControl
         {
             Dispatcher.UIThread.Post(() =>
             {
-                okBtn.Focus();
+                if (sender is TextBox textBox)
+                {
+                    okBtn.Focus();
+                }
             });
         };
 
         try
         {
             _keyboardProcess.Start();
+
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (sender is Border border)
+                {
+                    var textbox = border.Child as TextBox;
+                    textbox.SelectionStart = 0;
+                    textbox.SelectionEnd = textbox.Text?.Length ?? 0;
+                }
+            });
+
         }
         catch
         {
@@ -429,7 +454,6 @@ public partial class AdvanceSettings : UserControl
                 else
                 {
                     configration.kd = Int32.Parse(kd.Text);
-
                 }
                 if (string.IsNullOrEmpty(kl.Text))
                 {
@@ -443,9 +467,13 @@ public partial class AdvanceSettings : UserControl
 
                 _configration.UpdateConfigration(configration);
                 _mainWindow.sendConfig = true;
+                if (_keyboardProcess != null)
+                {
+                    _keyboardProcess.Kill();
+                }
                 innerPidPopupOverlay.IsVisible = false;
-            }
 
+            }
         }
 
 
@@ -461,13 +489,14 @@ public partial class AdvanceSettings : UserControl
     {
         if (sender is Button button)
         {
+            var configratipn = _configration.ReadConfigrationById(button.Tag.ToString());
             pidPopupOverlay.IsVisible = false;
             header.Text = button.Content.ToString();
             header.Tag = button.Tag;
-            kp.Text = "";
-            ki.Text = "";
-            kd.Text = "";
-            kl.Text = "";
+            kp.Text = configratipn.kp.ToString();
+            ki.Text = configratipn.ki.ToString();
+            kd.Text = configratipn.kd.ToString();
+            kl.Text = configratipn.kl.ToString();
             innerPidPopupOverlay.IsVisible = true;
 
         }
@@ -661,6 +690,10 @@ public partial class AdvanceSettings : UserControl
         if (sender is Button button)
         {
             targetText.Text += button.Content;
+            if (Int32.Parse(targetText.Text)>20)
+            {
+                targetText.Text = "20";
+            }
         }
 
     }
@@ -684,12 +717,10 @@ public partial class AdvanceSettings : UserControl
         else if (targetText.Name == "i_mot1Value")
         {
             config.i_mot1 = Int32.Parse(targetText.Text);
-
         }
         else
         {
             config.i_neut = Int32.Parse(targetText.Text);
-
         }
         _configration.UpdateConfigration(config);
         setDefaultValues();
@@ -724,8 +755,29 @@ public partial class AdvanceSettings : UserControl
 
     }
 
+    private void OnKeyUp(object? sender, KeyEventArgs e)
+    {
+        if (sender is TextBox textBox)
+        {
+            if (textBox != null && int.TryParse(textBox.Text, out int value))
+            {
+                // Check if the value exceeds 100 and reset to 100 if necessary.
+                if (value > 100)
+                {
+                    textBox.Text = "100";
+                }
+            }
+        }
+        
+    }
+
+    private void InnerPopupPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        e.Handled = true;
+    }
     private void setDefaultSettings()
     {
+        _mainWindow.minimizeBtn.IsVisible = false;
 
 
         //Set Track Up
@@ -735,6 +787,7 @@ public partial class AdvanceSettings : UserControl
         _mainWindow.RunInterfaceTrack.IsVisible = false;
         _mainWindow.RecipePanelTrack.IsVisible = false;
         _mainWindow.RecipeEditTrack.IsVisible = false;
+        _mainWindow.SoftwareTrack.IsVisible = false;
         _mainWindow.SettingTrack.IsVisible = true;
         _mainWindow.SettingPolygon.Stroke = Avalonia.Media.Brushes.Black;
         _mainWindow.DiagnosticsTrack.IsVisible = false;

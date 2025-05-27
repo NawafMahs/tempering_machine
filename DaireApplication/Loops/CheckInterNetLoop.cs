@@ -1,4 +1,5 @@
-﻿using Avalonia.Threading;
+﻿using Avalonia.Media.Imaging;
+using Avalonia.Threading;
 using DaireApplication.ViewModels;
 using DaireApplication.Views;
 using System;
@@ -14,6 +15,7 @@ namespace DaireApplication.Loops
     {
         public static async void CheckInterNet(MainWindow _mainWindow)
         {
+            string textToDelete = "";
 
             while (true)
             {
@@ -21,8 +23,26 @@ namespace DaireApplication.Loops
                 {
                     Dispatcher.UIThread.Post(() =>
                     {
-                        _mainWindow.warningLogo.IsVisible = true;
-                        _mainWindow.warningMsg.Text = "No Internet Access";
+                        if (_mainWindow.ContentArea.Content is Home  || _mainWindow.ContentArea.Content is Admin)
+                        {
+                            if (!_mainWindow.nowifiLogo.IsVisible)
+                            {
+                                _mainWindow.wifiLogo.IsVisible = false;
+                                _mainWindow.nowifiLogo.IsVisible = true;
+                            }
+                        }
+                        else
+                        {
+                            _mainWindow.wifiLogo.IsVisible = false;
+                            _mainWindow.nowifiLogo.IsVisible = false;
+                        }
+                        //if (!_mainWindow.warningMsg.Text.Contains("No Internet Access"))
+                        //{
+                        //    _mainWindow.warningMsg.Text += "\nNo Internet Access";
+                        //    _mainWindow.warningLogo.IsVisible = true;
+
+                        //}
+
                     });
 
                 }
@@ -30,12 +50,60 @@ namespace DaireApplication.Loops
                 {
                     Dispatcher.UIThread.Post(() =>
                     {
-                        _mainWindow.warningLogo.IsVisible = false;
-                        _mainWindow.warningMsg.Text = "";
+                        if (_mainWindow.ContentArea.Content is Home || _mainWindow.ContentArea.Content is Admin)
+                        {
+                            if (!_mainWindow.wifiLogo.IsVisible)
+                            {
+                                _mainWindow.nowifiLogo.IsVisible = false;
+                                _mainWindow.wifiLogo.IsVisible = true;
+                            }
+                        }
+                        else
+                        {
+                            _mainWindow.wifiLogo.IsVisible = false;
+                            _mainWindow.nowifiLogo.IsVisible = false;
+                        }
+                        //if (_mainWindow.warningMsg.Text.Contains("No Internet Access"))
+                        //{
+                        //    _mainWindow.warningMsg.Text=_mainWindow.warningMsg.Text.Replace("\nNo Internet Access", "");
+                        //}
                     });
 
                 }
-                Thread.Sleep(1000);
+                if (!string.IsNullOrEmpty(_mainWindow.warningMessage))
+                {
+                    Dispatcher.UIThread.Post(() =>
+                    {
+                        if (!_mainWindow.warningMsg.Text.Contains($"\n-{_mainWindow.warningMessage}"))
+                        {
+                            textToDelete = _mainWindow.warningMessage;
+                            _mainWindow.warningMsg.Text += $"\n-{_mainWindow.warningMessage}";
+                            _mainWindow.warningLogo.IsVisible = true;
+
+                        }
+
+                    });
+                }
+                else
+                {
+                    Dispatcher.UIThread.Post(() =>
+                    {
+                        if (_mainWindow.warningMsg.Text.Contains($"-{textToDelete}"))
+                        {
+                            _mainWindow.warningMsg.Text= _mainWindow.warningMsg.Text.Replace($"\n-{textToDelete}", "");
+                        }
+                       
+                    });
+                }
+                if ( string.IsNullOrEmpty(_mainWindow.warningMessage))
+                {
+                    Dispatcher.UIThread.Post(() =>
+                    {
+                        _mainWindow.warningLogo.IsVisible = false;
+
+                    });    
+                }
+                Thread.Sleep(10);
             }
         }
 

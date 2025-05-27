@@ -8,6 +8,12 @@
         Title="DaireApplication"
          Background="#B3B3B3" 
         FontFamily="Helvetica"
+     WindowState="Maximized"
+        SystemDecorations="None"
+        Topmost="False"
+    
+        
+       
         Width="1280" Height="800">
 
   <Grid RowDefinitions="Auto,2*,Auto">
@@ -29,10 +35,16 @@
 
       <Grid ColumnDefinitions="Auto,5*,Auto">
         <StackPanel Width="160" Height="40" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left" Grid.Column="0" Margin="20,0,40,0">
-          <Button x:Name="logoBtn">
-            <Image Source="/Assets/Logo.png" Width="160" Height="40" ></Image>
+          <Button x:Name="logoBtn" Background="Transparent" BorderThickness="0">
+            <Button.Template>
+              <ControlTemplate>
+                <ContentPresenter Content="{TemplateBinding Content}" />
+              </ControlTemplate>
+            </Button.Template>
+            <Image Source="/Assets/Logo.png" Width="160" Height="40" />
           </Button>
-         
+
+
 
         </StackPanel>
         <StackPanel Background="Transparent" HorizontalAlignment="Left" Grid.Column="1" Orientation="Horizontal" Spacing="-10">
@@ -148,17 +160,19 @@
                     Spacing="0">
           <StackPanel Orientation="Horizontal">
             <Button x:Name="errorLogoBtn" Background="Transparent" Click="errorLogoClick">
-              <Image x:Name="errorLogo" IsVisible="True" Tag="Error" Source="/Assets/errorIcon.png" Width="60"  Height="60" Stretch="Uniform" Margin="0,0,0,0" ></Image>
+              <Image x:Name="errorLogo" IsVisible="False" Tag="Error" Source="/Assets/errorIcon.png" Width="60"  Height="60" Stretch="Uniform" Margin="0,0,0,0" ></Image>
             </Button>
             <Button Background="Transparent" Click="warningLogoClick">
-              <Image x:Name="warningLogo" IsVisible="True" Tag="Warning" Source="/Assets/warningIcon.png"  Height="60" Margin="0,0,0,0" ></Image>
+              <Image x:Name="warningLogo" IsVisible="False" Tag="Warning" Source="/Assets/warningIcon.png"  Height="60" Margin="0,0,0,0" ></Image>
             </Button>
+            <Image x:Name="wifiLogo" IsVisible="False" Tag="Warning" Source="/Assets/wifi.png"  Height="60" Margin="0,0,0,0"></Image>
+            <Image x:Name="nowifiLogo" IsVisible="True" Tag="Warning" Source="/Assets/wifioff.png"  Height="60" Margin="0,0,0,0"></Image>
           </StackPanel>
 
           <StackPanel Orientation="Horizontal" Margin="0,0,0,0">
             <!-- Recipe Button -->
             <Button x:Name="TitleBtn"   Background="#A4275D" Foreground="White"
-                    Width="180" Height="50"  CornerRadius="10" Margin="40,0,30,0"  VerticalContentAlignment="Center" HorizontalContentAlignment="Center"
+                    Width="180" Height="50"  CornerRadius="10" Margin="10,0,30,0"  VerticalContentAlignment="Center" HorizontalContentAlignment="Center"
                  >
               <Button.Styles>
                 <Style Selector="Button:pointerover /template/ContentPresenter">
@@ -174,8 +188,21 @@
                         HorizontalAlignment="Center" VerticalAlignment="Center" x:Name="Title"></TextBlock>
 
             </Button>
+            <!-- minimize Button -->
+            <Button  x:Name="minimizeBtn" CornerRadius="10" Width="50" Height="50" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Foreground="White" Background="#666666" FontSize="24" FontWeight="Normal"
+                   Content="-"
+                     IsVisible="False">
+              <Button.Styles>
+                <Style Selector="Button:pointerover /template/ContentPresenter">
+                  <Setter Property="Background" Value="LightGray"/>
+                  <Setter Property="Foreground" Value="White"/>
+                </Style>
+              </Button.Styles>
+
+            </Button>
             <!-- User Button -->
-            <Button Content="ALL USERS" x:Name="UserName" CornerRadius="10" Width="220" Height="50" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Foreground="White" Background="#666666" FontSize="24" FontWeight="Normal">
+            <Button Content="ALL USERS" x:Name="UserName" CornerRadius="10" Width="220" Height="50" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Foreground="White" Background="#666666" FontSize="24" FontWeight="Normal"
+                   >
               <Button.Styles>
                 <Style Selector="Button:pointerover /template/ContentPresenter">
                   <Setter Property="Background" Value="LightGray"/>
@@ -215,7 +242,7 @@
         <StackPanel x:Name="footerStartBtn" Orientation="Horizontal" Spacing="20" IsVisible="False">
           <!-- START Button -->
 
-          <Button Content="RECIPE START"
+          <Button Content="START RECIPE"
                   x:Name="recipeStartBtn" Classes="RecipeStart"   Width="320" Height="60" FontSize="40"
                   Background="#008000" Foreground="White" BorderBrush="#008000"
                   CornerRadius="10" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
