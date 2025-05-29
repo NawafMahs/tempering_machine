@@ -13,16 +13,16 @@ namespace DaireApplication.DataBase
     public class MachineTable
     {
         public int Id { get; set; }
-        public float TankMaxHeat { get; set; } = 60;
-        public float PumbMaxHeat { get; set; } = 60;
-        public int PumbDelay { get; set; } = 120;
-        public int MixerDelay { get; set; } = 120;
+        public float TankMaxHeat { get; set; } = 50;
+        public float PumbMaxHeat { get; set; } = 50;
+        public int PumbDelay { get; set; } = 60;
+        public int MixerDelay { get; set; } = 60;
         public int HeatingDelay { get; set; } = 60;
         public int CoolingDelay { get; set; } = 60;
         public int PouringDelay { get; set; } = 60;
-        public float PumbMinHeat { get; set; } = -5;
-        public float AbsMaxHeat { get; set; } = 70;
-        public float AbsMinHeat { get; set; } = -10;
+        public float PumbMinHeat { get; set; } = -10;
+        public float AbsMaxHeat { get; set; } = 65;
+        public float AbsMinHeat { get; set; } = -14;
         public float PreHeatingTemp { get; set; } = 50;
         public float setTemp1 { get; set; } =0;
         public float setTemp2 { get; set; } =-10;

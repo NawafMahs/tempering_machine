@@ -18,130 +18,141 @@ namespace DaireApplication.Loops
     {
         static void SetBrightness(int value)
         {
-            File.WriteAllText("/sys/class/backlight/backlight/brightness", value.ToString());
+            //File.WriteAllText("/sys/class/backlight/backlight/brightness", value.ToString());
         }
         public static async void Screen(MainWindow _mainWindow)
         {
             var screenData = _mainWindow._screeen.ReadScreens()?[0];
             SetBrightness((int)(screenData.brightness / 100 * 255));
-
             while (true)
             {
-                screenData = _mainWindow._screeen.ReadScreens()?[0];
-
-                if ((DateTime.Now - _mainWindow.lastActivity).TotalSeconds >= screenData?.offSec)
+                try
                 {
-                    if (!MainWindow.isOff)
+                    screenData = _mainWindow._screeen.ReadScreens()?[0];
+
+                    if ((DateTime.Now - _mainWindow.lastActivity).TotalSeconds >= screenData?.offSec)
                     {
-                        MainWindow.isOff = true;
-                        SetBrightness(0);
-                    }
-                    
-                }
-                else if ((DateTime.Now - _mainWindow.lastActivity).TotalSeconds >= screenData?.dimSec)
-                {
-                    MainWindow.isOff = false;
-                    SetBrightness(51); // 20% of 255
-                }
-
-                if (MainWindow.errors.Count > 0)
-                {
-                    foreach (var item in MainWindow.errors.ToList())
-                    {
-
-                        if ((DateTime.Now - item.errorDate).TotalSeconds >= 1)
+                        if (!MainWindow.isOff)
                         {
-                            if (!item.isShowen)
-                            {
-                                Dispatcher.UIThread.Post(() =>
-                                {
-                                    if (_mainWindow.errorMsg.Text.Contains($"- {item.GetDisplayNames(item.Condition)}"))
-                                    {
-                                        item.isShowen = true;
+                            MainWindow.isOff = true;
+                            SetBrightness(0);
+                        }
 
-                                    }
-                                    else
-                                    {
-                                        _mainWindow.errorMsg.Text += $"\n- {item.GetDisplayNames(item.Condition)}";
-                                        item.isShowen = true;
-                                    }
+                    }
+                    else if ((DateTime.Now - _mainWindow.lastActivity).TotalSeconds >= screenData?.dimSec)
+                    {
+                        MainWindow.isOff = false;
+                        SetBrightness(51); // 20% of 255
+                    }
 
-                                });
-                            }
-                            if (item.isDeleted)
+                    if (MainWindow.errors.Count > 0)
+                    {
+                        foreach (var item in MainWindow.errors.ToList())
+                        {
+
+                            if ((DateTime.Now - item.errorDate).TotalSeconds >= 1)
                             {
-                                Dispatcher.UIThread.Post(() =>
+                                if (!item.isShowen)
                                 {
-                                    _mainWindow.errorMsg.Text = _mainWindow.errorMsg.Text.Replace($"- {item.GetDisplayNames(item.Condition)}", "");
-                                    MainWindow.errors.Remove(item);
-                                });
-                            }
-                            Dispatcher.UIThread.Post(() =>
-                            {
-                                _mainWindow.errorMsg.Text = _mainWindow.errorMsg.Text.Trim();
-                                if (_mainWindow.ContentArea.Content is Settings settings && MainWindow.errors.Count>0)
-                                {
-                                    _mainWindow.footerMsg.Text = "";
-                                    settings.mixerBtn.IsEnabled = false;
-                                    settings.fountainBtn.IsEnabled = false;
-                                    settings.moldHeaterBtn.IsEnabled = false;
-                                    settings.vibrationBtn.IsEnabled = false;
-                                    settings.vibHeaterBtn.IsEnabled = false;
-                                    _mainWindow.PreHeatingBtn.IsEnabled = false;
-                                    _mainWindow.recipeStartBtn.IsEnabled = false;
+                                    Dispatcher.UIThread.Post(() =>
+                                    {
+                                        if (_mainWindow.errorMsg.Text.Contains($"- {item.GetDisplayNames(item.Condition)}"))
+                                        {
+                                            item.isShowen = true;
+
+                                        }
+                                        else
+                                        {
+                                            _mainWindow.errorMsg.Text += $"\n- {item.GetDisplayNames(item.Condition)}";
+                                            item.isShowen = true;
+                                        }
+
+                                    });
                                 }
-                            });
+                                if (item.isDeleted)
+                                {
+                                    Dispatcher.UIThread.Post(() =>
+                                    {
+                                        _mainWindow.errorMsg.Text = _mainWindow.errorMsg.Text.Replace($"- {item.GetDisplayNames(item.Condition)}", "");
+                                        MainWindow.errors.Remove(item);
+                                    });
+                                }
+                                Dispatcher.UIThread.Post(() =>
+                                {
+                                    _mainWindow.errorMsg.Text = _mainWindow.errorMsg.Text.Trim();
+                                    if (_mainWindow.ContentArea.Content is Settings settings && MainWindow.errors.Count > 0)
+                                    {
+                                        _mainWindow.footerMsg.Text = "";
+                                        settings.mixerBtn.IsEnabled = false;
+                                        settings.fountainBtn.IsEnabled = false;
+                                        settings.moldHeaterBtn.IsEnabled = false;
+                                        settings.vibrationBtn.IsEnabled = false;
+                                        settings.vibHeaterBtn.IsEnabled = false;
+                                        _mainWindow.PreHeatingBtn.IsEnabled = false;
+                                        _mainWindow.recipeStartBtn.IsEnabled = false;
+                                    }
+                                });
+
+                            }
+                        }
+
+                        if (MainWindow.errors.Count > 0)
+                        {
+                            if ((DateTime.Now - MainWindow.errors.Min(x => x.errorDate)).TotalSeconds >= 2)
+                            {
+                                Dispatcher.UIThread.Post(() =>
+                                {
+                                    _mainWindow.errorLogo.IsVisible = true;
+
+                                    _mainWindow.errorTitel.Text = $"Error Number: {MainWindow.errors.Count}";
+                                    _mainWindow.errorMsg.Text = _mainWindow.errorMsg.Text.Trim();
+
+                                    //_mainWindow.footerMsg.Text = $"Error Numbers: {MainWindow.errors.Count}";
+                                    //_mainWindow.errorLogoBtn.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                                });
+                            }
+
 
                         }
-                    }
 
-                    if (MainWindow.errors.Count > 0 && (DateTime.Now - MainWindow.errors.Min(x => x.errorDate)).TotalSeconds >= 2)
+                    }
+                    else
                     {
                         Dispatcher.UIThread.Post(() =>
                         {
-                            _mainWindow.errorLogo.IsVisible = true;
 
-                            _mainWindow.errorTitel.Text = $"Error Number: {MainWindow.errors.Count}";
-                            _mainWindow.errorMsg.Text = _mainWindow.errorMsg.Text.Trim();
-
-                            //_mainWindow.footerMsg.Text = $"Error Numbers: {MainWindow.errors.Count}";
-                            //_mainWindow.errorLogoBtn.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-                        });
-
-                    }
-                    
-                }
-                else
-                {
-                    Dispatcher.UIThread.Post(() =>
-                    {
-
-                        //MainWindow.errors.Clear();
-                        _mainWindow.errorLogo.IsVisible = false;
-                        _mainWindow.errorPopupOverlay.IsVisible = false;
-                        if (_mainWindow.ContentArea.Content is Settings settings)
-                        {
-                            //_mainWindow.footerMsg.Text = "Ready";
-
-                            settings.mixerBtn.IsEnabled = true;
-                            settings.fountainBtn.IsEnabled = true;
-                            settings.moldHeaterBtn.IsEnabled = true;
-                            settings.vibrationBtn.IsEnabled = true;
-                            settings.vibHeaterBtn.IsEnabled = true;
-                            _mainWindow.recipeStartBtn.IsEnabled = true;
-                            if (_mainWindow.startRecipe != 1)
+                            //MainWindow.errors.Clear();
+                            _mainWindow.errorLogo.IsVisible = false;
+                            _mainWindow.errorPopupOverlay.IsVisible = false;
+                            if (_mainWindow.ContentArea.Content is Settings settings)
                             {
-                            _mainWindow.PreHeatingBtn.IsEnabled = true;
+                                //_mainWindow.footerMsg.Text = "Ready";
+
+                                settings.mixerBtn.IsEnabled = true;
+                                settings.fountainBtn.IsEnabled = true;
+                                settings.moldHeaterBtn.IsEnabled = true;
+                                settings.vibrationBtn.IsEnabled = true;
+                                settings.vibHeaterBtn.IsEnabled = true;
+                                _mainWindow.recipeStartBtn.IsEnabled = true;
+                                if (_mainWindow.startRecipe != 1)
+                                {
+                                    _mainWindow.PreHeatingBtn.IsEnabled = true;
+
+                                }
 
                             }
+                        });
+                    }
 
-                        }
-                    });
+
+                    await Task.Delay(10);
                 }
+                catch (Exception)
+                {
 
-
-                await Task.Delay(10);
+                }
             }
+
         }
 
     }

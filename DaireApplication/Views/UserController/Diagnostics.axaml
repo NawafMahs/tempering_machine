@@ -245,7 +245,7 @@
                       Background="#e6e6e6"
                       Padding="10,2,7,0"
                       Tag="t1"
-                      IsEnabled="False"
+                      
                       PointerPressed="ShowNumberKeyBoard">
                 <Grid RowDefinitions="*" >
                   <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" x:Name="t1Container">
@@ -281,7 +281,7 @@
                       Background="#e6e6e6"
                       Padding="10,2,7,0"
                       Tag="t2"
-                      IsEnabled="False"
+                      
                       PointerPressed="ShowNumberKeyBoard">
                 <Grid RowDefinitions="*">
                   <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto"
@@ -318,7 +318,7 @@
                       Background="#e6e6e6"
                       Padding="10,2,7,0"
                               Tag="t3"
-                      IsEnabled="False"
+                      
                       PointerPressed="ShowNumberKeyBoard">
                 <Grid RowDefinitions="*">
                   <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto"
@@ -355,7 +355,7 @@
                       Background="#e6e6e6"
                       Padding="10,2,7,0"
                               Tag="t4"
-                      IsEnabled="False"
+                      
                       PointerPressed="ShowNumberKeyBoard">
                 <Grid RowDefinitions="*">
                   <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto"

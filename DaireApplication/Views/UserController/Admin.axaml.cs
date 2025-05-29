@@ -40,7 +40,7 @@ public partial class Admin : UserControl
         InitializeComponent();
         setDefaultSettings();
         setDafaultValues();
-        _mainWindow.logoBtn.Holding += AdvanceSettingsView;
+        _mainWindow.logoBtn.DoubleTapped += AdvanceSettingsView;
         _mainWindow.UserName.Holding += CloseApplication;
         _mainWindow.minimizeBtn.Click += MinimizeButton_Click;
     }

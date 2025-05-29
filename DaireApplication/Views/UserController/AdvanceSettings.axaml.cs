@@ -31,7 +31,7 @@ public partial class AdvanceSettings : UserControl
     private Process? _keyboardProcess;
     public ErrorSettingsTable _error = new();
     TextBlock targetText = new TextBlock();
-    int oldValue = 0;
+    float oldValue = 0;
 
     public AdvanceSettings(MainWindow mainWindow)
     {
@@ -673,27 +673,39 @@ public partial class AdvanceSettings : UserControl
         gridValue.Text = $"{error.gridFreq}Hz";
         extPowerValue.Text = error.extPower ? "Yes" : "No";
         var config = _configration.ReadConfigrations()[0];
-        i_neutValue.Text = config.i_neut.ToString();
-        i_mot1Value.Text = config.i_mot1.ToString();
-        i_mot2Value.Text = config.i_mot2.ToString();
+        i_neutValue.Text = config.i_neut.ToString("0.0");
+        i_mot1Value.Text = config.i_mot1.ToString("0.0");
+        i_mot2Value.Text = config.i_mot2.ToString("0.0");
 
 
 
     }
     private void OnPopupOverlayPointerPressed(object sender, PointerPressedEventArgs e)
     {
-        targetText.Text = oldValue.ToString();
+        targetText.Text = oldValue.ToString("0.0");
         keyBoardPopup.IsVisible = false;
     }
     private void OnKeyClick(object? sender, RoutedEventArgs e)
     {
         if (sender is Button button)
         {
-            targetText.Text += button.Content;
-            if (Int32.Parse(targetText.Text)>20)
+            if (button.Content == ".")
             {
-                targetText.Text = "20";
+                if (Char.IsDigit(targetText.Text[0]) && !targetText.Text.Contains(button.Content.ToString()))
+                {
+                    targetText.Text += button.Content;
+
+                }
             }
+            else 
+            {
+                targetText.Text += button.Content;
+                if (float.Parse(targetText.Text) > 20.0)
+                {
+                    targetText.Text = "20.0";
+                }
+            }
+           
         }
 
     }
@@ -712,15 +724,15 @@ public partial class AdvanceSettings : UserControl
         var config = _configration.ReadConfigrations()[0];
         if (targetText.Name== "i_mot2Value")
         {
-            config.i_mot2 = Int32.Parse(targetText.Text);
+            config.i_mot2 = float.Parse(targetText.Text);
         }
         else if (targetText.Name == "i_mot1Value")
         {
-            config.i_mot1 = Int32.Parse(targetText.Text);
+            config.i_mot1 = float.Parse(targetText.Text);
         }
         else
         {
-            config.i_neut = Int32.Parse(targetText.Text);
+            config.i_neut = float.Parse(targetText.Text);
         }
         _configration.UpdateConfigration(config);
         setDefaultValues();
@@ -747,7 +759,7 @@ public partial class AdvanceSettings : UserControl
                 targetText = i_neutValue;
 
             }
-            oldValue = Int32.Parse(targetText.Text);
+            oldValue = float.Parse(targetText.Text);
             targetText.Text = "";
             keyBoardPopup.IsVisible = true;
 

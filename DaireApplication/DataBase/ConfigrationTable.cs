@@ -18,9 +18,9 @@ public class ConfigrationTable
     public int kd { get; set; } = 0;
     public int kl { get; set; } = 0;
     public string name { get; set; } = "";
-    public int i_neut { get; set; } = 0;
-    public int i_mot1 { get; set; } = 0;
-    public int i_mot2 { get; set; } = 0;
+    public float i_neut { get; set; } = 0;
+    public float i_mot1 { get; set; } = 0;
+    public float i_mot2 { get; set; } = 0;
 
 
     public List<ConfigrationTable> ReadConfigrations()
@@ -48,9 +48,9 @@ public class ConfigrationTable
                     kd = int.Parse(columns[7]),
                     kl = int.Parse(columns[8]),
                     name=columns[9],
-                    i_neut= int.Parse(columns[10]),
-                    i_mot1= int.Parse(columns[11]),
-                    i_mot2= int.Parse(columns[12]),
+                    i_neut= float.Parse(columns[10]),
+                    i_mot1= float.Parse(columns[11]),
+                    i_mot2= float.Parse(columns[12]),
                 });
             }
             return configrations;
@@ -94,9 +94,9 @@ public class ConfigrationTable
                         kd = int.Parse(columns[7]),
                         kl = int.Parse(columns[8]),
                         name=columns[9],
-                        i_neut = int.Parse(columns[10]),
-                        i_mot1 = int.Parse(columns[11]),
-                        i_mot2 = int.Parse(columns[12]),
+                        i_neut = float.Parse(columns[10]),
+                        i_mot1 = float.Parse(columns[11]),
+                        i_mot2 = float.Parse(columns[12]),
                     };
                 }
             }
@@ -159,37 +159,25 @@ public class ConfigrationTable
 
                 if (int.Parse(columns[0]) == updatedConfig.Id)
                 {
-                    if (updatedConfig.Max != default(int))
-                        columns[1] = updatedConfig.Max.ToString();
+                    columns[1] = updatedConfig.Max.ToString();
 
-                    if (updatedConfig.Min != default(int))
-                        columns[2] = updatedConfig.Min.ToString();
+                    columns[2] = updatedConfig.Min.ToString();
 
-                    if (updatedConfig.H_out.Count > 0)
-                        columns[3] = string.Join("|", updatedConfig.H_out);
+                    columns[3] = string.Join("|", updatedConfig.H_out);
 
-                    if (updatedConfig.C_out.Count > 0)
-                        columns[4] = string.Join("|", updatedConfig.C_out);
+                    columns[4] = string.Join("|", updatedConfig.C_out);
 
-                    if (updatedConfig.kp != default(int))
-                        columns[5] = updatedConfig.kp.ToString();
+                    columns[5] = updatedConfig.kp.ToString();
 
-                    if (updatedConfig.ki != default(int))
-                        columns[6] = updatedConfig.ki.ToString();
+                    columns[6] = updatedConfig.ki.ToString();
 
-                    if (updatedConfig.kd != default(int))
-                        columns[7] = updatedConfig.kd.ToString();
+                    columns[7] = updatedConfig.kd.ToString();
 
-                    if (updatedConfig.kl != default(int))
-                        columns[8] = updatedConfig.kl.ToString();
-                    if (!string.IsNullOrEmpty(updatedConfig.name))
-                        columns[9] = updatedConfig.name;
-                    if (updatedConfig.i_neut != default(int))
-                        columns[10] = updatedConfig.i_neut.ToString();
-                    if (updatedConfig.i_mot1 != default(int))
-                        columns[11] = updatedConfig.i_mot1.ToString();
-                    if (updatedConfig.i_mot2 != default(int))
-                        columns[12] = updatedConfig.i_mot2.ToString();
+                    columns[8] = updatedConfig.kl.ToString();
+                    columns[9] = updatedConfig.name;
+                    columns[10] = updatedConfig.i_neut.ToString();
+                    columns[11] = updatedConfig.i_mot1.ToString();
+                    columns[12] = updatedConfig.i_mot2.ToString();
 
 
                     lines[i] = string.Join(",", columns);

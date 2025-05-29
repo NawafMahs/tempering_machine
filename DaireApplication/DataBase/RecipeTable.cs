@@ -23,8 +23,8 @@ namespace AvaloniaApplication1.DataBase
         public bool? Pedal { get; set; } = false;
         public int PedalOnTime { get; set; } = 0;
         public int PedalOffTime { get; set; } = 0;
-        public float HeatingGoal { get; set; } = 37;
-        public float CoolingGoal { get; set; } = 25;
+        public float HeatingGoal { get; set; } = 46;
+        public float CoolingGoal { get; set; } = 27;
         public float PouringGoal { get; set; } = 30;
 
         public RecipeTable()

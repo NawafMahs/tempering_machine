@@ -33,6 +33,7 @@ public partial class Diagnostics : UserControl
     public List<Control> hvoOutPuts { get; set; }
     public List<Control> lvoOutPuts { get; set; }
     TextBlock targetText = new TextBlock();
+    Button targetButton = new Button();
     float oldValue = 0;
     bool isNegative = false;
     public MachineTable _machine { get; set; }
@@ -219,7 +220,6 @@ public partial class Diagnostics : UserControl
             var button=border.Child as Button;
             if (button.Content.ToString()=="M") 
             {
-                brother.IsEnabled = true;   
                 allTexts[0].Foreground = Brush.Parse("#231f20");  // black
                 allTexts[1].Foreground = Brush.Parse("#af196f");  // pink
                 allTexts[2].Foreground = Brush.Parse("#231f20");  // black
@@ -253,7 +253,6 @@ public partial class Diagnostics : UserControl
             }
             else
             {
-                brother.IsEnabled = false;
                 foreach (var item in allTexts)
                 {
                     item.Foreground = Brush.Parse("#808080");  //gray
@@ -339,7 +338,6 @@ public partial class Diagnostics : UserControl
             var button = border1.Child as Button;
             if (button.Content.ToString() == "M")
             {
-                brother.IsEnabled = true;
                 allTexts[0].Foreground = Brush.Parse("#231f20");  // black
                 allTexts[1].Foreground = Brush.Parse("#af196f");  // pink
                 allTexts[2].Foreground = Brush.Parse("#231f20");  // black
@@ -374,7 +372,6 @@ public partial class Diagnostics : UserControl
             }
             else
             {
-                brother.IsEnabled = false;
                 foreach (var item in allTexts)
                 {
                     item.Foreground = Brush.Parse("#808080");  //gray
@@ -460,6 +457,7 @@ public partial class Diagnostics : UserControl
     {
         if (sender is Button button)
         {
+            bool canEdit = targetButton.Content == "A";
             if (!string.IsNullOrEmpty(targetText.Text))
             {
                 float number = float.Parse(targetText.Text);
@@ -476,34 +474,54 @@ public partial class Diagnostics : UserControl
                 var machine = _machine.ReadMachine();
                 if (button.Tag.ToString() == "t1")
                 {
-                    _mainWindow.holdingRegister.setTemp1 = (int)(number * 10);
+                    if (canEdit)
+                    {
+                        _mainWindow.holdingRegister.setTemp1 = (int)(number * 10);
+
+                    }
                     machine.setTemp1 = number;
 
                 }
                 else if (button.Tag.ToString() == "t2")
                 {
-                    _mainWindow.holdingRegister.setTemp2 = (int)(number * 10);
+                    if (canEdit)
+                    {
+                        _mainWindow.holdingRegister.setTemp2 = (int)(number * 10);
+
+                    }
                     machine.setTemp2 = number;
 
 
                 }
                 else if (button.Tag.ToString() == "t3")
                 {
-                    _mainWindow.holdingRegister.setTemp3 = (int)(number * 10);
+                    if (canEdit)
+                    {
+                        _mainWindow.holdingRegister.setTemp3 = (int)(number * 10);
+
+                    }
                     machine.setTemp3 = number;
 
 
                 }
                 else if (button.Tag.ToString() == "t4")
                 {
-                    _mainWindow.holdingRegister.setTemp4 = (int)(number * 10);
+                    if (true)
+                    {
+                        _mainWindow.holdingRegister.setTemp4 = (int)(number * 10);
+
+                    }
                     machine.setTemp4 = number;
 
 
                 }
                 _machine.UpdateMachine(machine);
                 getUiElementes();
-                _mainWindow.isWriting = true;
+                if (canEdit)
+                {
+                    _mainWindow.isWriting = true;
+
+                }
 
                 keyBoardPopup.IsVisible = false;
             }
@@ -515,6 +533,9 @@ public partial class Diagnostics : UserControl
     {
         if (sender is Border border)
         {
+            var parent = border.Parent as StackPanel;
+            var brother = parent.Children[0] as Border;
+            targetButton = brother.Child as Button;
             if (border.Tag?.ToString() == "t1")
             {
                 targetText = t1Text;

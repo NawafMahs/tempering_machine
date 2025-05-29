@@ -714,8 +714,8 @@ public partial class Home : UserControl
             {
                 Id = 1,
                 brightness = 100,
-                dimSec = 55,
-                offSec = 60,
+                dimSec = 3300,
+                offSec = 3600,
                 port="",
                 boundRate=19200,
                 parity=1,

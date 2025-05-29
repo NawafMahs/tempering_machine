@@ -13,23 +13,23 @@ namespace DaireApplication.Loops
     {
         static void SetBrightness(int value)
         {
-            File.WriteAllText("/sys/class/backlight/backlight/brightness", value.ToString());
+            //File.WriteAllText("/sys/class/backlight/backlight/brightness", value.ToString());
         }
         public static async void Touch(MainWindow _mainWindow)
         {
-            static void WatchInput(int bright, MainWindow _mainWindow)
-            {
+            //static void WatchInput(int bright, MainWindow _mainWindow)
+            //{
 
-                string inputDevice = "/dev/input/event1"; // adjust based on your touch device
-                using (FileStream fs = new FileStream(inputDevice, FileMode.Open, FileAccess.Read))
-                {
-                    byte[] buffer = new byte[24];
+            //    string inputDevice = "/dev/input/event1"; // adjust based on your touch device
+            //    using (FileStream fs = new FileStream(inputDevice, FileMode.Open, FileAccess.Read))
+            //    {
+            //        byte[] buffer = new byte[24];
 
-                    fs.Read(buffer, 0, buffer.Length);
-                    _mainWindow.lastActivity = DateTime.Now;
-                    SetBrightness(bright); // Restore brightness if touch
-                }
-            }
+            //        fs.Read(buffer, 0, buffer.Length);
+            //        _mainWindow.lastActivity = DateTime.Now;
+            //        SetBrightness(bright); // Restore brightness if touch
+            //    }
+            //}
 
             var screenData = _mainWindow._screeen.ReadScreens()?[0];
 
@@ -38,7 +38,7 @@ namespace DaireApplication.Loops
                 screenData = _mainWindow._screeen.ReadScreens()?[0];
                 int brightnessValue = (int)((screenData.brightness) / 100.0 * 255);
                 MainWindow.isOff = false;
-                WatchInput(brightnessValue, _mainWindow);
+                //WatchInput(brightnessValue, _mainWindow);
                 Thread.Sleep(200);
             }
         }

@@ -49,7 +49,7 @@ namespace DaireApplication.Views
         private static Thread internetThread;
         private static Thread InteractiveUIThread;
         public  bool isRunning = true;
-        public bool restBoard { get; set; } = false;
+        public bool restBoard { get; set; } = true;
         public bool sendConfig { get; set; } = true;
 
         bool allBitsOn = true;
@@ -544,12 +544,11 @@ namespace DaireApplication.Views
 
                                     if (sendConfig)
                                     {
-
                                         values.Clear();
                                         _configrations = _config.ReadConfigrations();
-                                        values.Add(_configrations[0].i_neut*10);
-                                        values.Add(_configrations[0].i_mot1*10);
-                                        values.Add(_configrations[0].i_mot2*10);
+                                        values.Add((int)(_configrations[0].i_neut*10));
+                                        values.Add((int)(_configrations[0].i_mot1*10));
+                                        values.Add((int)(_configrations[0].i_mot2*10));
                                         foreach (var item in _configrations)
                                         {
                                             values.Add(item.Max*10);
@@ -1301,7 +1300,14 @@ namespace DaireApplication.Views
                                     {
                                         Dispatcher.UIThread.Post(() =>
                                         {
-                                            if (comTankTemp >= _machine.TankMaxHeat)
+                                            if (ContentArea.Content is Settings result)
+                                            {
+                                                recipeHeatingGoal = result._recipeTable.HeatingGoal;
+                                                recipeCoolingGoal = result._recipeTable.CoolingGoal;
+                                                recipePouringGoal = result._recipeTable.PouringGoal;
+                                            }
+
+                                            if (comTankTemp >= _machine.TankMaxHeat && startRecipe==1)
                                             {
                                                 if (startMixerMotor!=1)
                                                 {
@@ -1316,7 +1322,22 @@ namespace DaireApplication.Views
                                                     }
                                                 }
                                             }
-                                            else
+                                            else if (comTankTemp >= _machine.PreHeatingTemp && startRecipe != 1)
+                                            {
+                                                if (startMixerMotor != 1)
+                                                {
+                                                    if (mixerTimer == null)
+                                                    {
+                                                        if (mixerSeconds == 1)
+                                                        {
+                                                            mixerSeconds = _machine.MixerDelay;
+                                                        }
+                                                        mixerTimer = new Timer(MixerTimer, null, 0, 1000);
+                                                        //setMixerTimerOnce = false;
+                                                    }
+                                                }
+                                            }
+                                            else if (comTankTemp <= recipeCoolingGoal - 3)
                                             {
                                                 if (startMixerMotor != 0)
                                                 {
@@ -1325,6 +1346,15 @@ namespace DaireApplication.Views
                                                 }
                                                 startMixerMotorFlashing = 1;
                                             }
+                                            //else
+                                            //{
+                                            //    if (startMixerMotor != 0)
+                                            //    {
+                                            //        sendComMixerMotor = 0;
+
+                                            //    }
+                                            //    startMixerMotorFlashing = 1;
+                                            //}
                                         });
                                     }
                                     if (!checkMixerTMT_PMT)
@@ -1465,13 +1495,18 @@ namespace DaireApplication.Views
                                     {
                                         Dispatcher.UIThread.Post(() =>
                                         {
-                                            if ( comPumpTemp >= _machine.PumbMaxHeat)
+                                            if (ContentArea.Content is Settings result)
+                                            {
+                                                recipeHeatingGoal = result._recipeTable.HeatingGoal;
+                                                recipeCoolingGoal = result._recipeTable.CoolingGoal;
+                                                recipePouringGoal = result._recipeTable.PouringGoal;
+                                            }
+                                            if ( comPumpTemp >= _machine.PumbMaxHeat&& startRecipe==1) // check the temp and make it stop only if it below cooling temp - 3 degrees
                                             {
                                                 if (startFountainMotor != 1)
                                                 {
                                                     if (fountainTimer==null)
                                                     {
-                                                    
                                                         if (fountainSeconds==1)
                                                         {
                                                             fountainSeconds = _machine.PumbDelay;
@@ -1481,12 +1516,31 @@ namespace DaireApplication.Views
                                                     }
                                                 }
                                             }
-                                            else
+                                            else if (comPumpTemp >= _machine.PreHeatingTemp && startRecipe != 1)
+                                            {
+                                                if (startFountainMotor != 1)
+                                                {
+                                                    if (fountainTimer == null)
+                                                    {
+                                                        if (fountainSeconds == 1)
+                                                        {
+                                                            fountainSeconds = _machine.PumbDelay;
+                                                        }
+                                                        fountainTimer = new Timer(FountainTimer, null, 0, 1000);
+                                                        //setFountainTimerOnce = false;
+                                                    }
+                                                }
+                                            }
+                                            else if(comPumpTemp<=recipeCoolingGoal - 3)
                                             {
                                                 if (startFountainMotor != 0)
                                                 {
                                                     sendComFountainMotor = 0;
                                                 }
+                                                startFountainMotorFlashing = 1;
+                                            }
+                                            else
+                                            {
                                                 startFountainMotorFlashing = 1;
                                             }
                                         });
@@ -1502,7 +1556,6 @@ namespace DaireApplication.Views
                                                 if (fount.BitNumbers.Count > 0)
                                                 {
                                                     //turn the motor off and make the button stable
-
                                                     foreach (var bit in fount.BitNumbers)
                                                     {
                                                         holdingRegister.motor &= (ushort)~(1 << bit);
@@ -3030,7 +3083,7 @@ namespace DaireApplication.Views
             {
                 if (ContentArea.Content is Settings settings)
                 {
-                    if (comTankTemp >= _machine.TankMaxHeat)
+                    if (comTankTemp >= recipeCoolingGoal - 3)
                     {
                         mixerSeconds--;
                     }
@@ -3048,6 +3101,7 @@ namespace DaireApplication.Views
                         mixerTimer.Change(Timeout.Infinite, Timeout.Infinite);
                         startMixerMotorFlashing = 0;
                         sendComMixerMotor = 1;
+                        mixerTimer = null;
                         return;
                     }
                     if (mixerSeconds <= _machine.MixerDelay)
@@ -3068,7 +3122,7 @@ namespace DaireApplication.Views
         public async void FountainClick(object? sender, RoutedEventArgs e)
         {
             if (!isFountainMotorOn)
-            {
+            {   
                 isFountainMotorOn = true;
                 checkFountainTMT_PMT = true;
                 setFountainTimerOnce = true;
@@ -3103,7 +3157,7 @@ namespace DaireApplication.Views
             {
                 if (ContentArea.Content is Settings settings)
                 {
-                    if (comPumpTemp >= _machine.PumbMaxHeat)
+                    if (comPumpTemp>=recipeCoolingGoal -3)
                     {
                         fountainSeconds--;
                     }
@@ -3120,6 +3174,7 @@ namespace DaireApplication.Views
                         fountainTimer.Change(Timeout.Infinite, Timeout.Infinite);
                         startFountainMotorFlashing = 0;
                         sendComFountainMotor = 1;
+                        fountainTimer = null;
                         return;
                     }
                     if (fountainSeconds <= _machine.PumbDelay)
@@ -3150,8 +3205,12 @@ namespace DaireApplication.Views
                 if (fountainPauseSeconds == 0)
                 {
                     pause = true;
-                    fountainPauseTimer.Change(Timeout.Infinite, Timeout.Infinite);
-                    fountainPauseTimer = null;
+                    if (fountainPauseTimer!=null)
+                    {
+                        fountainPauseTimer.Change(Timeout.Infinite, Timeout.Infinite);
+                        fountainPauseTimer = null;
+                    }
+                  
                     return;
                 }
                 if (!allBitsOn)
