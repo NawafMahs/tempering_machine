@@ -1,0 +1,338 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+			  xmlns:components="clr-namespace:DaireApplication.Components;assembly=DaireApplication"
+			 x:Class="DaireApplication.Settings"
+             Width="1200"
+             Height="620"
+             Background="#b3b3b3"
+              FontFamily="Helvetica"  >
+	<Grid RowDefinitions="*">
+		<!-- Main Area-->
+		<Grid Grid.Row="0">
+			<Grid.Styles>
+				<Style Selector="Button">
+					<Setter Property="Background" Value="#F9F9F9"></Setter>
+					<Setter Property="CornerRadius" Value="50"></Setter>
+					<Setter Property="Width" Value="150"></Setter>
+					<Setter Property="Height" Value="90"></Setter>
+					<Setter Property="VerticalContentAlignment" Value="Center"></Setter>
+					<Setter Property="HorizontalContentAlignment" Value="Center"></Setter>
+				</Style>
+
+				<Style Selector="Button:pointerover /template/ContentPresenter">
+					<Setter Property="Background" Value="#F9F9F9"></Setter>
+
+				</Style>
+				<Style Selector="Button.SpecialButtonStyle:pointerover /template/ContentPresenter" >
+					<Setter Property="Background" Value="#E6E6E6"/>
+					<Setter Property="CornerRadius" Value="25"/>
+				</Style>
+
+			</Grid.Styles>
+
+			<Grid ColumnDefinitions="2*,1.4*,2.2*" >
+				<Grid  Grid.Column="0" RowDefinitions="*,Auto,*,*" >
+					<Grid Grid.Row="1" Margin="5,0,0,0">
+						<StackPanel>
+							<TextBlock FontSize="18" TextWrapping="WrapWithOverflow" x:Name="mixerDelayTxt"
+									   IsVisible="False"
+									   Foreground="Black">
+								Mixer
+								Delay:
+							</TextBlock>
+							<TextBlock FontSize="25"
+									   Margin="50,0,0,0"
+									   x:Name="mixerDelayCounter"
+									   IsVisible="False"
+									   TextWrapping="WrapWithOverflow"
+									   Foreground="Black">120</TextBlock>
+
+							<!-- Mixer Temperature Display -->
+							<components:FountainDelayDisplay
+								x:Name="mixerDelayDisplay"
+								BorderThickness="0"
+								Margin="35,-25.5,49,0"
+								HorizontalAlignment="Left" />
+
+						</StackPanel>
+
+					</Grid>
+					<Grid Grid.Row="3" Margin="5,40,0,0">
+						<StackPanel>
+							<TextBlock FontSize="18" TextWrapping="WrapWithOverflow" x:Name="pedalDelayTxt"
+									   IsVisible="False"
+									   Foreground="Black">
+								Pedal OFF:
+							</TextBlock>
+							<TextBlock FontSize="25"
+									   Margin="50,0,0,0"
+									   x:Name="pedalDelayCounter"
+									   IsVisible="False"
+									   TextWrapping="WrapWithOverflow"
+									   Foreground="Black">120</TextBlock>
+
+						</StackPanel>
+
+					</Grid>
+				</Grid>
+
+				<Grid Grid.Column="2" RowDefinitions="*,Auto,*,*" >
+					<Grid Grid.Row="1" Margin="5,0,0,0">
+						<StackPanel>
+							<TextBlock FontSize="18" TextWrapping="WrapWithOverflow" x:Name="chocolateDelayTxt"
+									   IsVisible="False"
+									   Foreground="Black">
+								Chocolate
+								Delay:
+							</TextBlock>
+							<TextBlock FontSize="25"
+									   Margin="50,0,0,0"
+									   x:Name="chocolateDelayCounter"
+									   IsVisible="False"
+									   TextWrapping="WrapWithOverflow"
+									   Opacity="4"
+									   Foreground="Black">120</TextBlock>
+
+							<!-- Chocolate Temperature Display -->
+							<components:FountainDelayDisplay
+								x:Name="fountainDelayDisplay"
+								Opacity="6"
+								BorderThickness="1"
+								Margin="0,-41.7,65,0"
+								HorizontalAlignment="Right" />
+
+						</StackPanel>
+
+					</Grid>
+				</Grid>
+
+
+				<Grid  HorizontalAlignment="Center"  Grid.Column="0" VerticalAlignment="Center" RowDefinitions="*,7*" Margin="40,0,0,20"  ZIndex="100">
+
+
+					<StackPanel  Grid.Row="1" Orientation="Vertical">
+						<!--Tank Temp -->
+						<StackPanel Orientation="Horizontal" HorizontalAlignment="Right" >
+							<!-- Tank Temperature Display -->
+							<components:TemperatureDisplay x:Name="TankTempDisplay"
+														   Title="TANK TEMP"
+														   Margin=""
+														   TemperatureValue="-100.0"
+														   TitleForeground="#8D8D8D"
+														   ValueForeground="#231F20"
+														   DecimalPlaces="0" />
+						</StackPanel>
+						<!--Mixer  -->
+						<components:ToggleStateButton x:Name="mixerBtn"
+													  Title="MIXER"
+													  IsOn="False"
+													  ActiveColor="#A4275D"
+													  PassiveColor="#666666"
+													  Opacity="1"/>
+
+						<!--Recipe Setting  -->
+						<StackPanel Orientation="Horizontal" x:Name="recipeSettings" >
+
+							<Button  CornerRadius="10" Margin="10">
+								<StackPanel Spacing="-7">
+									<Label FontSize="15"  HorizontalContentAlignment="Center" Foreground="#AF196F"  Margin="0,0,0,1">RECIPE SETTINGS</Label>
+
+									<Grid RowDefinitions="*">
+										<Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto">
+											<Label Grid.Column="0" FontSize="15" FontWeight="Normal" HorizontalContentAlignment="Center" Foreground="#000000">Heating:</Label>
+											<Label Grid.Column="1"  x:Name="heatingValue" FontSize="15" FontWeight="Normal" HorizontalContentAlignment="Center" Foreground="#000000">47.0</Label>
+											<Label Grid.Column="2"  FontSize="15" FontWeight="Normal" HorizontalContentAlignment="Center" Foreground="#000000">°C</Label>
+										</Grid>
+									</Grid>
+									<Grid RowDefinitions="*">
+										<Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto">
+											<Label Grid.Column="0" FontSize="15" FontWeight="Normal" HorizontalContentAlignment="Center" Foreground="#000000">Pouring:</Label>
+											<Label Grid.Column="1" x:Name="pouringValue" FontSize="15" FontWeight="Normal" HorizontalContentAlignment="Center" Foreground="#000000">47.0</Label>
+											<Label Grid.Column="2" FontSize="15" FontWeight="Normal" HorizontalContentAlignment="Center" Foreground="#000000">°C</Label>
+										</Grid>
+									</Grid>
+									<Grid RowDefinitions="*">
+										<Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto">
+											<Label Grid.Column="0" FontSize="15" FontWeight="Normal" HorizontalContentAlignment="Center" Foreground="#000000">Cooling:</Label>
+											<Label Grid.Column="1" x:Name="coolingValue" FontSize="15" FontWeight="Normal" HorizontalContentAlignment="Center" Foreground="#000000">47.0</Label>
+											<Label Grid.Column="2" FontSize="15" FontWeight="Normal" HorizontalContentAlignment="Center" Foreground="#000000">°C</Label>
+										</Grid>
+									</Grid>
+
+									<StackPanel Orientation="Horizontal">
+
+									</StackPanel>
+								</StackPanel>
+							</Button>
+						</StackPanel>
+
+
+
+						<StackPanel   HorizontalAlignment="Center" Width="150" Height="200">
+							<!-- Pedal Container -->
+							<Button  Background="#F9F9F9" CornerRadius="10"  Width="150" Height="200" VerticalContentAlignment="Center" HorizontalContentAlignment="Center">
+								<StackPanel Orientation="Vertical" HorizontalAlignment="Center"  Height="200"  Width="150">
+
+									<!-- Pedal Title -->
+									<TextBlock Margin="7" Text="PEDAL" FontSize="15" FontWeight="Normal"
+									  VerticalAlignment="Top" HorizontalAlignment="Center" Foreground="#666666" />
+
+									<!-- Auto Mode Button -->
+									<Button Background="#E6E6E6" CornerRadius="5" HorizontalAlignment="Center" Padding="0" Width="130" Height="50" Click="PedalBtn">
+										<StackPanel Width="130" x:Name="PedalSP">
+											<TextBlock x:Name="pedalStateTxt" Text="AUTO" Foreground="#231F20" FontSize="26.5" FontWeight="Normal" HorizontalAlignment="Center"/>
+											<!-- Underline -->
+											<Rectangle x:Name="pedalUnderLine" Fill="#A4275D" Height="5" Width="90" Margin="0,-3,0,0"/>
+										</StackPanel>
+									</Button>
+
+
+
+
+									<StackPanel x:Name="PedalAutoContainer" >
+										<!-- Pedal Off Time -->
+										<StackPanel.Styles>
+											<Style Selector="Button:disabled /template/ContentPresenter">
+												<Setter Property="Background" Value="#B3B3B3"/>
+												<Setter Property="Foreground" Value="#A4275D"/>
+											</Style>
+											<Style Selector="Button:pointerover /template/ContentPresenter">
+												<Setter Property="Background" Value="#E6E6E6"></Setter>
+												<Setter Property="Foreground" Value="#A4275D"></Setter>
+
+											</Style>
+										</StackPanel.Styles>
+
+
+										<TextBlock Text="PEDAL OFF TIME" Foreground="Gray" FontSize="15" FontWeight="Normal" HorizontalAlignment="Center"/>
+										<Grid RowDefinitions="*" Margin="5,0">
+											<Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto">
+												<Button Classes="PedalOn"  Grid.Column="0" Content="−" Background="#E6E6E6" Foreground="#A4275D"
+								Width="35" Height="35" CornerRadius="18" FontSize="16"
+										  Click="adjustPedalTime"/>
+												<StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center">
+													<TextBlock x:Name="PedalOnTime" Text="4" FontSize="23.5" FontWeight="Normal" Foreground="Black" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+													<TextBlock Text="s" FontSize="23.5" FontWeight="Normal" Foreground="Black" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+												</StackPanel>
+
+												<Button Classes="PedalOn"    Grid.Column="2" Content="+" Background="#E6E6E6" Foreground="#A4275D"
+														Width="35" Height="35" CornerRadius="18" FontSize="16" Click="adjustPedalTime"/>
+											</Grid>
+										</Grid>
+
+										<!-- Pedal On Time -->
+										<TextBlock Text="PEDAL ON TIME" Foreground="Gray" FontSize="15" FontWeight="Normal" HorizontalAlignment="Center"/>
+										<Grid RowDefinitions="*" Margin="5,0">
+											<Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto">
+												<Button Classes="PedalOff" Grid.Column="0" Content="−" Background="#E6E6E6" Foreground="#A4275D"
+								Width="35" Height="35" CornerRadius="18" FontSize="16" Click="adjustPedalTime"/>
+												<StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center">
+													<TextBlock x:Name="PedalOffTime" Text="4" FontSize="23.5" FontWeight="Normal" Foreground="Black" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+													<TextBlock Text=" s" FontSize="23.5" FontWeight="Normal" Foreground="Black" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+												</StackPanel>
+
+												<Button Classes="PedalOff"  Grid.Column="2" Content="+" Background="#E6E6E6" Foreground="#A4275D"
+														Width="35" Height="35" CornerRadius="18" FontSize="16" Click="adjustPedalTime"/>
+											</Grid>
+										</Grid>
+
+									</StackPanel>
+
+
+								</StackPanel>
+							</Button>
+
+						</StackPanel>
+					</StackPanel>
+				</Grid>
+
+				<Grid  Grid.Column="1" Height="596" Width="605"  IsVisible="True">
+					<Grid.Background >
+						<ImageBrush  Source="/Assets/TemperingMachine.png" />
+					</Grid.Background>
+				</Grid>
+				<Grid Grid.Column="2" RowDefinitions="*,12*"  HorizontalAlignment="Center" >
+					<StackPanel Grid.Row="1" Orientation="Vertical" HorizontalAlignment="Left" Opacity="1" Margin="-15,15,15,0">
+						<!--Fountain Temp -->
+						<StackPanel Orientation="Horizontal">
+
+							<!-- Chocolate Temperature Display -->
+							<components:TemperatureDisplay x:Name="ChocolateTempDisplay"
+														   Title="CHOCOLATE TEMP"
+														   TemperatureValue="-100.0"
+														   TitleForeground="#787878"
+														   ValueForeground="#262223"
+														   TitleFontSize="14.5"
+														   Margin="15,-25,15,0"
+														   DecimalPlaces="1" />
+						</StackPanel>
+						<components:ToggleStateButton x:Name="fountainBtn"
+													  Title="CHOCOLATE"
+													  IsOn="True"
+													  ActiveColor="#A4275D"
+													  Margin="15,-10,15,0"
+													  PassiveColor="#666666"
+													  CustomBackground="#FFFFFF" />
+
+						<!--MOLD HEATER-->
+						<components:ToggleStateButton x:Name="moldHeaterBtn"
+													  Title="MOLD HEATER"
+													  IsOn="True"
+													  ActiveColor="#A4275D"
+													  PassiveColor="#666666" />
+						<!--Vibration-->
+						<components:ToggleStateButton x:Name="vibrationBtn"
+													  Title="VIBRATION"
+													  IsOn="True"
+													  ActiveColor="#A4275D"
+													  PassiveColor="#666666" />
+						<!--VIBHeater-->
+						<components:ToggleStateButton x:Name="vibHeaterBtn"
+													  Title="VIB. HEATER"
+													  IsOn="True"
+													  ActiveColor="#A4275D"
+													  PassiveColor="#666666" />
+					</StackPanel>
+				</Grid>
+
+
+			</Grid>
+		</Grid>
+
+
+
+
+		<!-- Confirmation Dialog for Exit Warning -->
+		<components:ConfirmationDialog x:Name="ExitConfirmationDialog"
+									   IsVisible="False"
+									   Title="Exit Warning!!"
+									   Message="Are you sure you want to exit?"
+									   YesButtonText="Yes"
+									   NoButtonText="No"
+									   TitleForeground="Red"
+									   YesButtonBackground="#A4275D"
+									   NoButtonBackground="Gray"
+									   YesButtonClick="OnExitConfirmationYes"
+									   NoButtonClick="OnExitConfirmationNo"
+									   CloseButtonClick="OnExitConfirmationNo"
+									   OverlayClick="OnExitConfirmationOverlayClick" />
+
+		<!-- Confirmation Dialog for Temperature Error -->
+		<components:ConfirmationDialog x:Name="TemperatureErrorDialog"
+									   IsVisible="False"
+									   Title="Temperature Error!!"
+									   Message="Error locating temperature do you want to stop?"
+									   YesButtonText="Yes"
+									   NoButtonText="No"
+									   TitleForeground="Red"
+									   YesButtonBackground="#A4275D"
+									   NoButtonBackground="Gray"
+									   YesButtonClick="OnTemperatureErrorYes"
+									   NoButtonClick="OnTemperatureErrorNo"
+									   CloseButtonClick="OnTemperatureErrorNo"
+									   OverlayClick="OnTemperatureErrorOverlayClick" />
+
+	</Grid>
+</UserControl>

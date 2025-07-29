@@ -1,0 +1,58 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="DaireApplication.Components.ToggleStateButton"
+             Height="110"
+             Width="170">
+    
+    <UserControl.Styles>
+        <!-- Override global button styles for this component with more specific selector -->
+        <Style Selector="UserControl Button">
+            <Setter Property="Background" Value="#E6E6E6"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Width" Value="150"/>
+            <Setter Property="Height" Value="90"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        </Style>
+        
+        <!-- Style to disable hover effects when recipe is running -->
+        <Style Selector="Button.RecipeRunning:pointerover /template/ContentPresenter">
+            <Setter Property="Background" Value="{Binding Background, RelativeSource={RelativeSource AncestorType=Button}}"/>
+        </Style>
+        <!-- Style to ensure custom background is preserved -->
+        <Style Selector="Button.RecipeRunning /template/ContentPresenter">
+            <Setter Property="Background" Value="{Binding Background, RelativeSource={RelativeSource AncestorType=Button}}"/>
+        </Style>
+    </UserControl.Styles>
+    
+    <Button x:Name="MainButton" 
+            Margin="10" 
+            Width="150" 
+            Height="90" 
+            CornerRadius="10"
+            Background="#E6E6E6"
+            VerticalContentAlignment="Center"
+            HorizontalContentAlignment="Center">
+        <StackPanel x:Name="MainStackPanel">
+            <Label x:Name="TitleLabel" 
+                   FontSize="15" 
+                   FontWeight="DemiBold" 
+                   HorizontalContentAlignment="Center" 
+                   Foreground="#666666">
+            </Label>
+            <Label x:Name="StateLabel" 
+                   FontSize="47" 
+                   FontWeight="Normal" 
+                   HorizontalContentAlignment="Center" 
+                   Margin="0,-15,0,0" 
+                   Foreground="#231F20">
+            </Label>
+            <!-- Underline -->
+            <Rectangle x:Name="UnderlineRectangle" 
+                       Height="5" 
+                       Width="110" 
+                       Margin="0,-15,0,0">
+            </Rectangle>
+        </StackPanel>
+    </Button>    
+</UserControl> 

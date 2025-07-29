@@ -1,0 +1,49 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             x:Class="DaireApplication.Components.NumericUpDown">
+
+    <Grid ColumnDefinitions="Auto,*,Auto">
+        <!-- Minus button -->
+        <Button Grid.Column="0"
+                Content="–"
+                Width="32" Height="32"
+                Background="#E6E6E6"
+                BorderThickness="0"
+                CornerRadius="16"
+                Foreground="#af196f"
+                FontSize="25"
+                FontWeight="Bold"
+                Click="OnMinusClick"
+                Holding="OnLongPress"
+                x:Name="MinusButton"/>
+
+        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center">
+            <!-- Numeric text -->
+            <TextBlock x:Name="ValueTextBlock"
+                      Text="0"
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Center"
+                      FontSize="23.5"
+                      FontWeight="DemiBold"
+                      Foreground="#ff0000"
+                      Margin="0,0,0,0"/>
+        </StackPanel>
+
+        <!-- Plus button -->
+        <Button Grid.Column="2"
+                Content="+"
+                Width="32" Height="32"
+                FontWeight="Bold"
+                Background="#E6E6E6"
+                BorderThickness="0"
+                CornerRadius="16"
+                Foreground="#af196f"
+                FontSize="25"
+                Click="OnPlusClick"
+                Holding="OnLongPress"
+                x:Name="PlusButton"/>
+    </Grid>
+
+</UserControl> 

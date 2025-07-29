@@ -1,0 +1,492 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:DaireApplication.Views.UserController"
+        x:Class="DaireApplication.Views.UserController.FloatingRegisterWindow"
+        Title="🍫 Chocolate Machine Monitor"
+        Width="1200" Height="750"
+        MinWidth="800" MinHeight="600"
+        MaxWidth="1920" MaxHeight="1080"
+        CanResize="True"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterScreen"
+        Topmost="True"
+        Background="#1A1A1A"
+        TransparencyLevelHint="Transparent"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaChromeHints="NoChrome">
+
+	<Window.Styles>
+		<Style Selector="Window">
+			<Setter Property="Background" Value="#1A1A1A"/>
+			<Setter Property="BorderBrush" Value="#8B4513"/>
+			<Setter Property="BorderThickness" Value="3"/>
+		</Style>
+		
+		<!-- Chocolate-themed button styles -->
+		<Style Selector="Button.chocolate-btn">
+			<Setter Property="Background" Value="#8B4513"/>
+			<Setter Property="Foreground" Value="White"/>
+			<Setter Property="BorderBrush" Value="#D2691E"/>
+			<Setter Property="BorderThickness" Value="1"/>
+			<Setter Property="CornerRadius" Value="8"/>
+			<Setter Property="Padding" Value="12,6"/>
+			<Setter Property="FontWeight" Value="SemiBold"/>
+			<Setter Property="Cursor" Value="Hand"/>
+		</Style>
+		
+		<Style Selector="Button.chocolate-btn:pointerover">
+			<Setter Property="Background" Value="#D2691E"/>
+			<Setter Property="BorderBrush" Value="#FF8C00"/>
+		</Style>
+		
+		<Style Selector="Button.chocolate-btn:pressed">
+			<Setter Property="Background" Value="#654321"/>
+		</Style>
+		
+		<!-- Status indicator styles -->
+		<Style Selector="Border.status-ok">
+			<Setter Property="Background" Value="#28A745"/>
+			<Setter Property="CornerRadius" Value="12"/>
+		</Style>
+		
+		<Style Selector="Border.status-warning">
+			<Setter Property="Background" Value="#FFC107"/>
+			<Setter Property="CornerRadius" Value="12"/>
+		</Style>
+		
+		<Style Selector="Border.status-error">
+			<Setter Property="Background" Value="#DC3545"/>
+			<Setter Property="CornerRadius" Value="12"/>
+		</Style>
+		
+		<Style Selector="Border.status-offline">
+			<Setter Property="Background" Value="#6C757D"/>
+			<Setter Property="CornerRadius" Value="12"/>
+		</Style>
+		
+		<!-- Responsive styles for different screen sizes -->
+		<Style Selector="Window.responsive-small">
+			<Setter Property="FontSize" Value="10"/>
+		</Style>
+		
+		<Style Selector="Window.responsive-medium">
+			<Setter Property="FontSize" Value="12"/>
+		</Style>
+		
+		<Style Selector="Window.responsive-large">
+			<Setter Property="FontSize" Value="14"/>
+		</Style>
+		
+		<!-- Mobile responsive styles -->
+		<Style Selector="Window.mobile-view">
+			<Setter Property="FontSize" Value="11"/>
+		</Style>
+		
+		<Style Selector="Button.mobile-btn">
+			<Setter Property="Padding" Value="8,4"/>
+			<Setter Property="FontSize" Value="10"/>
+		</Style>
+		
+		<Style Selector="TextBlock.mobile-text">
+			<Setter Property="FontSize" Value="10"/>
+		</Style>
+	</Window.Styles>
+
+	<Grid RowDefinitions="Auto,Auto,*,Auto">
+		<!-- Header with chocolate theme -->
+		<Border Grid.Row="0" CornerRadius="8,8,0,0" Padding="15,10" x:Name="HeaderBorder">
+			<Border.Background>
+				<LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+					<GradientStop Color="#8B4513" Offset="0"/>
+					<GradientStop Color="#D2691E" Offset="0.5"/>
+					<GradientStop Color="#8B4513" Offset="1"/>
+				</LinearGradientBrush>
+			</Border.Background>
+			<Grid ColumnDefinitions="*,Auto,Auto,Auto">
+				<StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10">
+					<TextBlock Text="🍫" FontSize="24" VerticalAlignment="Center"/>
+					<TextBlock Text="Chocolate Machine Monitor"
+                               Foreground="White" FontWeight="Bold" FontSize="16"
+                               VerticalAlignment="Center" x:Name="TitleText"/>
+					<TextBlock Text="| Live System Status" Foreground="#FFE4B5" FontSize="12"
+                               VerticalAlignment="Center" Margin="10,0,0,0" x:Name="StatusSubtitle"/>
+				</StackPanel>
+
+				<Button Grid.Column="1" x:Name="MinimizeBtn" Content="🗕"
+                        Background="Transparent" Foreground="White"
+                        Width="35" Height="30" Margin="5,0"
+                        Click="OnMinimize" Classes="chocolate-btn"/>
+
+				<Button Grid.Column="2" x:Name="PinBtn" Content="📌"
+                        Background="Transparent" Foreground="White"
+                        Width="35" Height="30" Margin="5,0"
+                        Click="OnTogglePin" Classes="chocolate-btn"/>
+
+				<Button Grid.Column="3" x:Name="CloseBtn" Content="✕"
+                        Background="Transparent" Foreground="White"
+                        Width="35" Height="30" Margin="5,0"
+                        Click="OnClose" Classes="chocolate-btn"/>
+			</Grid>
+		</Border>
+
+		<!-- Quick Status Bar -->
+		<Border Grid.Row="1" Background="#2A2A2A" Padding="15,8">
+			<Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto">
+				<StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="15" x:Name="StatusIndicators">
+					<Border Classes="status-ok" Width="12" Height="12" Margin="0,0,5,0"/>
+					<TextBlock Text="System: Online" Foreground="#28A745" FontWeight="SemiBold" x:Name="SystemStatus"/>
+					
+					<Border Classes="status-ok" Width="12" Height="12" Margin="0,0,5,0"/>
+					<TextBlock Text="Connection: Active" Foreground="#28A745" FontWeight="SemiBold" x:Name="ConnectionStatus"/>
+					
+					<Border Classes="status-ok" Width="12" Height="12" Margin="0,0,5,0"/>
+					<TextBlock Text="Temperature: Normal" Foreground="#28A745" FontWeight="SemiBold" x:Name="TempStatus"/>
+				</StackPanel>
+				
+				<TextBlock Grid.Column="2" Text="🕐" Foreground="#FFD700" FontSize="16"/>
+				<TextBlock Grid.Column="3" x:Name="QuickUpdateTimeText" Text=""
+                           Foreground="#CCCCCC" FontSize="12" Margin="5,0,0,0"/>
+				
+				<Button Grid.Column="4" Content="🎛️ Quick Control" Classes="chocolate-btn"
+                        Margin="10,0,0,0" Click="OnQuickControl" x:Name="QuickControlBtn"/>
+				
+				<Button Grid.Column="5" Content="📈 Analytics" Classes="chocolate-btn"
+                        Margin="5,0,0,0" Click="OnAnalytics" x:Name="AnalyticsBtn"/>
+			</Grid>
+		</Border>
+
+		<!-- Main Content -->
+		<Grid Grid.Row="2" RowDefinitions="Auto,Auto,*" Margin="15">
+			<!-- Enhanced Control Panel -->
+			<Border Grid.Row="0" Background="#2A2A2A" CornerRadius="8" Padding="15,10" Margin="0,0,0,10">
+				<Grid ColumnDefinitions="Auto,*,Auto">
+					<!-- Left Controls -->
+					<StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" x:Name="LeftControls">
+						<ComboBox x:Name="RegisterTypeCombo" Width="150"
+                                  SelectedIndex="0" SelectionChanged="OnRegisterTypeChanged"
+                                  Background="#3A3A3A" Foreground="White" CornerRadius="5">
+							<ComboBoxItem Content="🍫 Board Flags"/>
+							<ComboBoxItem Content="🔌 Inputs"/>
+							<ComboBoxItem Content="🌡️ Temperature Sensors"/>
+							<ComboBoxItem Content="⚡ HV Outputs"/>
+							<ComboBoxItem Content="💡 LV Outputs"/>
+							<ComboBoxItem Content="⚙️ Motors"/>
+							<ComboBoxItem Content="📋 All Mappings"/>
+							<ComboBoxItem Content="⚙️ Machine Settings"/>
+							<ComboBoxItem Content="🔍 Diagnostics Data"/>
+							<ComboBoxItem Content="📡 Serial Commands"/>
+						</ComboBox>
+
+						<Button x:Name="RefreshBtn" Content="🔄 Refresh"
+                                Classes="chocolate-btn" Click="OnRefresh"/>
+
+						<Button x:Name="AutoRefreshToggle" Content="▶️ Auto"
+                                Classes="chocolate-btn" Click="OnToggleAutoRefresh"/>
+					</StackPanel>
+
+					<!-- Center Status -->
+					<StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="20" x:Name="CenterStatus">
+						<Border Classes="status-ok" Width="8" Height="8" Margin="0,0,5,0"/>
+						<TextBlock Text="Live Monitoring Active" Foreground="#28A745" FontWeight="SemiBold"/>
+						
+						<TextBlock Text="|" Foreground="#666666" Margin="10,0"/>
+						
+						<Border Classes="status-ok" Width="8" Height="8" Margin="0,0,5,0"/>
+						<TextBlock Text="Data Updated" Foreground="#28A745" FontWeight="SemiBold"/>
+					</StackPanel>
+
+					<!-- Right Controls -->
+					<StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" x:Name="RightControls">
+						<Button x:Name="ClearBtn" Content="🗑️ Clear"
+                                Classes="chocolate-btn" Click="OnClear"/>
+
+						<Button x:Name="ExportBtn" Content="📁 Export"
+                                Classes="chocolate-btn" Click="OnExport"/>
+
+						<Button x:Name="TestBtn" Content="🧪 Test"
+                                Classes="chocolate-btn" Click="OnTestData"/>
+
+						<Button x:Name="DebugBtn" Content="📊 Stats"
+                                Classes="chocolate-btn" Click="OnDebugData"/>
+					</StackPanel>
+				</Grid>
+			</Border>
+
+			<!-- Quick Actions Bar -->
+			<Border Grid.Row="1" Background="#3A3A3A" CornerRadius="6" Padding="10,8" Margin="0,0,0,10">
+				<Grid ColumnDefinitions="*,Auto" x:Name="ActionsGrid">
+					<StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="15" x:Name="ActionButtons">
+						<Button Content="🎯 Focus Mode" Classes="chocolate-btn" Click="OnFocusMode" x:Name="FocusModeBtn"/>
+						<Button Content="🔔 Alerts" Classes="chocolate-btn" Click="OnAlerts" x:Name="AlertsBtn"/>
+						<Button Content="📱 Mobile View" Classes="chocolate-btn" Click="OnMobileView" x:Name="MobileViewBtn"/>
+						<Button Content="🎨 Theme" Classes="chocolate-btn" Click="OnThemeToggle" x:Name="ThemeToggleBtn"/>
+						<Button Content="💾 Save Layout" Classes="chocolate-btn" Click="OnSaveLayout" x:Name="SaveLayoutBtn"/>
+					</StackPanel>
+					
+					<!-- Window Size Controls -->
+					<StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" x:Name="SizeControls">
+						<Button Content="📐 Small" Classes="chocolate-btn" Click="OnSmallSize" Width="70" x:Name="SmallSizeBtn"/>
+						<Button Content="📐 Medium" Classes="chocolate-btn" Click="OnMediumSize" Width="70" x:Name="MediumSizeBtn"/>
+						<Button Content="📐 Large" Classes="chocolate-btn" Click="OnLargeSize" Width="70" x:Name="LargeSizeBtn"/>
+						<Button Content="🖥️ Full" Classes="chocolate-btn" Click="OnFullSize" Width="70" x:Name="FullSizeBtn"/>
+					</StackPanel>
+				</Grid>
+			</Border>
+
+			<!-- Enhanced Register Values Display with Debug Panel -->
+			<Grid Grid.Row="2" ColumnDefinitions="*,300" x:Name="MainContentGrid">
+				<!-- Main Data Display -->
+				<ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" x:Name="DataGridScrollViewer">
+					<StackPanel>
+						<!-- Enhanced Column Headers -->
+						<Border CornerRadius="8,8,0,0" Padding="8,12" Margin="0,0,0,3">
+							<Border.Background>
+								<LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+									<GradientStop Color="#8B4513" Offset="0"/>
+									<GradientStop Color="#D2691E" Offset="0.5"/>
+									<GradientStop Color="#8B4513" Offset="1"/>
+								</LinearGradientBrush>
+							</Border.Background>
+							<Grid ColumnDefinitions="120,70,160,80,80,80,160,90,70">
+								<TextBlock Grid.Column="0" Text="🕐 Timestamp"
+                                           Foreground="White" FontSize="12" FontWeight="Bold"
+                                           HorizontalAlignment="Center"/>
+								<TextBlock Grid.Column="1" Text="📍 Addr"
+                                           Foreground="White" FontSize="12" FontWeight="Bold"
+                                           HorizontalAlignment="Center"/>
+								<TextBlock Grid.Column="2" Text="🏷️ Register Name"
+                                           Foreground="White" FontSize="12" FontWeight="Bold"
+                                           HorizontalAlignment="Center"/>
+								<TextBlock Grid.Column="3" Text="📋 Type"
+                                           Foreground="White" FontSize="12" FontWeight="Bold"
+                                           HorizontalAlignment="Center"/>
+								<TextBlock Grid.Column="4" Text="🔢 Value/Command"
+                                           Foreground="White" FontSize="12" FontWeight="Bold"
+                                           HorizontalAlignment="Center"/>
+								<TextBlock Grid.Column="5" Text="🔺 Hex/Data"
+                                           Foreground="White" FontSize="12" FontWeight="Bold"
+                                           HorizontalAlignment="Center"/>
+								<TextBlock Grid.Column="6" Text="⚡ Binary/Info"
+                                           Foreground="White" FontSize="12" FontWeight="Bold"
+                                           HorizontalAlignment="Center"/>
+								<TextBlock Grid.Column="7" Text="📊 Status"
+                                           Foreground="White" FontSize="12" FontWeight="Bold"
+                                           HorizontalAlignment="Center"/>
+								<TextBlock Grid.Column="8" Text="🔄 Chg"
+                                           Foreground="White" FontSize="12" FontWeight="Bold"
+                                           HorizontalAlignment="Center"/>
+							</Grid>
+						</Border>
+
+						<!-- Enhanced ListBox for register values -->
+						<ListBox x:Name="RegisterList"
+                                 Background="#2A2A2A"
+                                 Foreground="White"
+                                 HorizontalAlignment="Stretch"
+                                 VerticalAlignment="Stretch"
+                                 BorderThickness="0">
+							<ListBox.ItemTemplate>
+								<DataTemplate x:DataType="local:RegisterValueWithTime">
+									<Border Background="#3A3A3A" CornerRadius="4" Margin="2,1" Padding="5,8">
+										<Grid ColumnDefinitions="120,70,160,80,80,80,160,90,70">
+											<TextBlock Grid.Column="0" Text="{Binding Timestamp}" 
+                                                       Foreground="#FFD700" FontSize="11" FontWeight="SemiBold"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+											<TextBlock Grid.Column="1" Text="{Binding Address}" 
+                                                       Foreground="#87CEEB" FontSize="11" FontWeight="SemiBold"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+											<TextBlock Grid.Column="2" Text="{Binding Name}" 
+                                                       Foreground="White" FontSize="11" FontWeight="SemiBold"
+                                                       HorizontalAlignment="Left" VerticalAlignment="Center" Margin="8,0"/>
+											<TextBlock Grid.Column="3" Text="{Binding Type}" 
+                                                       Foreground="#98FB98" FontSize="11" FontWeight="SemiBold"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+											<TextBlock Grid.Column="4" Text="{Binding DisplayValue}" 
+                                                       Foreground="#FFB6C1" FontSize="11" FontWeight="Bold"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+											<TextBlock Grid.Column="5" Text="{Binding HexValue}" 
+                                                       Foreground="#DDA0DD" FontSize="11" FontWeight="SemiBold"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+											<TextBlock Grid.Column="6" Text="{Binding BinaryValue}" 
+                                                       Foreground="#F0E68C" FontSize="10" FontWeight="SemiBold"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+											<Border Grid.Column="7" Classes="status-ok" CornerRadius="12" 
+                                                    Width="60" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center">
+												<TextBlock Text="{Binding Status}" 
+                                                           Foreground="White" FontSize="10" FontWeight="Bold"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+											</Border>
+											<TextBlock Grid.Column="8" Text="{Binding ChangeIndicator}" 
+                                                       Foreground="#FF6347" FontSize="12" FontWeight="Bold"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+										</Grid>
+									</Border>
+								</DataTemplate>
+							</ListBox.ItemTemplate>
+						</ListBox>
+					</StackPanel>
+				</ScrollViewer>
+
+				<!-- Debug Panel -->
+				<Border Grid.Column="1" Background="#1E1E1E" CornerRadius="8" Margin="10,0,0,0" Padding="15">
+					<ScrollViewer VerticalScrollBarVisibility="Auto">
+						<StackPanel Spacing="15">
+							<!-- Debug Panel Header -->
+							<Border Background="#8B4513" CornerRadius="6" Padding="10,8">
+								<TextBlock Text="🔍 .NET Debug Panel" Foreground="White" FontWeight="Bold" FontSize="14"/>
+							</Border>
+
+							<!-- System Status -->
+							<Border Background="#2A2A2A" CornerRadius="6" Padding="10">
+								<StackPanel Spacing="8">
+									<TextBlock Text="📊 System Status" Foreground="#FFD700" FontWeight="Bold" FontSize="12"/>
+									<Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto">
+										<TextBlock Grid.Row="0" Grid.Column="0" Text="Connection:" Foreground="White" FontSize="11"/>
+										<TextBlock Grid.Row="0" Grid.Column="1" x:Name="DebugConnectionStatus" Text="Checking..." Foreground="#98FB98" FontSize="11" FontWeight="SemiBold"/>
+										
+										<TextBlock Grid.Row="1" Grid.Column="0" Text="Register Type:" Foreground="White" FontSize="11"/>
+										<TextBlock Grid.Row="1" Grid.Column="1" x:Name="DebugRegisterType" Text="Board Flags" Foreground="#87CEEB" FontSize="11" FontWeight="SemiBold"/>
+										
+										<TextBlock Grid.Row="2" Grid.Column="0" Text="Data Count:" Foreground="White" FontSize="11"/>
+										<TextBlock Grid.Row="2" Grid.Column="1" x:Name="DebugDataCount" Text="0" Foreground="#FFB6C1" FontSize="11" FontWeight="SemiBold"/>
+										
+										<TextBlock Grid.Row="3" Grid.Column="0" Text="Auto Refresh:" Foreground="White" FontSize="11"/>
+										<TextBlock Grid.Row="3" Grid.Column="1" x:Name="DebugAutoRefresh" Text="Disabled" Foreground="#FF6347" FontSize="11" FontWeight="SemiBold"/>
+									</Grid>
+								</StackPanel>
+							</Border>
+
+							<!-- Serial Commands Analysis -->
+							<Border Background="#2A2A2A" CornerRadius="6" Padding="10">
+								<StackPanel Spacing="8">
+									<TextBlock Text="📡 Serial Commands Analysis" Foreground="#FFD700" FontWeight="Bold" FontSize="12"/>
+									<Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto">
+										<TextBlock Grid.Row="0" Grid.Column="0" Text="Total Commands:" Foreground="White" FontSize="11"/>
+										<TextBlock Grid.Row="0" Grid.Column="1" x:Name="DebugTotalCommands" Text="0" Foreground="#98FB98" FontSize="11" FontWeight="SemiBold"/>
+										
+										<TextBlock Grid.Row="1" Grid.Column="0" Text="Last Command:" Foreground="White" FontSize="11"/>
+										<TextBlock Grid.Row="1" Grid.Column="1" x:Name="DebugLastCommand" Text="None" Foreground="#87CEEB" FontSize="11" FontWeight="SemiBold"/>
+										
+										<TextBlock Grid.Row="2" Grid.Column="0" Text="Commands/sec:" Foreground="White" FontSize="11"/>
+										<TextBlock Grid.Row="2" Grid.Column="1" x:Name="DebugCommandsPerSec" Text="0.0" Foreground="#FFB6C1" FontSize="11" FontWeight="SemiBold"/>
+										
+										<TextBlock Grid.Row="3" Grid.Column="0" Text="Time Span:" Foreground="White" FontSize="11"/>
+										<TextBlock Grid.Row="3" Grid.Column="1" x:Name="DebugTimeSpan" Text="0s" Foreground="#F0E68C" FontSize="11" FontWeight="SemiBold"/>
+									</Grid>
+								</StackPanel>
+							</Border>
+
+							<!-- Holding Register State -->
+							<Border Background="#2A2A2A" CornerRadius="6" Padding="10">
+								<StackPanel Spacing="8">
+									<TextBlock Text="⚙️ Holding Register State" Foreground="#FFD700" FontWeight="Bold" FontSize="12"/>
+									<Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+										<TextBlock Grid.Row="0" Grid.Column="0" Text="Motor:" Foreground="White" FontSize="11"/>
+										<TextBlock Grid.Row="0" Grid.Column="1" x:Name="DebugMotorState" Text="0x0000" Foreground="#98FB98" FontSize="11" FontWeight="SemiBold"/>
+										
+										<TextBlock Grid.Row="1" Grid.Column="0" Text="HV Output:" Foreground="White" FontSize="11"/>
+										<TextBlock Grid.Row="1" Grid.Column="1" x:Name="DebugHVOutput" Text="0x0000" Foreground="#87CEEB" FontSize="11" FontWeight="SemiBold"/>
+										
+										<TextBlock Grid.Row="2" Grid.Column="0" Text="LV Output:" Foreground="White" FontSize="11"/>
+										<TextBlock Grid.Row="2" Grid.Column="1" x:Name="DebugLVOutput" Text="0x0000" Foreground="#FFB6C1" FontSize="11" FontWeight="SemiBold"/>
+										
+										<TextBlock Grid.Row="3" Grid.Column="0" Text="Board Flags:" Foreground="White" FontSize="11"/>
+										<TextBlock Grid.Row="3" Grid.Column="1" x:Name="DebugBoardFlags" Text="0x0000" Foreground="#DDA0DD" FontSize="11" FontWeight="SemiBold"/>
+										
+										<TextBlock Grid.Row="4" Grid.Column="0" Text="DSP Flags:" Foreground="White" FontSize="11"/>
+										<TextBlock Grid.Row="4" Grid.Column="1" x:Name="DebugDSPFlags" Text="0x0000" Foreground="#F0E68C" FontSize="11" FontWeight="SemiBold"/>
+									</Grid>
+								</StackPanel>
+							</Border>
+
+							<!-- Performance Metrics -->
+							<Border Background="#2A2A2A" CornerRadius="6" Padding="10">
+								<StackPanel Spacing="8">
+									<TextBlock Text="⚡ Performance Metrics" Foreground="#FFD700" FontWeight="Bold" FontSize="12"/>
+									<Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto">
+										<TextBlock Grid.Row="0" Grid.Column="0" Text="Update Frequency:" Foreground="White" FontSize="11"/>
+										<TextBlock Grid.Row="0" Grid.Column="1" x:Name="DebugUpdateFreq" Text="0 Hz" Foreground="#98FB98" FontSize="11" FontWeight="SemiBold"/>
+										
+										<TextBlock Grid.Row="1" Grid.Column="0" Text="Memory Usage:" Foreground="White" FontSize="11"/>
+										<TextBlock Grid.Row="1" Grid.Column="1" x:Name="DebugMemoryUsage" Text="0 KB" Foreground="#87CEEB" FontSize="11" FontWeight="SemiBold"/>
+										
+										<TextBlock Grid.Row="2" Grid.Column="0" Text="Response Time:" Foreground="White" FontSize="11"/>
+										<TextBlock Grid.Row="2" Grid.Column="1" x:Name="DebugResponseTime" Text="0 ms" Foreground="#FFB6C1" FontSize="11" FontWeight="SemiBold"/>
+									</Grid>
+								</StackPanel>
+							</Border>
+
+							<!-- Debug Actions -->
+							<Border Background="#2A2A2A" CornerRadius="6" Padding="10">
+								<StackPanel Spacing="8">
+									<TextBlock Text="🛠️ Debug Actions" Foreground="#FFD700" FontWeight="Bold" FontSize="12"/>
+									<StackPanel Orientation="Horizontal" Spacing="8">
+										<Button Content="🔍 Analyze" Classes="chocolate-btn" Click="OnAnalyzeData" Width="80" Height="30"/>
+										<Button Content="📊 Export" Classes="chocolate-btn" Click="OnExportDebugData" Width="80" Height="30"/>
+									</StackPanel>
+									<StackPanel Orientation="Horizontal" Spacing="8">
+										<Button Content="🧪 Test" Classes="chocolate-btn" Click="OnTestDebug" Width="80" Height="30"/>
+										<Button Content="🔄 Reset" Classes="chocolate-btn" Click="OnResetDebug" Width="80" Height="30"/>
+									</StackPanel>
+									<StackPanel Orientation="Horizontal" Spacing="8">
+										<Button Content="📈 Expand All" Classes="chocolate-btn" Click="OnExpandAllData" Width="160" Height="30"/>
+									</StackPanel>
+									<StackPanel Orientation="Horizontal" Spacing="8">
+										<Button Content="🔢 Current Values" Classes="chocolate-btn" Click="OnShowCurrentValues" Width="160" Height="30"/>
+									</StackPanel>
+								</StackPanel>
+							</Border>
+						</StackPanel>
+					</ScrollViewer>
+				</Border>
+			</Grid>
+
+			<!-- Minimized State Overlay -->
+			<Border Grid.Row="1" x:Name="MinimizedOverlay"
+                    Background="#A4275D" CornerRadius="5"
+                    IsVisible="False">
+				<Grid>
+					<TextBlock Text="📊 Live Monitor"
+                               Foreground="White" FontWeight="Bold"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                               FontSize="12"/>
+					<Button Content="🗖 Restore"
+                            Background="Transparent" Foreground="White"
+                            HorizontalAlignment="Right" VerticalAlignment="Center"
+                            Margin="0,0,10,0" Padding="5,2"
+                            Click="OnMinimize"/>
+				</Grid>
+			</Border>
+		</Grid>
+
+		<!-- Enhanced Status Bar -->
+		<Border Grid.Row="3" Padding="15,10" CornerRadius="0,0,8,8">
+			<Border.Background>
+				<LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+					<GradientStop Color="#2A2A2A" Offset="0"/>
+					<GradientStop Color="#3A3A3A" Offset="0.5"/>
+					<GradientStop Color="#2A2A2A" Offset="1"/>
+				</LinearGradientBrush>
+			</Border.Background>
+			<Grid ColumnDefinitions="*,Auto,Auto">
+				<StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="20">
+					<TextBlock x:Name="StatusText" Text="🍫 Chocolate Machine Monitor Ready"
+                               Foreground="White" FontSize="13" FontWeight="SemiBold"/>
+					<TextBlock Text="|" Foreground="#666666" Margin="10,0"/>
+					<TextBlock Text="🔄 Auto-refresh: Disabled" Foreground="#FFD700" FontSize="12"/>
+				</StackPanel>
+				
+				<StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="15">
+					<TextBlock Text="📊" Foreground="#FFD700" FontSize="16"/>
+					<TextBlock x:Name="UpdateTimeText" Text=""
+                               Foreground="#CCCCCC" FontSize="12"/>
+				</StackPanel>
+				
+				<StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10">
+					<TextBlock Text="💾" Foreground="#98FB98" FontSize="14"/>
+					<TextBlock Text="Data Saved" Foreground="#98FB98" FontSize="11"/>
+				</StackPanel>
+			</Grid>
+		</Border>
+	</Grid>
+</Window>

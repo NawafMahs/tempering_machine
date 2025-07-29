@@ -1,0 +1,42 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             x:Class="DaireApplication.Controls.YesNoButtons">
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10">
+        <!-- Yes Button -->
+        <Button x:Name="YesButton"
+                FontSize="16"
+                Padding="10,5"
+                Foreground="White"
+                Click="YesButton_Click">
+            <Button.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="#A4275D" Offset="0" />
+                    <GradientStop Color="#A4275D" Offset="1" />
+                </LinearGradientBrush>
+            </Button.Background>
+            <Button.Styles>
+                <Style Selector="Button:pointerover /template/ContentPresenter">
+                    <Setter Property="Background" Value="#A4275D"/>
+                    <Setter Property="Foreground" Value="White"/>
+                </Style>
+            </Button.Styles>
+        </Button>
+
+        <!-- No Button -->
+        <Button x:Name="NoButton"
+                FontSize="16"
+                Padding="10,5"
+                Background="Gray"
+                Foreground="White"
+                Click="NoButton_Click">
+            <Button.Styles>
+                <Style Selector="Button:pointerover /template/ContentPresenter">
+                    <Setter Property="Background" Value="DarkGray"/>
+                    <Setter Property="Foreground" Value="White"/>
+                </Style>
+            </Button.Styles>
+        </Button>
+    </StackPanel>
+</UserControl> 

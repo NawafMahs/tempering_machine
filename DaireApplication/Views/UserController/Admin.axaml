@@ -1,0 +1,485 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:components="using:DaireApplication.Components"
+             x:Class="DaireApplication.Admin"  FontFamily="sans serif"
+             Background="#b3b3b3"
+             Width="1280" Height="620" >
+
+	<!-- Admin Control Panel - Machine Temperature & Timing Configuration -->
+
+	<Grid RowDefinitions="*">
+		<Grid.Styles>
+			<!-- Hover effects for better user interaction -->
+			<Style Selector="Button:pointerover /template/ContentPresenter">
+				<Setter Property="Foreground" Value="#A4275D"></Setter>
+				<Setter Property="Background" Value="#E6E6E6"></Setter>
+				<Setter Property="RenderTransform" Value="scale(1.11)"></Setter>
+			</Style>
+			<Style Selector="Button">
+				<Setter Property="Padding" Value="0,-5,0,0"></Setter>
+				<Setter Property="VerticalContentAlignment" Value="Center" ></Setter>
+				<Setter Property="HorizontalContentAlignment" Value="Center" ></Setter>
+			</Style>
+		</Grid.Styles>
+		
+		<Grid Grid.Row="0"  ColumnDefinitions="*,Auto,*">
+			<!-- LEFT COLUMN: Primary Temperature Controls -->
+			<Grid Grid.Column="0" ColumnDefinitions="*,*,*">
+				<Grid Grid.Column="0" RowDefinitions="1.2*,*" Margin="2,20,0,0" ZIndex="99" >
+					<StackPanel Grid.Row="0" Orientation="Vertical" Margin="0,10,0,0" Spacing="10">
+						<!-- HELIX & PUMP TEMPERATURE CONTROL CARD -->
+						<Border
+							CornerRadius="12"
+							Background="White"
+							Padding="9"
+							Margin="20,10,10,10"
+							BorderBrush="#DDDDDD"
+							BorderThickness="1"
+							HorizontalAlignment="Center"
+							VerticalAlignment="Center"
+							Width="180"
+							Height="180">
+							<StackPanel Spacing="20">
+								<!-- HELIX WORKING HEATING TEMPERATURE -->
+								<Grid>
+									<Grid.RowDefinitions>
+										<RowDefinition Height="Auto"/>  <!-- Label row -->
+										<RowDefinition Height="4"/>     <!-- Spacer -->
+										<RowDefinition Height="Auto" /> <!-- Control row -->
+									</Grid.RowDefinitions>
+
+									<TextBlock Grid.Row="0" Grid.ColumnSpan="3"
+											   Text="HELIX WORKING HEATING TEMP."
+											   TextWrapping="Wrap"
+											   FontWeight="DemiBold"
+											   HorizontalAlignment="Center"
+											   Foreground="#666666"
+											   FontSize="15" Width="142" Margin="0,-5,0,0"
+											   TextAlignment="Center" ZIndex="-1"/>
+									<Grid RowDefinitions="*" Grid.Row="2">
+										<components:NumericUpDown x:Name="fountainMaxTemp"
+																   TagIdentifier="pMaxt"
+																   Unit="°C"
+																   ValueForeground="#ff0000"
+																   CanGoNegative="False"
+																   ValueChanged="OnNumericValueChanged"/>
+									</Grid>
+								</Grid>
+
+								<!-- PUMP WORKING COOLING TEMPERATURE -->
+								<Grid>
+									<Grid.RowDefinitions>
+										<RowDefinition Height="Auto"/>  <!-- Label row -->
+										<RowDefinition Height="4"/>     <!-- Spacer -->
+										<RowDefinition Height="Auto" /> <!-- Control row -->
+									</Grid.RowDefinitions>
+
+									<TextBlock Grid.Row="0" Grid.ColumnSpan="3"
+											   Text="PUMP WORKING COOLING TEMP."
+											   TextWrapping="Wrap"
+											   FontWeight="DemiBold"
+											   HorizontalAlignment="Center"
+											   Foreground="#666666"
+											   FontSize="15" Width="142" Margin="0,-5,0,0"
+											   TextAlignment="Center" ZIndex="-1"/>
+									<Grid RowDefinitions="*" Grid.Row="2">
+										<components:NumericUpDown x:Name="fountainMinTemp"
+																   TagIdentifier="pMint"
+																   Unit="°C"
+																   ValueForeground="#0000ff"
+																   CanGoNegative="True"
+																   ValueChanged="OnNumericValueChanged"/>
+									</Grid>
+								</Grid>
+							</StackPanel>
+						</Border>
+					</StackPanel>
+					
+					<StackPanel Grid.Row="1" Orientation="Vertical" Margin="0,10,0,0" Spacing="10">
+						<!-- ABSOLUTE TEMPERATURE LIMITS CONTROL CARD -->
+						<Border
+							CornerRadius="12"
+							Background="White"
+							Padding="9"
+							BorderBrush="#DDDDDD"
+							BorderThickness="1"
+							HorizontalAlignment="Center"
+							VerticalAlignment="Center"
+							Margin="20,10,10,10"
+							Width="180"
+							Height="180">
+							<StackPanel Spacing="20">
+								<!-- ABSOLUTE MAXIMUM HEATING TEMPERATURE -->
+								<Grid>
+									<Grid.RowDefinitions>
+										<RowDefinition Height="Auto"/>  <!-- Label row -->
+										<RowDefinition Height="4"/>     <!-- Spacer -->
+										<RowDefinition Height="Auto" /> <!-- Control row -->
+									</Grid.RowDefinitions>
+
+									<TextBlock Grid.Row="0" Grid.ColumnSpan="3"
+											   Text="ABSOLUTE MAX HEATING TEMP."
+											   TextWrapping="Wrap"
+											   FontWeight="DemiBold"
+											   HorizontalAlignment="Center"
+											   Foreground="#666666"
+											   FontSize="15" Width="142" Margin="0,-5,0,0"
+											   TextAlignment="Center" ZIndex="-1"/>
+									<Grid RowDefinitions="*" Grid.Row="2">
+										<components:NumericUpDown x:Name="absMaxTemp"
+																   TagIdentifier="aMaxt"
+																   Unit="°C"
+																   ValueForeground="#ff0000"
+																   CanGoNegative="False"
+																   ValueChanged="OnNumericValueChanged"/>
+									</Grid>
+								</Grid>
+								
+								<!-- ABSOLUTE MINIMUM COOLING TEMPERATURE -->
+								<Grid>
+									<Grid.RowDefinitions>
+										<RowDefinition Height="Auto"/>  <!-- Label row -->
+										<RowDefinition Height="4"/>     <!-- Spacer -->
+										<RowDefinition Height="Auto" /> <!-- Control row -->
+									</Grid.RowDefinitions>
+
+									<TextBlock Grid.Row="0" Grid.ColumnSpan="3"
+											   Text="ABSOLUTE MIN COOLING TEMP."
+											   TextWrapping="Wrap"
+											   FontWeight="DemiBold"
+											   HorizontalAlignment="Center"
+											   Foreground="#666666"
+											   FontSize="15" Width="142" Margin="0,-5,0,0"
+											   TextAlignment="Center" ZIndex="-1"/>
+									<Grid RowDefinitions="*" Grid.Row="2">
+										<components:NumericUpDown x:Name="absMinTemp"
+																   TagIdentifier="aMint"
+																   Unit="°C"
+																   ValueForeground="#0000ff"
+																   CanGoNegative="True"
+																   ValueChanged="OnNumericValueChanged"/>
+									</Grid>
+								</Grid>
+							</StackPanel>
+						</Border>
+					</StackPanel>
+				</Grid>
+				
+				<!-- CENTER: Machine Diagram -->
+				<Grid Grid.Column="1" >
+					<Grid x:Name="machinePic" Width="450" Height="596" IsVisible="True" Margin="30,0,0,0" >
+						<Grid.Background >
+							<ImageBrush Source="/Assets/AdminMachine.png"/>
+						</Grid.Background>
+					</Grid>
+				</Grid>
+				
+				<!-- RIGHT COLUMN: Tank, Timing, and Process Controls -->
+				<Grid Grid.Column="2" RowDefinitions="*,9*,Auto" Margin="40,0,0,90" >
+					<Grid Grid.Row="1" >
+						<!-- TANK WORKING HEATING TEMPERATURE CONTROL -->
+						<Border
+							CornerRadius="12"
+							Background="White"
+							Padding="9"
+							BorderBrush="#DDDDDD"
+							BorderThickness="1"
+							HorizontalAlignment="Center"
+							Margin="10,15,20,10"
+							VerticalAlignment="Top"
+							Width="180"
+							Height="90">
+							<Grid>
+								<Grid.RowDefinitions>
+									<RowDefinition Height="Auto"/>  <!-- Label row -->
+									<RowDefinition Height="4"/>     <!-- Spacer -->
+									<RowDefinition Height="Auto" /> <!-- Control row -->
+								</Grid.RowDefinitions>
+
+								<TextBlock Grid.Row="0" Grid.ColumnSpan="3"
+										   Text="TANK WORKING HEATING TEMP."
+										   TextWrapping="Wrap"
+										   HorizontalAlignment="Center"
+										   FontWeight="DemiBold"
+										   Foreground="#666666"
+										   FontSize="15" Width="142" Margin="0,-5,0,0"
+										   TextAlignment="Center" ZIndex="-1"/>
+								<Grid RowDefinitions="*" Grid.Row="2" >
+									<components:NumericUpDown x:Name="tankMaxTemp"
+															   TagIdentifier="tmt"
+															   Unit="°C"
+															   ValueForeground="#ff0000"
+															   CanGoNegative="False"
+															   ValueChanged="OnNumericValueChanged"/>
+								</Grid>
+							</Grid>
+						</Border>
+					</Grid>
+					
+					<StackPanel Grid.Row="2" Orientation="Vertical" Margin="0,10,0,0" Spacing="10">
+						<!-- TANK AND PUMP STEADY +SHIFT TEMPERATURE -->
+						<Border
+							CornerRadius="12"
+							Background="White"
+							Margin="-4,0,10,-20"
+							Padding="9,5"
+							BorderBrush="#DDDDDD"
+							BorderThickness="1"
+							HorizontalAlignment="Center"
+							VerticalAlignment="Center"
+							Width="180"
+							Height="90">
+							<Grid>
+								<Grid.RowDefinitions>
+									<RowDefinition Height="Auto"/>  <!-- Label row -->
+									<RowDefinition Height="4"/>     <!-- Spacer -->
+									<RowDefinition Height="Auto" /> <!-- Control row -->
+								</Grid.RowDefinitions>
+
+								<TextBlock Grid.Row="0" Grid.ColumnSpan="3"
+										   Text="TANK AND PUMP STEADY +SHIFT TEMP."
+										   TextWrapping="Wrap"
+										   
+										   FontWeight="DemiBold"
+										   HorizontalAlignment="Center"
+										   Foreground="#666666"
+										   FontSize="14" Width="142" Margin="0,0,0,0"
+										   TextAlignment="Center" ZIndex="-1"/>
+								<Grid RowDefinitions="*" Grid.Row="2" >
+									<components:NumericUpDown x:Name="preHeatingTemp"
+															   TagIdentifier="pht"
+															   Unit="°C"
+															   ValueForeground="#ff0000"
+															   CanGoNegative="False"
+															   ValueChanged="OnNumericValueChanged"/>
+								</Grid>
+							</Grid>
+						</Border>
+						
+						<!-- HELIX-ON DELAY AFTER PRE-HEATING -->
+						<Border
+							CornerRadius="12"
+							Background="White"
+							Padding="9,5"
+							BorderBrush="#DDDDDD"							
+							BorderThickness="1"
+							Margin="-4,20,20,-18"
+							HorizontalAlignment="Center"
+							VerticalAlignment="Center"
+							Width="180"
+							Height="90">
+							<Grid>
+								<Grid.RowDefinitions>
+									<RowDefinition Height="Auto"/>  <!-- Label row -->
+									<RowDefinition Height="4"/>     <!-- Spacer -->
+									<RowDefinition Height="Auto" /> <!-- Control row -->
+								</Grid.RowDefinitions>
+
+								<TextBlock Grid.Row="0" Grid.ColumnSpan="3"
+										   Text="HELIX-ON DELAY AFTER PRE-HEATING"
+										   TextWrapping="Wrap"
+										   FontWeight="DemiBold"
+										   HorizontalAlignment="Center"
+										   Foreground="#666666"
+										   FontSize="15" Width="142" Margin="0,0,0,0"
+										   TextAlignment="Center" ZIndex="-1"/>
+								<Grid RowDefinitions="*" Grid.Row="2" >
+									
+									<components:NumericUpDown x:Name="pumbDelay"
+															   TagIdentifier="pd"
+															   Unit=" S"
+															   ValueForeground="#231F20"
+															   CanGoNegative="False"
+															   ValueChanged="OnNumericValueChanged"/>
+								</Grid>
+							</Grid>
+						</Border>
+						
+						<!-- MIXER-ON DELAY AFTER PRE-HEATING -->
+						<Border
+							CornerRadius="12"
+							Background="White"
+							Padding="9,5"
+							BorderBrush="#DDDDDD"
+							Margin="-4,20,20,-18"
+							BorderThickness="1"
+							HorizontalAlignment="Center"
+							VerticalAlignment="Center"
+							Width="180"
+							Height="90">
+							<Grid>
+								<Grid.RowDefinitions>
+									<RowDefinition Height="Auto"/>  <!-- Label row -->
+									<RowDefinition Height="4"/>     <!-- Spacer -->
+									<RowDefinition Height="Auto" /> <!-- Control row -->
+								</Grid.RowDefinitions>
+
+								<TextBlock Grid.Row="0" Grid.ColumnSpan="3"
+										   Text="MIXER-ON DELAY AFTER PRE-HEATING"
+										   FontWeight="DemiBold"
+										   TextWrapping="Wrap"                  
+										   HorizontalAlignment="Center"
+										   Foreground="#666666"
+										   FontSize="15" Width="142" Margin="0,0,0,0"
+										   TextAlignment="Center" ZIndex="-1"/>
+								<Grid RowDefinitions="*" Grid.Row="2">
+									
+									<components:NumericUpDown x:Name="mixerDelay"
+															   TagIdentifier="md"
+															   Unit=" S"
+															   ValueForeground="#231F20"
+															   CanGoNegative="False"
+															   ValueChanged="OnNumericValueChanged"/>
+								</Grid>
+							</Grid>
+						</Border>
+					</StackPanel>
+				</Grid>
+			</Grid>
+			
+			<!-- CENTER DIVIDER: Visual separator with dots -->
+			<Grid Grid.Column="1">
+				<Grid Width="5" IsVisible="True" Margin="40,0,0,0" >
+					<Grid.Background >
+						<ImageBrush Source="/Assets/LineDots.png"/>
+					</Grid.Background>
+				</Grid>
+			</Grid>
+			
+			<!-- RIGHT SECTION: Process Timing Controls -->
+			<Grid Grid.Column="2" Margin="0,20,0,0" RowDefinitions="Auto,*">
+				<Grid Grid.Row="0" VerticalAlignment="Top" HorizontalAlignment="Center" RowDefinitions="*">
+					<Grid Grid.Row="0" Width="560" Height="460" IsVisible="True"  HorizontalAlignment="Left" Margin="0,10,0,0" RowDefinitions="2.6*,*"  >
+						<Grid.Background >
+							<ImageBrush Source="/Assets/AdminGraph.png"/>
+						</Grid.Background>
+						<Grid Grid.Row="0"></Grid>
+						<Grid Grid.Row="1">
+							<StackPanel Orientation="Horizontal" Margin="0,0,60,0" Spacing="0" HorizontalAlignment="Right">
+								<!-- PRE-POURING PAUSE CONTROL -->
+								<Border
+								CornerRadius="12"
+								Background="White"
+								Padding="9"
+								BorderBrush="#DDDDDD"
+								BorderThickness="1"
+								HorizontalAlignment="Center"
+								VerticalAlignment="Center"
+								Width="180"
+								Height="90">
+									<Grid>
+										<Grid.RowDefinitions>
+											<RowDefinition Height="Auto"/>  <!-- Label row -->
+											<RowDefinition Height="4"/>     <!-- Spacer -->
+											<RowDefinition Height="Auto" /> <!-- Control row -->
+										</Grid.RowDefinitions>
+
+										<TextBlock Grid.Row="0" Grid.ColumnSpan="3"
+												   Text="PRE-POURING PAUSE"
+												   TextWrapping="Wrap"
+												   FontWeight="DemiBold"
+												   HorizontalAlignment="Center"
+												   Foreground="#666666"
+												   FontSize="15" Width="142" Margin="0,-5,0,0"
+												   TextAlignment="Center" ZIndex="-1"/>
+										<Grid RowDefinitions="*" Grid.Row="2">
+											
+											<components:NumericUpDown x:Name="pouringPause"
+																	   TagIdentifier="pouring"
+																	   Unit=" S"
+																	   ValueForeground="#231F20"
+																	   CanGoNegative="False"
+																	   ValueChanged="OnNumericValueChanged"/>
+										</Grid>
+									</Grid>
+								</Border>
+							</StackPanel>
+							<StackPanel Orientation="Horizontal" Margin="70,0,0,0" Spacing="0" HorizontalAlignment="Left">
+								<!-- POST-HEATING PAUSE CONTROL -->
+								<Border
+								CornerRadius="12"
+								Background="White"
+								Padding="9"
+								BorderBrush="#DDDDDD"
+								BorderThickness="1"
+								HorizontalAlignment="Center"
+								VerticalAlignment="Center"
+								Width="180"
+								Height="90">
+									<Grid>
+										<Grid.RowDefinitions>
+											<RowDefinition Height="Auto"/>  <!-- Label row -->
+											<RowDefinition Height="4"/>     <!-- Spacer -->
+											<RowDefinition Height="Auto" /> <!-- Control row -->
+										</Grid.RowDefinitions>
+										
+										<TextBlock Grid.Row="0" Grid.ColumnSpan="3"
+												   Text="POST-HEATING PAUSE"
+												   TextWrapping="Wrap"
+												   FontWeight="DemiBold"
+												   HorizontalAlignment="Center"
+												   Foreground="#666666"
+												   FontSize="15" Width="142" Margin="0,-5,0,0"
+												   TextAlignment="Center" ZIndex="-1"/>
+										<Grid RowDefinitions="*" Grid.Row="2">
+											<components:NumericUpDown x:Name="heatingPause"
+																	   TagIdentifier="heating"
+																	   Unit=" S"
+																	   ValueForeground="#231F20"
+																	   CanGoNegative="False"
+																	   ValueChanged="OnNumericValueChanged"/>
+										</Grid>
+									</Grid>
+								</Border>
+							</StackPanel>
+						</Grid>
+					</Grid>
+				</Grid>
+				
+				<Grid Grid.Row="1"  HorizontalAlignment="Center" VerticalAlignment="Top">
+					<StackPanel Orientation="Horizontal" Margin="0,-3,0,0" Spacing="0" >
+						<!-- POST-COOLING PAUSE CONTROL -->
+						<Border
+							CornerRadius="12"
+							Background="White"
+							Padding="9"
+							BorderBrush="#DDDDDD"
+							BorderThickness="1"
+							HorizontalAlignment="Center"
+							VerticalAlignment="Center"
+							Width="180"
+							Height="90">
+							<Grid>
+								<Grid.RowDefinitions>
+									<RowDefinition Height="Auto"/>  <!-- Label row -->
+									<RowDefinition Height="4"/>     <!-- Spacer -->
+									<RowDefinition Height="Auto" /> <!-- Control row -->
+								</Grid.RowDefinitions>
+
+								<TextBlock Grid.Row="0" Grid.ColumnSpan="3"
+										   Text="POST-COOLING PAUSE"
+										   FontWeight="DemiBold"
+										   TextWrapping="Wrap"
+										   HorizontalAlignment="Center"
+										   Foreground="#666666"
+										   FontSize="15" Width="142" Margin="0,-5,0,0"
+										   TextAlignment="Center" ZIndex="-1"/>
+								<Grid Grid.Row="2" RowDefinitions="*">
+									<components:NumericUpDown x:Name="coolingPause"
+															   TagIdentifier="cooling"
+															   Unit=" S"
+															   ValueForeground="#231F20"
+															   CanGoNegative="False"
+															   ValueChanged="OnNumericValueChanged"/>
+								</Grid>
+							</Grid>
+						</Border>
+					</StackPanel>
+				</Grid>
+			</Grid>
+		</Grid>
+	</Grid>
+
+</UserControl>

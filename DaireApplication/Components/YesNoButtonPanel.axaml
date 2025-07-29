@@ -1,0 +1,39 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:DaireApplication.Components"
+             x:Class="DaireApplication.Components.YesNoButtonPanel"
+             x:Name="uc"
+             x:DataType="local:YesNoButtonPanel">
+
+	<StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10">
+		<!-- Yes Button -->
+		<Button x:Name="PART_YesButton"
+				Content="{Binding #uc.YesButtonText}"
+				FontSize="16"
+				Padding="10,5"
+				Foreground="White"
+				Background="{Binding #uc.YesButtonBackground}">
+			<Button.Styles>
+				<Style Selector="Button:pointerover /template/ContentPresenter">
+					<Setter Property="Background" Value="{Binding #uc.YesButtonHoverBackground}"/>
+					<Setter Property="Foreground" Value="White"/>
+				</Style>
+			</Button.Styles>
+		</Button>
+
+		<!-- No Button -->
+		<Button x:Name="PART_NoButton"
+				Content="{Binding #uc.NoButtonText}"
+				FontSize="16"
+				Padding="10,5"
+				Foreground="White"
+				Background="{Binding #uc.NoButtonBackground}">
+			<Button.Styles>
+				<Style Selector="Button:pointerover /template/ContentPresenter">
+					<Setter Property="Background" Value="{Binding #uc.NoButtonHoverBackground}"/>
+					<Setter Property="Foreground" Value="White"/>
+				</Style>
+			</Button.Styles>
+		</Button>
+	</StackPanel>
+</UserControl>
