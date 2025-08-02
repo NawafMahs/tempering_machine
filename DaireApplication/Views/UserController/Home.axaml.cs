@@ -45,7 +45,7 @@ public partial class Home : UserControl
         SetDefaultErrorSettings();
 
         addDynamicButtons();
-        _mainWindow.UserName.Holding -=Admin.CloseApplication;
+        _mainWindow.UserName.Holding -= Admin.CloseApplication;
 
 
 
@@ -60,7 +60,7 @@ public partial class Home : UserControl
             {
                 if (_previousButton == button)
                 {
-                    if (button.Tag=="1")
+                    if (button.Tag == "1")
                     {
                         CalcGrid.IsVisible = !CalcGrid.IsVisible;
                         machinePic.IsVisible = !machinePic.IsVisible;
@@ -186,8 +186,8 @@ public partial class Home : UserControl
                                 }
                             }
                         }
-                        
-                       
+
+
                     }
                 }
 
@@ -502,7 +502,7 @@ public partial class Home : UserControl
                 Password = "1111",
                 CanEdit = true,
                 IsAdmin = true,
-                IsActive=false
+                IsActive = false
             }
            );
             users.Add(new UserTable
@@ -543,7 +543,7 @@ public partial class Home : UserControl
             List<string> lines = new List<string>();
             foreach (var item in users)
             {
-                lines.Add(string.Join(",", [item.Id, item.UserName, item.Password, item.CanEdit ? "1" : "0", item.IsAdmin ? "1" : "0",item.IsActive?"1":"0"]));
+                lines.Add(string.Join(",", [item.Id, item.UserName, item.Password, item.CanEdit ? "1" : "0", item.IsAdmin ? "1" : "0", item.IsActive ? "1" : "0"]));
             }
             File.WriteAllLines(filePath, new string[] { csvHeader });
             File.AppendAllLines(filePath, lines);
@@ -704,7 +704,7 @@ public partial class Home : UserControl
                 gridFreq = 50,
                 phaseNumber = 3,
                 extPower = true,
-                phaseVoltage=220
+                phaseVoltage = 220
             };
 
             string csvHeader = "Id,gridFreq,phaseNumber,extPower,phaseVoltage";
@@ -712,7 +712,7 @@ public partial class Home : UserControl
 
             File.WriteAllLines(filePath, new[] { csvHeader, line });
         }
-    } 
+    }
     private void SetDefaultScreen()
     {
         string filePath = DataPathManager.GetDataFilePath("Screen.csv");
@@ -734,15 +734,15 @@ public partial class Home : UserControl
             };
 
             string csvHeader = "Id,Brightness,DimSec,OffSec,Port,BoundRate,Parity,StopBits,SendingTime,WarningLimit,ErrorLimit";
-            string line = string.Join(",", new[] { 
-                screen.Id.ToString(), 
-                screen.brightness.ToString(), 
-                screen.dimSec.ToString(), 
-                screen.offSec.ToString(), 
-                screen.port, 
-                screen.boundRate.ToString(), 
-                screen.parity.ToString(), 
-                screen.stopBits.ToString(), 
+            string line = string.Join(",", new[] {
+                screen.Id.ToString(),
+                screen.brightness.ToString(),
+                screen.dimSec.ToString(),
+                screen.offSec.ToString(),
+                screen.port,
+                screen.boundRate.ToString(),
+                screen.parity.ToString(),
+                screen.stopBits.ToString(),
                 screen.sendingTime.ToString(),
                 screen.warningLimit.ToString(),
                 screen.errorLimit.ToString()

@@ -66,137 +66,119 @@ public partial class RecipeEdit : UserControl
     }
     private void EnterClick(object? sender, RoutedEventArgs e)
     {
-        RecipeTable recipe = new RecipeTable();
-        recipe.Id = _recipeTable.Id;
-        recipe.Mixer = null;
-        recipe.Fountain = null;
-        recipe.MoldHeater = null;
-        recipe.Vibration = null;
-        recipe.VibHeater = null;
-        recipe.Pedal = null;
-        //getting the btn value
+        // ÇäÓÎ ÇáÞíã ÇáÍÇáíÉ ÈÏá ÅäÔÇÁ ßÇÆä ÌÏíÏ ÝÇÑÛ
+        RecipeTable recipe = new RecipeTable
+        {
+            Id = _recipeTable.Id,
+            Name = _recipeTable.Name,
+            TankTemp = _recipeTable.TankTemp,
+            FountainTemp = _recipeTable.FountainTemp,
+            Mixer = _recipeTable.Mixer ?? false,
+            Fountain = _recipeTable.Fountain ?? false,
+            MoldHeater = _recipeTable.MoldHeater ?? false,
+            Vibration = _recipeTable.Vibration ?? false,
+            VibHeater = _recipeTable.VibHeater ?? false,
+            Pedal = _recipeTable.Pedal ?? false,
+            PedalOnTime = _recipeTable.PedalOnTime,
+            PedalOffTime = _recipeTable.PedalOffTime,
+            HeatingGoal = _recipeTable.HeatingGoal,
+            CoolingGoal = _recipeTable.CoolingGoal,
+            PouringGoal = _recipeTable.PouringGoal
+        };
+
         var heatingStackPanel = heatingBtn.Content as StackPanel;
-        var heatingLabel = heatingStackPanel.Children; 
-        var heatingText = heatingLabel[1] as TextBlock;
+        var heatingText = (heatingStackPanel?.Children[1] as TextBlock)?.Text;
 
         var coolingStackPanel = coolingBtn.Content as StackPanel;
-        var coolingLabel = coolingStackPanel.Children;
-        var coolingText = coolingLabel[1] as TextBlock;
+        var coolingText = (coolingStackPanel?.Children[1] as TextBlock)?.Text;
 
+        var stackPanel = controllButton.Content as StackPanel;
+        var label = stackPanel?.Children;
+        var targetText = label?[1] as TextBlock;
+        var activeTxt = label?[0] as TextBlock;
 
-        var StackPanel = controllButton.Content as StackPanel;
-        var Label = StackPanel.Children;
-        var targetText = Label[1] as TextBlock;
-        var activeTxt= Label[0] as TextBlock;
+        if (activeTxt == null || targetText == null)
+            return;
+
         switch (activeTxt.Text)
         {
             case "HEATING:":
-                if (!string.IsNullOrEmpty(targetText.Text))
+                if (!string.IsNullOrEmpty(targetText.Text) && int.TryParse(targetText.Text, out int heatingValue))
                 {
-                    int value = Int32.Parse(targetText.Text);
-                    if (value>60)
+                    if (heatingValue > 60)
                     {
-                        tempErrorMsg.Text = "Heating Tempreature must be lower than 60 °C";
+                        tempErrorMsg.Text = "Heating Temperature must be lower than 60 °C";
                         return;
                     }
-                    else if (value<40)
+                    else if (heatingValue < 40)
                     {
-                        tempErrorMsg.Text = "Heating Tempreature must be greater than 40 °C";
+                        tempErrorMsg.Text = "Heating Temperature must be greater than 40 °C";
                         return;
-
                     }
-                    else
-                    {
-                        recipe.CoolingGoal = 0;
-                        recipe.PouringGoal = 0;
-                        recipe.HeatingGoal = value;
-                        _recipeTable.UpdateRecipe(recipe);
-                        tempErrorMsg.Text = "";
-                        heatingBtn.IsEnabled = true;
-                        coolingBtn.IsEnabled = true;
-                        pouringBtn.IsEnabled = true;
-                        PopupOverlay.IsVisible = false;
-                        setDefaultSettings();
 
-                    }
+                    recipe.HeatingGoal = heatingValue;
                 }
                 break;
+
             case "POURING:":
-                if (!string.IsNullOrEmpty(targetText.Text))
+                if (!string.IsNullOrEmpty(targetText.Text) && int.TryParse(targetText.Text, out int pouringValue))
                 {
-                    int value = Int32.Parse(targetText.Text);
-                    if (string.IsNullOrEmpty(heatingText.Text)||string.IsNullOrEmpty(coolingText.Text))
+                    if (string.IsNullOrEmpty(heatingText) || string.IsNullOrEmpty(coolingText))
                     {
-                        tempErrorMsg.Text = $"Enter heating and cooling tempreature first";
+                        tempErrorMsg.Text = "Enter heating and cooling temperature first";
                         return;
                     }
-                    if (value >  Int32.Parse(heatingText.Text))
+
+                    if (!int.TryParse(heatingText, out int heatingTemp) || !int.TryParse(coolingText, out int coolingTemp))
                     {
-                        tempErrorMsg.Text = $"Pouring Tempreature must be lower than Heating Tempreatur({heatingText.Text}°C)";
+                        tempErrorMsg.Text = "Invalid temperature values";
                         return;
                     }
-                    else if (value < Int32.Parse(coolingText.Text))
+
+                    if (pouringValue > heatingTemp)
                     {
-                        tempErrorMsg.Text = $"Pouring Tempreature must be greater than Cooling Tempreatur({coolingText.Text}°C)";
+                        tempErrorMsg.Text = $"Pouring Temperature must be lower than Heating Temperature ({heatingTemp}°C)";
                         return;
-
-
                     }
-                    else
+                    else if (pouringValue < coolingTemp)
                     {
-                        recipe.HeatingGoal = 0;
-                        recipe.CoolingGoal = 0;
-                        recipe.PouringGoal = value;
-                        _recipeTable.UpdateRecipe(recipe);
-                        tempErrorMsg.Text = "";
-                        heatingBtn.IsEnabled = true;
-                        coolingBtn.IsEnabled = true;
-                        pouringBtn.IsEnabled = true;
-                        PopupOverlay.IsVisible = false;
-                        setDefaultSettings();
-
+                        tempErrorMsg.Text = $"Pouring Temperature must be greater than Cooling Temperature ({coolingTemp}°C)";
+                        return;
                     }
+
+                    recipe.PouringGoal = pouringValue;
                 }
                 break;
+
             case "COOLING:":
-                if (!string.IsNullOrEmpty(targetText.Text))
+                if (!string.IsNullOrEmpty(targetText.Text) && int.TryParse(targetText.Text, out int coolingValue))
                 {
-                    int value = Int32.Parse(targetText.Text);
-                    if (value > 40)
+                    if (coolingValue > 40)
                     {
-                        tempErrorMsg.Text = "Cooling Tempreature must be lower than 40 °C";
+                        tempErrorMsg.Text = "Cooling Temperature must be lower than 40 °C";
                         return;
-
                     }
-                    else if (value < 20)
+                    else if (coolingValue < 20)
                     {
-                        tempErrorMsg.Text = "Cooling Tempreature must be greater than 20 °C";
+                        tempErrorMsg.Text = "Cooling Temperature must be greater than 20 °C";
                         return;
-
                     }
-                    else
-                    {
-                        recipe.HeatingGoal = 0;
-                        recipe.PouringGoal = 0;
-                        recipe.CoolingGoal = value;
-                        _recipeTable.UpdateRecipe(recipe);
-                        tempErrorMsg.Text = "";
-                        heatingBtn.IsEnabled = true;
-                        coolingBtn.IsEnabled = true;
-                        pouringBtn.IsEnabled = true;
-                        PopupOverlay.IsVisible = false;
-                        setDefaultSettings();
 
-                    }
+                    recipe.CoolingGoal = coolingValue;
                 }
                 break;
         }
 
-     
-
-
-        
+        _recipeTable.UpdateRecipe(recipe);
+        tempErrorMsg.Text = "";
+        heatingBtn.IsEnabled = true;
+        coolingBtn.IsEnabled = true;
+        pouringBtn.IsEnabled = true;
+        PopupOverlay.IsVisible = false;
+        setDefaultSettings();
     }
+
+
     private void showPopUp(object? sender, RoutedEventArgs e)
     {
         if (sender is Button button)

@@ -1,6 +1,7 @@
 ﻿using DaireApplication.DataBase;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 
@@ -26,13 +27,11 @@ namespace AvaloniaApplication1.DataBase
 
         public RecipeTable()
         {
-           // Mixer = null;
-            Fountain=null;
-            MoldHeater = null;
-            Vibration = null;
-            VibHeater = null;
-            Pedal = null;
+          
         }
+
+      
+
         public List<RecipeTable> ReadRecipes()
         {
             string filePath = DataPathManager.GetDataFilePath("Recipe.csv");
@@ -187,55 +186,50 @@ namespace AvaloniaApplication1.DataBase
         {
             string filePath = DataPathManager.GetDataFilePath("Recipe.csv");
 
-            if (File.Exists(filePath))
-            {
-                string[] lines = File.ReadAllLines(filePath);
-                bool recipeFound = false;
-
-                for (int i = 1; i < lines.Length; i++)
-                {
-                    string[] columns = lines[i].Split(',');
-
-                    if (columns.Length < 15)
-                        continue;
-
-                    if (int.Parse(columns[0]) == updatedRecipe.Id)
-                    {
-                        columns[1] = updatedRecipe.Name;
-                        columns[2] = updatedRecipe.TankTemp.ToString(System.Globalization.CultureInfo.InvariantCulture);
-                        columns[3] = updatedRecipe.FountainTemp.ToString(System.Globalization.CultureInfo.InvariantCulture);
-                        columns[4] = updatedRecipe.Mixer.Value ? "1" : "0";
-                        columns[5] = updatedRecipe.Fountain.Value ? "1" : "0";
-                        columns[6] = updatedRecipe.MoldHeater.Value ? "1" : "0";
-                        columns[7] = updatedRecipe.Vibration.Value ? "1" : "0";
-                        columns[8] = updatedRecipe.VibHeater.Value ? "1" : "0";
-                        columns[9] = updatedRecipe.Pedal.Value ? "1" : "0";
-                        columns[10] = updatedRecipe.PedalOnTime.ToString();
-                        columns[11] = updatedRecipe.PedalOffTime.ToString();
-                        columns[12] = updatedRecipe.HeatingGoal.ToString(System.Globalization.CultureInfo.InvariantCulture);
-                        columns[13] = updatedRecipe.CoolingGoal.ToString(System.Globalization.CultureInfo.InvariantCulture);
-                        columns[14] = updatedRecipe.PouringGoal.ToString(System.Globalization.CultureInfo.InvariantCulture);
-
-                        lines[i] = string.Join(",", columns);
-                        recipeFound = true;
-                        break;
-                    }
-                }
-
-                if (recipeFound)
-                {
-                    File.WriteAllLines(filePath, lines);
-                    return true;
-                }
-                else
-                {
-                    return false;
-                }
-            }
-            else
-            {
+            if (!File.Exists(filePath))
                 return false;
+
+            string[] lines = File.ReadAllLines(filePath);
+            bool recipeFound = false;
+
+            for (int i = 1; i < lines.Length; i++)
+            {
+                string[] columns = lines[i].Split(',');
+
+                if (columns.Length < 15)
+                    continue;
+
+                if (int.TryParse(columns[0], out int id) && id == updatedRecipe.Id)
+                {
+                    columns[1] = updatedRecipe.Name ?? "";
+                    columns[2] = updatedRecipe.TankTemp.ToString(CultureInfo.InvariantCulture);
+                    columns[3] = updatedRecipe.FountainTemp.ToString(CultureInfo.InvariantCulture);
+                    columns[4] = (updatedRecipe.Mixer ?? false) ? "1" : "0";
+                    columns[5] = (updatedRecipe.Fountain ?? false) ? "1" : "0";
+                    columns[6] = (updatedRecipe.MoldHeater ?? false) ? "1" : "0";
+                    columns[7] = (updatedRecipe.Vibration ?? false) ? "1" : "0";
+                    columns[8] = (updatedRecipe.VibHeater ?? false) ? "1" : "0";
+                    columns[9] = (updatedRecipe.Pedal ?? false) ? "1" : "0";
+                    columns[10] = updatedRecipe.PedalOnTime.ToString();
+                    columns[11] = updatedRecipe.PedalOffTime.ToString();
+                    columns[12] = updatedRecipe.HeatingGoal.ToString(CultureInfo.InvariantCulture);
+                    columns[13] = updatedRecipe.CoolingGoal.ToString(CultureInfo.InvariantCulture);
+                    columns[14] = updatedRecipe.PouringGoal.ToString(CultureInfo.InvariantCulture);
+
+                    lines[i] = string.Join(",", columns);
+                    recipeFound = true;
+                    break;
+                }
             }
+
+            if (recipeFound)
+            {
+                File.WriteAllLines(filePath, lines);
+                return true;
+            }
+
+            return false;
         }
+
     }
 }
