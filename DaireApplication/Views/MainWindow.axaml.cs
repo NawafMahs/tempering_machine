@@ -1996,13 +1996,10 @@ public partial class MainWindow : Window
                                                     else if (heatingTimer == null)
                                                     {
                                                         // Temperature is acceptable OR user accepted warning - start heating timer
-                                                        heatingTimer = new Timer(HeatingTimer, null, 0, 1000);
+                                                        heatingTimer = new Timer(HeatingTimer, null, 1000, 1000);
                                                         heatingSeconds = _machine.HeatingDelay;
                                                         
-                                                        Dispatcher.UIThread.Post(() =>
-                                                        {
-                                                            footerMsg.Text = $"Heating goals met - Starting heating delay: {heatingSeconds} seconds";
-                                                        });
+                                                       
                                                     }
                                                 }
                                                 else if ((Heating != 1) && (cooling != 1 || cooling != 10) && (pouring != 1 || pouring != 10) && heatingTimer == null && coolingTimer == null && pouringTimer == null && startRecipe == 1)
@@ -2238,13 +2235,10 @@ public partial class MainWindow : Window
                                                             {
                                                                 if (setHeatingTimerOnce == 1)
                                                                 {
-                                                                    heatingTimer = new Timer(HeatingTimer, null, 0, 1000);
+                                                                    heatingTimer = new Timer(HeatingTimer, null, 1000, 1000);
                                                                     heatingSeconds = _machine.HeatingDelay;
                                                                     setHeatingTimerOnce = -1;
-                                                                    Dispatcher.UIThread.Post(() =>
-                                                                    {
-                                                                        footerMsg.Text = "Heating goal reached - starting heating delay";
-                                                                    });
+                                                                    
                                                                 }
                                                             }
                                                             else  if (sendComHeating == 1)
@@ -2416,7 +2410,15 @@ public partial class MainWindow : Window
                                                             {
                                                                 if (setCoolingTimerOnce == 1)
                                                                 {
-                                                                    coolingTimer = new Timer(CoolingTimer, null, 0, 1000);
+                                                                    if (coolingTimer == null)
+                                                                    {
+                                                                        coolingTimer = new Timer(CoolingTimer, null, 1000, 1000);
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        // Ensure the timer is running at the correct interval
+                                                                        coolingTimer.Change(1000, 1000);
+                                                                    }
                                                                     coolingSeconds = _machine.CoolingDelay;
                                                                     setCoolingTimerOnce = -1;
                                                                     
@@ -2554,7 +2556,15 @@ public partial class MainWindow : Window
                                                                         }
                                                                     }
                                                                     await WriteToSerialAsync("PouringPhase");
-                                                                    pouringTimer = new Timer(PouringTimer, null, 0, 1000);
+                                                                    if (pouringTimer == null)
+                                                                    {
+                                                                        pouringTimer = new Timer(PouringTimer, null, 1000, 1000);
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        // Ensure the timer is running at the correct interval
+                                                                        pouringTimer.Change(1000, 1000);
+                                                                    }
                                                                     pouringSeconds = _machine.PouringDelay;
                                                                     setPouringTimerOnce = -1;
                                                                     Dispatcher.UIThread.Post(() =>
@@ -3608,7 +3618,10 @@ public partial class MainWindow : Window
                     if (!pauseTimer)
                     {
                         // Continue heating delay countdown
-                        heatingSeconds--;
+                        if (heatingSeconds > 0)
+                        {
+                            heatingSeconds--;
+                        }
                         Heating = 1;
                         warningMessage = ""; // Clear any previous warnings
                     }
@@ -3659,7 +3672,12 @@ public partial class MainWindow : Window
                             
                             if (coolingTimer == null)
                             {
-                                coolingTimer = new Timer(CoolingTimer, null, 0, 1000);
+                                coolingTimer = new Timer(CoolingTimer, null, 1000, 1000);
+                            }
+                            else
+                            {
+                                // Ensure the timer is running at the correct interval
+                                coolingTimer.Change(1000, 1000);
                             }
                         }
                         else
@@ -3677,7 +3695,12 @@ public partial class MainWindow : Window
                             
                             if (coolingTimer == null)
                             {
-                                coolingTimer = new Timer(CoolingTimer, null, 0, 1000);
+                                coolingTimer = new Timer(CoolingTimer, null, 1000, 1000);
+                            }
+                            else
+                            {
+                                // Ensure the timer is running at the correct interval
+                                coolingTimer.Change(1000, 1000);
                             }
                         }
                     }
@@ -3697,6 +3720,7 @@ public partial class MainWindow : Window
     }
     /// <summary>
     /// Enhanced cooling timer with improved goal checking and conditional phase transitions
+    /// Timer runs every 1000ms (1 second) to count down seconds properly
     /// </summary>
     private void CoolingTimer(object state)
     {
@@ -3722,11 +3746,14 @@ public partial class MainWindow : Window
                             $"Cooling delay: {coolingSeconds} seconds");
                     }
 
-                    if (!pauseTimer && isCoolingDelayMode)
+                    if (!pauseTimer && isCoolingDelayMode && coolingSeconds > 0)
                     {
                         // Only count down during cooling DELAY, not during cooling PHASE
                         coolingSeconds--;
                         warningMessage = ""; // Clear any previous warnings
+                        
+                        // Update the display to show the current countdown
+                        settings.coolingDelayCounter.Text = coolingSeconds.ToString();
                     }
                     else if (!pauseTimer && !isCoolingDelayMode)
                     {
@@ -3755,7 +3782,15 @@ public partial class MainWindow : Window
                     {
                         // Cooling phase complete - transition to pouring phase
                         warningMessage = "";
-                        coolingTimer?.Change(Timeout.Infinite, Timeout.Infinite);
+                        
+                        // Safely stop the cooling timer
+                        if (coolingTimer != null)
+                        {
+                            coolingTimer.Change(Timeout.Infinite, Timeout.Infinite);
+                            coolingTimer.Dispose();
+                            coolingTimer = null;
+                        }
+                        
                         pauseTimer = false;
                         pauseTempTracking = false;
                         cooling = -1;
@@ -3775,7 +3810,12 @@ public partial class MainWindow : Window
                             // Start pouring timer
                             if (pouringTimer == null)
                             {
-                                pouringTimer = new Timer(PouringTimer, null, 0, 1000);
+                                pouringTimer = new Timer(PouringTimer, null, 1000, 1000);
+                            }
+                            else
+                            {
+                                // Ensure the timer is running at the correct interval
+                                pouringTimer.Change(1000, 1000);
                             }
                             
                             UpdateFooterMessage(RecipePhase.PouringPhase, 
@@ -3793,7 +3833,12 @@ public partial class MainWindow : Window
                             // Start pouring timer
                             if (pouringTimer == null)
                             {
-                                pouringTimer = new Timer(PouringTimer, null, 0, 1000);
+                                pouringTimer = new Timer(PouringTimer, null, 1000, 1000);
+                            }
+                            else
+                            {
+                                // Ensure the timer is running at the correct interval
+                                pouringTimer.Change(1000, 1000);
                             }
                             
                             UpdateFooterMessage(RecipePhase.PouringPhase, "Pouring phase");
@@ -3829,6 +3874,7 @@ public partial class MainWindow : Window
     }
     /// <summary>
     /// Enhanced pouring timer with improved goal checking and recipe completion logic
+    /// Timer runs every 1000ms (1 second) to count down seconds properly
     /// </summary>
     private void PouringTimer(object state)
     {
@@ -3856,11 +3902,15 @@ public partial class MainWindow : Window
                                 $"Pouring delay: {pouringSeconds} seconds");
                         }
                         
-                        if (!pauseTimer && isPouringDelayMode)
+                        if (!pauseTimer && isPouringDelayMode && pouringSeconds > 0)
                         {
                             // Only count down during pouring DELAY
                             pouringSeconds--;
                             warningMessage = ""; // Clear any previous warnings
+                            
+                            // Update the display to show the current countdown
+                            UpdateFooterMessage(RecipePhase.PouringPhase, 
+                                $"Pouring delay: {pouringSeconds} seconds");
                         }
                         else if (!pauseTimer && !isPouringDelayMode)
                         {
@@ -3890,11 +3940,18 @@ public partial class MainWindow : Window
                         {
                             // Pouring phase complete - recipe finished
                             warningMessage = "";
-                            pouringTimer?.Change(Timeout.Infinite, Timeout.Infinite);
+                            
+                            // Safely stop the pouring timer
+                            if (pouringTimer != null)
+                            {
+                                pouringTimer.Change(Timeout.Infinite, Timeout.Infinite);
+                                pouringTimer.Dispose();
+                                pouringTimer = null;
+                            }
+                            
                             pauseTimer = false;
                             pauseTempTracking = false;
                             pouring = -1;
-                            pouringTimer = null;
                             isPouringDelayMode = false; // Reset the flag
 
                             // Recipe completed successfully
@@ -4217,10 +4274,7 @@ public partial class MainWindow : Window
         
         if (goalMet && Heating == -1)
         {
-            Dispatcher.UIThread.Post(() =>
-            {
-                footerMsg.Text = $"Chocolate heating goal reached: {comFountainTemp:F1}°C (Target: {recipeHeatingGoal}°C)";
-            });
+           
         }
 
         return goalMet;
@@ -4241,7 +4295,7 @@ public partial class MainWindow : Window
             // Start heating timer
             if (heatingTimer == null)
             {
-                heatingTimer = new Timer(HeatingTimer, null, 0, 1000);
+                heatingTimer = new Timer(HeatingTimer, null, 1000, 1000);
             }
 
             Dispatcher.UIThread.Post(() =>
@@ -4301,7 +4355,12 @@ public partial class MainWindow : Window
             // Start cooling timer
             if (coolingTimer == null)
             {
-                coolingTimer = new Timer(CoolingTimer, null, 0, 1000);
+                coolingTimer = new Timer(CoolingTimer, null, 1000, 1000);
+            }
+            else
+            {
+                // Ensure the timer is running at the correct interval
+                coolingTimer.Change(1000, 1000);
             }
 
             Dispatcher.UIThread.Post(() =>
