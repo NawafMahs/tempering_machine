@@ -27,10 +27,14 @@ namespace AvaloniaApplication1.DataBase
 
         public RecipeTable()
         {
-          
+            Mixer = null;
+            Fountain = null;
+            MoldHeater = null;
+            Vibration = null;
+            VibHeater = null;
+            Pedal = null;
         }
 
-      
 
         public List<RecipeTable> ReadRecipes()
         {

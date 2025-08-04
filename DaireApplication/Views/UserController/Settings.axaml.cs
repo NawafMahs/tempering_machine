@@ -107,8 +107,6 @@ public partial class Settings : UserControl
     {
         if (sender is Button button)
         {
-            RecipeTable recipe = new RecipeTable();
-            recipe.Id = _recipeTable.Id;
             var StackPanel = button.Content as StackPanel;
             var Label = StackPanel.Children;
             var underLine = Label[1] as Avalonia.Controls.Shapes.Rectangle;
@@ -121,8 +119,6 @@ public partial class Settings : UserControl
                         _mainWindow.pedalOnTimer.Change(Timeout.Infinite, Timeout.Infinite);
                         _mainWindow.pedalOnTimer = null;
                         _mainWindow.pedalOnSeconds = 0;
-
-                       
                     }
                     if (_mainWindow.pedalOffTimer!=null)
                     {
@@ -131,11 +127,10 @@ public partial class Settings : UserControl
                         _mainWindow.pedalOffSeconds = 0;
                     }
                     _mainWindow.pedalMotor = 0;
-
                     targetLable.Text = "MANUAL";
                     underLine.Fill = Brush.Parse("#666666");
                     PedalAutoContainer.IsEnabled = false;
-                    recipe.Pedal = true;
+                    _recipeTable.Pedal = true;
                 }
                 else
                 {
@@ -147,10 +142,10 @@ public partial class Settings : UserControl
                     targetLable.Text = "AUTO";
                     underLine.Fill = Brush.Parse("#A4275D");
                     PedalAutoContainer.IsEnabled = true;
-                    recipe.Pedal = false;
+                    _recipeTable.Pedal = false;
 
                 }
-                _recipeTable.UpdateRecipe(recipe);
+                _recipeTable.UpdateRecipe(_recipeTable);
             }
         }
 
@@ -159,9 +154,6 @@ public partial class Settings : UserControl
     {
         if (sender is Button button)
         {
-            RecipeTable recipe = new RecipeTable();
-            recipe.Id = _recipeTable.Id;
-
             if (button.Classes[0].ToString()== "PedalOff")
             {
                 if (button.Content == "−")
@@ -177,8 +169,8 @@ public partial class Settings : UserControl
 
                     PedalOffTime.Text = (Int32.Parse(PedalOffTime.Text) + 1).ToString();
                 }
-                recipe.PedalOffTime = Int32.Parse(PedalOffTime.Text);
-                _recipeTable.UpdateRecipe(recipe);
+                _recipeTable.PedalOffTime = Int32.Parse(PedalOffTime.Text);
+                _recipeTable.UpdateRecipe(_recipeTable);
             }
             else
             {
@@ -200,8 +192,8 @@ public partial class Settings : UserControl
                         }
                     }
                 }
-                recipe.PedalOnTime = Int32.Parse(PedalOnTime.Text);
-                _recipeTable.UpdateRecipe(recipe);
+                _recipeTable.PedalOnTime = Int32.Parse(PedalOnTime.Text);
+                _recipeTable.UpdateRecipe(_recipeTable);
             }
                 _recipeTable = _recipeTable.ReadRecipesById(_recipeTable.Id.ToString());
 
@@ -219,7 +211,8 @@ public partial class Settings : UserControl
     private async void HideTempErrorPopUp(object? sender, RoutedEventArgs e)
     {
         _mainWindow.pauseTimer = false;
-        _mainWindow.pauseTempTracking = true;
+        _mainWindow.pauseTempTracking = false; // Allow process to continue after clicking "No"
+        _mainWindow.tempWarningAccepted = true; // User accepted the temperature warning
         tempErrorPopupOverlay.IsVisible = false;
     }
     private async void YesBtnClick(object? sender, RoutedEventArgs e)

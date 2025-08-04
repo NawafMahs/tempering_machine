@@ -163,6 +163,52 @@ public partial class MainWindow : Window
 
     public bool turnOnFountainMotor { get; set; }
     public bool stopRecipeFlag { get; set; }
+    public bool isCoolingDelayMode { get; set; } = false;
+    public bool isPouringDelayMode { get; set; } = false;
+    public bool tempWarningAccepted { get; set; } = false;
+    
+    // Recipe phase tracking for footer message management
+    private enum RecipePhase
+    {
+        None,
+        PreHeating,
+        HeatingDelay,
+        CoolingPhase,
+        CoolingDelay,
+        PouringPhase,
+        Completed
+    }
+    private RecipePhase currentRecipePhase = RecipePhase.None;
+    
+    /// <summary>
+    /// Safely update footer message based on current recipe phase
+    /// </summary>
+    private string lastFooterMessage = "";
+    private void UpdateFooterMessage(RecipePhase phase, string message)
+    {
+        // Don't update if recipe is completed (unless setting to completed)
+        if (currentRecipePhase == RecipePhase.Completed && phase != RecipePhase.Completed)
+        {
+            return;
+        }
+        
+        // Only update if message has actually changed
+        if (lastFooterMessage == message)
+        {
+            return;
+        }
+        
+        // Only update if we're in the correct phase or transitioning to it
+        if (currentRecipePhase == phase || phase != RecipePhase.None)
+        {
+            currentRecipePhase = phase;
+            lastFooterMessage = message;
+            Dispatcher.UIThread.Post(() =>
+            {
+                footerMsg.Text = message;
+            });
+        }
+    }
 
     public Timer stopMixerTimer;
     public int stopMixerSecondes { get; set; }
@@ -1538,7 +1584,6 @@ public partial class MainWindow : Window
                                                         {
                                                             footerMsg.Text = "Heating phase";
 
-
                                                         }
                                                         else if (cooling == 1)
                                                         {
@@ -1918,25 +1963,60 @@ public partial class MainWindow : Window
                                             {
                                                 isMixerOn = mixerMotor.BitNumbers.All(bit => (holdingRegister.motor & (1 << bit)) != 0);
                                             }
-                                            if (isFountOn && isMixerOn)  // both motores are on
+                                            if (isFountOn && isMixerOn)  // both motors are on
                                             {
+                                                // Check if both mixer and chocolate have reached heating goal
+                                                bool mixerGoalMet = comTankTemp >= recipeHeatingGoal;
+                                                bool chocolateGoalMet = comFountainTemp >= recipeHeatingGoal;
+                                                bool bothGoalsMet = mixerGoalMet && chocolateGoalMet;
 
-                                                if ((comFountainTemp * 10 >= (recipeHeatingGoal * 10)) && (cooling != 1 && pouring != 1))
+                                                if (bothGoalsMet && (cooling != 1 && pouring != 1))
                                                 {
-                                                    if (heatingTimer == null)
+                                                    // Both goals met - check temperature before starting heating timer
+                                                    bool tempTooHigh = comFountainTemp > (recipeHeatingGoal + screenData.warningLimit);
+                                                    
+                                                    if (tempTooHigh && !tempWarningAccepted && heatingTimer == null)
                                                     {
+                                                        // Show error window when temperature is too high before starting heating delay
+                                                        if (noChoiceChoosenTimer == null)
+                                                        {
+                                                            noChoiceChoosenSeconds = 0;
+                                                            noChoiceChoosenTimer = new Timer(NoChoiceChoosenTimer, null, 0, 1000);
+                                                        }
+                                                        
+                                                        Dispatcher.UIThread.Post(() =>
+                                                        {
+                                                            if (ContentArea.Content is Settings settings)
+                                                            {
+                                                                settings.tempErrorPopupOverlay.IsVisible = true;
+                                                            }
+                                                            // Don't change footer message - keep showing pre-heating status
+                                                        });
+                                                    }
+                                                    else if (heatingTimer == null)
+                                                    {
+                                                        // Temperature is acceptable OR user accepted warning - start heating timer
                                                         heatingTimer = new Timer(HeatingTimer, null, 0, 1000);
                                                         heatingSeconds = _machine.HeatingDelay;
+                                                        
+                                                        Dispatcher.UIThread.Post(() =>
+                                                        {
+                                                            footerMsg.Text = $"Heating goals met - Starting heating delay: {heatingSeconds} seconds";
+                                                        });
                                                     }
                                                 }
-                                                else if ((Heating != 1) && (cooling != 1 || cooling != 10) && (pouring != 1 || pouring != 10))
+                                                else if ((Heating != 1) && (cooling != 1 || cooling != 10) && (pouring != 1 || pouring != 10) && heatingTimer == null && coolingTimer == null && pouringTimer == null && startRecipe == 1)
                                                 {
+                                                    // Goals not met yet - continue heating (only if recipe is still running)
                                                     sendComTankTemp = 1;
                                                     Heating = 1;
                                                     sendComHeating = 1;
                                                     setHeatingTimerOnce = 1;
-                                                }
 
+                                                    // Only update footer if we're in pre-heating phase
+                                                    UpdateFooterMessage(RecipePhase.PreHeating, 
+                                                        $"Pre-heating");
+                                                }
                                             }
                                             //if (comPumpTemp>=_machine.PumbMaxHeat)
                                             //{
@@ -2153,17 +2233,21 @@ public partial class MainWindow : Window
                                                     {
                                                         if (ContentArea.Content is Settings result)
                                                         {
-                                                            if (comFountainTemp * 10 <= (result._recipeTable?.HeatingGoal * 10) + screenData.warningLimit &&
-                                                            comFountainTemp * 10 >= (result._recipeTable?.HeatingGoal * 10) - screenData.warningLimit)
+                                                            // Only start heating delay timer when temperature reaches or exceeds the heating goal
+                                                            if (comFountainTemp * 10 >= (result._recipeTable?.HeatingGoal * 10) - (screenData.warningLimit * 10))
                                                             {
                                                                 if (setHeatingTimerOnce == 1)
                                                                 {
                                                                     heatingTimer = new Timer(HeatingTimer, null, 0, 1000);
                                                                     heatingSeconds = _machine.HeatingDelay;
                                                                     setHeatingTimerOnce = -1;
+                                                                    Dispatcher.UIThread.Post(() =>
+                                                                    {
+                                                                        footerMsg.Text = "Heating goal reached - starting heating delay";
+                                                                    });
                                                                 }
                                                             }
-                                                            else if (sendComHeating == 1)
+                                                            else  if (sendComHeating == 1)
                                                             {
                                                                 Dispatcher.UIThread.Post(() =>
                                                                 {
@@ -2310,14 +2394,32 @@ public partial class MainWindow : Window
 
                                                         if (ContentArea.Content is Settings result)
                                                         {
-                                                            if (comFountainTemp * 10 <= (result._recipeTable?.CoolingGoal * 10) + screenData.warningLimit &&
-                                                            comFountainTemp * 10 > (result._recipeTable?.CoolingGoal * 10) - screenData.warningLimit)
+                                                            // Check if current temperature is already at pouring goal - skip cooling phase
+                                                            if (Math.Abs((double)(comFountainTemp * 10) - (double)(result._recipeTable?.PouringGoal * 10 ?? 0)) <= (screenData.warningLimit * 10))
+                                                            {
+                                                                if (setCoolingTimerOnce == 1)
+                                                                {
+                                                                    // Skip cooling phase, go directly to pouring
+                                                                    cooling = -1;
+                                                                    pouring = 1;
+                                                                    sendComPouring = 1;
+                                                                    setPouringTimerOnce = 1;
+                                                                    setCoolingTimerOnce = -1;
+                                                                    Dispatcher.UIThread.Post(() =>
+                                                                    {
+                                                                        footerMsg.Text = "Already at pouring temperature - starting pouring phase";
+                                                                    });
+                                                                }
+                                                            }
+                                                            // Only start cooling delay timer when temperature reaches or goes below the cooling goal
+                                                            else if (comFountainTemp * 10 <= (result._recipeTable?.CoolingGoal * 10) + (screenData.warningLimit * 10))
                                                             {
                                                                 if (setCoolingTimerOnce == 1)
                                                                 {
                                                                     coolingTimer = new Timer(CoolingTimer, null, 0, 1000);
                                                                     coolingSeconds = _machine.CoolingDelay;
                                                                     setCoolingTimerOnce = -1;
+                                                                    
                                                                 }
                                                             }
                                                         }
@@ -2401,8 +2503,8 @@ public partial class MainWindow : Window
                                                     {
                                                         if (ContentArea.Content is Settings result)
                                                         {
-                                                            if (comFountainTemp * 10 < (result._recipeTable?.PouringGoal * 10) + screenData.warningLimit &&
-                                                            comFountainTemp * 10 > (result._recipeTable?.PouringGoal * 10) - screenData.warningLimit)
+                                                            // Only start pouring delay timer when temperature reaches the pouring goal (within tolerance)
+                                                            if (Math.Abs((double)(comFountainTemp * 10) - (double)(result._recipeTable?.PouringGoal * 10 ?? 0)) <= (screenData.warningLimit * 10))
                                                             {
                                                                 if (setPouringTimerOnce == 1)
                                                                 {
@@ -2455,6 +2557,10 @@ public partial class MainWindow : Window
                                                                     pouringTimer = new Timer(PouringTimer, null, 0, 1000);
                                                                     pouringSeconds = _machine.PouringDelay;
                                                                     setPouringTimerOnce = -1;
+                                                                    Dispatcher.UIThread.Post(() =>
+                                                                    {
+                                                                        footerMsg.Text = "Pouring goal reached - starting pouring delay";
+                                                                    });
                                                                 }
                                                             }
                                                         }
@@ -3488,6 +3594,9 @@ public partial class MainWindow : Window
 
 
     }
+    /// <summary>
+    /// Enhanced heating timer with improved goal checking and phase transition logic
+    /// </summary>
     private void HeatingTimer(object state)
     {
         Dispatcher.UIThread.Post(() =>
@@ -3496,66 +3605,99 @@ public partial class MainWindow : Window
             {
                 if (fountainPauseTimer == null)
                 {
-                    if ((comFountainTemp * 10 <= (recipeHeatingGoal * 10) - (screenData.errorLimit * 10) || comFountainTemp * 10 >= (recipeHeatingGoal * 10) + (screenData.errorLimit * 10)) && !pauseTempTracking)
+                    if (!pauseTimer)
                     {
-                        // show error window 
-                        if (noChoiceChoosenTimer == null)
-                        {
-                            noChoiceChoosenSeconds = 0;
-                            noChoiceChoosenTimer = new Timer(NoChoiceChoosenTimer, null, 0, 1000);
-                        }
-                        settings.tempErrorPopupOverlay.IsVisible = true;
-                    }
-                    else if (!pauseTimer)
-                    {
-                        // emty error and warning temp is fine
-                        //warningMessage = "";
-                        //continue counting
+                        // Continue heating delay countdown
                         heatingSeconds--;
                         Heating = 1;
-
+                        warningMessage = ""; // Clear any previous warnings
                     }
-                    //warning
 
-                    if (comFountainTemp * 10 <= (recipeHeatingGoal * 10) - (screenData.warningLimit * 10) || comFountainTemp * 10 >= (recipeHeatingGoal * 10) + (screenData.warningLimit * 10))
-                    {
-                        // show waring and delet error if located
-                        if (warningMessage != "Can Not Locate Temperature Correctly")
-                        {
-                            warningMessage = "Can Not Locate Temperature Correctly";
-                        }
-                    }
-                    else
-                    {
+                    // Clear warning message during heating phase
                         warningMessage = "";
-                    }
 
-
+                    // Check if heating phase is complete
                     if (heatingSeconds <= 0)
                     {
-                        // Stop the timer after 15 seconds
+                        // Heating phase complete - stop heating timer first
                         warningMessage = "";
-                        heatingTimer.Change(Timeout.Infinite, Timeout.Infinite);
+                        heatingTimer?.Change(Timeout.Infinite, Timeout.Infinite);
+                        heatingTimer?.Dispose();
+                        heatingTimer = null;
                         pauseTimer = false;
                         pauseTempTracking = false;
-                        startRecipe = 1;
                         Heating = -1;
+                        
+                        // Check if chocolate temperature equals cooling goal (within tolerance)
+                        // Using a small tolerance (0.5°C) for floating point comparison
+                        bool chocolateAtCoolingTemp = Math.Abs(comFountainTemp - recipeCoolingGoal) <= 0.5;
+                        
+                        if (chocolateAtCoolingTemp)
+                        {
+                            // Chocolate is already at cooling temperature - show cooling delay
+                            Dispatcher.UIThread.Post(() =>
+                            {
+                                if (ContentArea.Content is Settings settings)
+                                {
+                                    // Hide cooling delay display
+                                    settings.coolingDelayTxt.IsVisible = false;
+                                    settings.coolingDelayCounter.IsVisible = false;
+                                    settings.coolingDelayCounter.Text = _machine.CoolingDelay.ToString();
+                                    UpdateFooterMessage(RecipePhase.CoolingDelay, 
+                                        $"Cooling delay: {_machine.CoolingDelay} seconds");
+                                }
+                            });
+                            
+                            // Start cooling timer for delay countdown
                         cooling = 1;
                         sendComCooling = 1;
                         setCoolingTimerOnce = 1;
-                        heatingTimer = null;
+                            coolingSeconds = _machine.CoolingDelay;
+                            
+                            // Set flag to indicate we're in cooling delay mode
+                            isCoolingDelayMode = true;
+                            
+                            if (coolingTimer == null)
+                            {
+                                coolingTimer = new Timer(CoolingTimer, null, 0, 1000);
+                            }
+                        }
+                        else
+                        {
+                            // Chocolate needs to cool down - start cooling phase
+                            UpdateFooterMessage(RecipePhase.CoolingPhase, "Cooling phase");
+                            
+                            cooling = 1;
+                            sendComCooling = 1;
+                            setCoolingTimerOnce = 1;
+                            coolingSeconds = 0; // No countdown during cooling phase
+                            
+                            // Set flag to indicate we're in cooling phase mode (not delay mode)
+                            isCoolingDelayMode = false;
+                            
+                            if (coolingTimer == null)
+                            {
+                                coolingTimer = new Timer(CoolingTimer, null, 0, 1000);
+                            }
+                        }
                     }
-                    if (heatingSeconds <= _machine.HeatingDelay && !pauseTimer)
+                    else if (heatingSeconds <= _machine.HeatingDelay && !pauseTimer)
                     {
-                        footerMsg.Text = "Heating delay: " + heatingSeconds.ToString();
-
+                        // Show heating delay countdown
+                        UpdateFooterMessage(RecipePhase.HeatingDelay, $"Heating delay: {heatingSeconds} seconds");
+                    }
+                    else if (heatingSeconds > _machine.HeatingDelay)
+                    {
+                        // Show heating phase status with current temperature
+                        footerMsg.Text = $"Heating phase";
                     }
                 }
             }
-
         });
-
     }
+    /// <summary>
+    /// Enhanced cooling timer with improved goal checking and conditional phase transitions
+    /// </summary>
     private void CoolingTimer(object state)
     {
         Dispatcher.UIThread.Post(() =>
@@ -3564,67 +3706,132 @@ public partial class MainWindow : Window
             {
                 if (fountainPauseTimer == null)
                 {
-                    if ((comFountainTemp * 10 <= (recipeCoolingGoal * 10) - (screenData.errorLimit * 10) || comFountainTemp * 10 >= (recipeCoolingGoal * 10) + (screenData.errorLimit * 10)) && !pauseTempTracking)
+                    // Check if we're in cooling phase and chocolate has reached cooling goal
+                    // Using same tolerance as heating phase for consistency
+                    if (!isCoolingDelayMode && Math.Abs(comFountainTemp - recipeCoolingGoal) <= 0.5)
                     {
-                        // show error window 
-                        if (noChoiceChoosenTimer == null)
-                        {
-                            noChoiceChoosenSeconds = 0;
-                            noChoiceChoosenTimer = new Timer(NoChoiceChoosenTimer, null, 0, 1000);
-                        }
-                        settings.tempErrorPopupOverlay.IsVisible = true;
+                        // Chocolate reached cooling goal during cooling phase - switch to cooling delay
+                        isCoolingDelayMode = true;
+                        coolingSeconds = _machine.CoolingDelay; // Reset timer for cooling delay
+                        
+                        // Hide cooling delay display
+                        settings.coolingDelayTxt.IsVisible = false;
+                        settings.coolingDelayCounter.IsVisible = false;
+                        settings.coolingDelayCounter.Text = coolingSeconds.ToString();
+                        UpdateFooterMessage(RecipePhase.CoolingDelay, 
+                            $"Cooling delay: {coolingSeconds} seconds");
                     }
-                    else if (!pauseTimer)
+
+                    if (!pauseTimer && isCoolingDelayMode)
                     {
-                        // emty error and warning temp is fine
-                        //warningMessage = "";
-                        //continue counting
+                        // Only count down during cooling DELAY, not during cooling PHASE
                         coolingSeconds--;
+                        warningMessage = ""; // Clear any previous warnings
                     }
-                    //warning
-                    if (comFountainTemp * 10 <= (recipeCoolingGoal * 10) - (screenData.warningLimit * 10) || comFountainTemp * 10 >= (recipeCoolingGoal * 10) + (screenData.warningLimit * 10))
+                    else if (!pauseTimer && !isCoolingDelayMode)
                     {
-                        // show waring and delet error if located
-                        if (warningMessage != "Can Not Locate Temperature Correctly")
+                        // During cooling PHASE, just monitor temperature, don't count down
+                        warningMessage = ""; // Clear any previous warnings
+                    }
+
+                    // Check for warning conditions - only warn if temperature is too high
+                    bool tempTooHighForWarning = comFountainTemp > (recipeCoolingGoal + screenData.warningLimit);
+
+                    if (tempTooHighForWarning)
+                    {
+                        // Show warning when temperature is approaching the upper limit
+                        if (warningMessage != "Cooling temperature approaching maximum")
                         {
-                            warningMessage = "Can Not Locate Temperature Correctly";
+                            warningMessage = "Cooling temperature approaching maximum";
                         }
                     }
                     else
                     {
                         warningMessage = "";
                     }
-                    if (coolingSeconds <= 0)
+
+                    // Check if cooling phase is complete (only when in delay mode)
+                    if (isCoolingDelayMode && coolingSeconds <= 0)
                     {
-                        // Stop the timer after 15 seconds
+                        // Cooling phase complete - transition to pouring phase
                         warningMessage = "";
-                        coolingTimer.Change(Timeout.Infinite, Timeout.Infinite);
+                        coolingTimer?.Change(Timeout.Infinite, Timeout.Infinite);
                         pauseTimer = false;
                         pauseTempTracking = false;
+                        cooling = -1;
+                        
+                        // Check if chocolate temperature equals pouring goal
+                        bool chocolateAtPouringTemp = Math.Abs(comFountainTemp - recipePouringGoal) <= 0.5;
+                        
+                        if (chocolateAtPouringTemp)
+                        {
+                            // Chocolate is already at pouring temperature - show pouring delay
                         pouring = 1;
                         sendComPouring = 1;
                         setPouringTimerOnce = 1;
-                        cooling = -1;
+                            pouringSeconds = _machine.PouringDelay;
+                            isPouringDelayMode = true;
+                            
+                            // Start pouring timer
+                            if (pouringTimer == null)
+                            {
+                                pouringTimer = new Timer(PouringTimer, null, 0, 1000);
+                            }
+                            
+                            UpdateFooterMessage(RecipePhase.PouringPhase, 
+                                $"Pouring delay: {pouringSeconds} seconds");
+                        }
+                        else
+                        {
+                            // Chocolate needs to reach pouring temperature - start pouring phase
+                            pouring = 1;
+                            sendComPouring = 1;
+                            setPouringTimerOnce = 1;
+                            pouringSeconds = 0; // No countdown during pouring phase
+                            isPouringDelayMode = false;
+                            
+                            // Start pouring timer
+                            if (pouringTimer == null)
+                            {
+                                pouringTimer = new Timer(PouringTimer, null, 0, 1000);
+                            }
+                            
+                            UpdateFooterMessage(RecipePhase.PouringPhase, "Pouring phase");
+                        }
+                        
                         coolingTimer = null;
+                        
+                        // Hide cooling delay labels when cooling phase completes
+                        settings.coolingDelayTxt.IsVisible = false;
+                        settings.coolingDelayCounter.IsVisible = false;
+                        isCoolingDelayMode = false; // Reset the flag
                     }
-                    if (coolingSeconds <= _machine.CoolingDelay && !pauseTimer)
+                    else if (isCoolingDelayMode && !pauseTimer)
                     {
-                        footerMsg.Text = "Cooling delay: " + coolingSeconds.ToString();
-
+                        // Show cooling delay countdown when chocolate is already at cooling temperature
+                        // Hide cooling delay display
+                        settings.coolingDelayTxt.IsVisible = false;
+                        settings.coolingDelayCounter.IsVisible = false;
+                        settings.coolingDelayCounter.Text = coolingSeconds.ToString();
+                        UpdateFooterMessage(RecipePhase.CoolingDelay, 
+                            $"Cooling delay: {coolingSeconds} seconds");
                     }
-
+                    else if (!isCoolingDelayMode && !pauseTimer)
+                    {
+                        // Show cooling phase status when chocolate needs to cool down
+                        settings.coolingDelayTxt.IsVisible = false;
+                        settings.coolingDelayCounter.IsVisible = false;
+                        UpdateFooterMessage(RecipePhase.CoolingPhase, "Cooling phase");
+                    }
                 }
-
-
             }
-
         });
-
     }
+    /// <summary>
+    /// Enhanced pouring timer with improved goal checking and recipe completion logic
+    /// </summary>
     private void PouringTimer(object state)
     {
-
-
         Dispatcher.UIThread.Post(() =>
         {
             try
@@ -3633,73 +3840,93 @@ public partial class MainWindow : Window
                 {
                     if (fountainPauseTimer == null)
                     {
-                        if ((comFountainTemp * 10 <= (recipePouringGoal * 10) - (screenData.errorLimit * 10) || comFountainTemp * 10 >= (recipePouringGoal * 10) + (screenData.errorLimit * 10)) && !pauseTempTracking)
+                        // For pouring phase: Check if temperature is within acceptable range around the goal
+                        // Both too high and too low are problematic for pouring
+                        bool tempInRange = (comFountainTemp >= (recipePouringGoal - screenData.errorLimit)) && 
+                                          (comFountainTemp <= (recipePouringGoal + screenData.errorLimit));
+
+                        // Check if we're in pouring phase and chocolate has reached pouring goal
+                        if (!isPouringDelayMode && Math.Abs(comFountainTemp - recipePouringGoal) <= 0.5)
                         {
-                            // show error window 
-                            if (noChoiceChoosenTimer == null)
-                            {
-                                noChoiceChoosenSeconds = 0;
-                                noChoiceChoosenTimer = new Timer(NoChoiceChoosenTimer, null, 0, 1000);
-                            }
-                            settings.tempErrorPopupOverlay.IsVisible = true;
+                            // Chocolate reached pouring goal during pouring phase - switch to pouring delay
+                            isPouringDelayMode = true;
+                            pouringSeconds = _machine.PouringDelay; // Reset timer for pouring delay
+                            
+                            UpdateFooterMessage(RecipePhase.PouringPhase, 
+                                $"Pouring delay: {pouringSeconds} seconds");
                         }
-                        else if (!pauseTimer)
+                        
+                        if (!pauseTimer && isPouringDelayMode)
                         {
-                            // emty error and warning temp is fine
-                            //warningMessage = "";
-                            //continue counting
+                            // Only count down during pouring DELAY
                             pouringSeconds--;
+                            warningMessage = ""; // Clear any previous warnings
                         }
-                        //warning
-                        if (comFountainTemp * 10 <= (recipePouringGoal * 10) - (screenData.warningLimit * 10) || comFountainTemp * 10 >= (recipePouringGoal * 10) + (screenData.warningLimit * 10))
+                        else if (!pauseTimer && !isPouringDelayMode)
                         {
-                            // show waring and delet error if located
-                            if (warningMessage != "Can Not Locate Temperature Correctly")
+                            // During pouring PHASE, just monitor temperature
+                            warningMessage = ""; // Clear any previous warnings
+                        }
+
+                        // Check for warning conditions - warn if approaching limits
+                        bool tempInWarningRange = (comFountainTemp >= (recipePouringGoal - screenData.warningLimit)) && 
+                                                 (comFountainTemp <= (recipePouringGoal + screenData.warningLimit));
+
+                        if (!tempInWarningRange)
+                        {
+                            // Show warning when temperature is approaching limits
+                            if (warningMessage != "Pouring temperature approaching limits")
                             {
-                                warningMessage = "Can Not Locate Temperature Correctly";
+                                warningMessage = "Pouring temperature approaching limits";
                             }
                         }
                         else
                         {
                             warningMessage = "";
                         }
-                        if (pouringSeconds <= 0)
-                        {
-                            // Stop the timer after 15 seconds
-                            if (pouringTimer != null)
-                            {
-                                pouringTimer.Change(Timeout.Infinite, Timeout.Infinite);
-                                pouringTimer = null;
 
-                            }
+                        // Check if pouring phase is complete (only when in delay mode)
+                        if (isPouringDelayMode && pouringSeconds <= 0)
+                        {
+                            // Pouring phase complete - recipe finished
+                            warningMessage = "";
+                            pouringTimer?.Change(Timeout.Infinite, Timeout.Infinite);
                             pauseTimer = false;
                             pauseTempTracking = false;
-                            //pouring = -1;
-                            //PumbOn = 1;
+                            pouring = -1;
+                            pouringTimer = null;
+                            isPouringDelayMode = false; // Reset the flag
+
+                            // Recipe completed successfully
                             Dispatcher.UIThread.Post(() =>
                             {
                                 if (ContentArea.Content is Settings result)
                                 {
-                                    //if (result._recipeTable.Pedal.Value)
-                                    //{
-                                    //    pedalMotor = 0;
-                                    //}
-                                    //else
-                                    //{
-                                    //    pedalMotor = 1;
-                                    //    pedalState = 0;
-                                    //    setPedalTimerOnce = 1;
-                                    //}
-                                    footerMsg.Text = "Ready for pouring";
+                                    // Handle pedal control based on recipe settings
+                                    if (result._recipeTable.Pedal.Value)
+                                    {
+                                        pedalMotor = 0; // Manual mode
+                                    }
+                                    else
+                                    {
+                                        pedalMotor = 1; // Auto mode
+                                        pedalState = 0;
+                                        setPedalTimerOnce = 1;
+                                    }
+                                    UpdateFooterMessage(RecipePhase.Completed, "Ready for pouring");
+                                    startRecipe = 0; // Mark recipe as completed
                                 }
-
                             });
-
                         }
-                        if (pouringSeconds <= _machine.PouringDelay && !pauseTimer)
+                        else if (isPouringDelayMode && !pauseTimer)
                         {
-                            footerMsg.Text = "Pouring delay: " + pouringSeconds.ToString();
-
+                            // Show pouring delay countdown
+                            UpdateFooterMessage(RecipePhase.PouringPhase, $"Pouring delay: {pouringSeconds} seconds");
+                        }
+                        else if (!isPouringDelayMode && !pauseTimer)
+                        {
+                            // Show pouring phase status
+                            UpdateFooterMessage(RecipePhase.PouringPhase, "Pouring phase");
                         }
 
                     }
@@ -3803,20 +4030,33 @@ public partial class MainWindow : Window
         {
             if (startRecipe == 0)
             {
+                // Initialize and validate recipe parameters
+                if (!await InitializeAndValidateRecipe())
+                {
+                    return; // Exit if validation fails
+                }
+
                 startRecipe = 1;
                 stopRecipeFlag = false;
+                tempWarningAccepted = false; // Reset temperature warning acceptance for new recipe
+                currentRecipePhase = RecipePhase.PreHeating; // Start with pre-heating phase
 
                 if (ContentArea.Content is Settings result)
                 {
+                    // Retrieve recipe goals from settings
                     recipeHeatingGoal = result._recipeTable.HeatingGoal;
                     recipeCoolingGoal = result._recipeTable.CoolingGoal;
                     recipePouringGoal = result._recipeTable.PouringGoal;
+
+                    // Check if pre-heating is required
                     if (comPumpTemp * 10 < _machine.PumbMaxHeat * 10 || comTankTemp * 10 < _machine.TankMaxHeat * 10)
                     {
                         startPreHeating = 1;
                         writingMaxTemp = 1;
-                        // Assuming you have a Button named myButton
+                        footerMsg.Text = "Pre-heating in progress...";
                     }
+
+                    // Ensure motors are running if needed
                     if (!isMixerMotorOn)
                     {
                         result.mixerBtn.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
@@ -3826,6 +4066,10 @@ public partial class MainWindow : Window
                         result.fountainBtn.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                     }
 
+                    // Start goal monitoring and phase transitions
+                    await StartRecipePhaseMonitoring();
+
+                    // Update UI to indicate recipe is running
                     Dispatcher.UIThread.Post(() =>
                     {
                         result.mixerBtn.IsEnabled = false;
@@ -3836,11 +4080,243 @@ public partial class MainWindow : Window
                         button.Content = "STOP RECIPE";
                     });
                 }
-
-
-
             }
             else if (startRecipe == 1)
+            {
+                // Stop recipe execution
+                await StopRecipeExecution(button);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Initialize and validate recipe parameters before starting
+    /// </summary>
+    private async Task<bool> InitializeAndValidateRecipe()
+    {
+        try
+        {
+            if (ContentArea.Content is Settings result)
+            {
+                // Validate recipe data exists
+                if (result._recipeTable == null)
+                {
+                    footerMsg.Text = "Error: No recipe selected";
+                    return false;
+                }
+
+                // Validate temperature goals are reasonable
+                if (result._recipeTable.HeatingGoal <= 0 || result._recipeTable.CoolingGoal <= 0 || result._recipeTable.PouringGoal <= 0)
+                {
+                    footerMsg.Text = "Error: Invalid temperature goals in recipe";
+                    return false;
+                }
+
+                // Validate cooling goal is less than heating goal
+                if (result._recipeTable.CoolingGoal >= result._recipeTable.HeatingGoal)
+                {
+                    footerMsg.Text = "Error: Cooling goal must be less than heating goal";
+                    return false;
+                }
+
+                footerMsg.Text = "Ready";
+                return true;
+            }
+
+            footerMsg.Text = "Error: Settings not available";
+            return false;
+        }
+        catch (Exception ex)
+        {
+            footerMsg.Text = $"Error initializing recipe: {ex.Message}";
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Start monitoring recipe phases and handle goal checking
+    /// </summary>
+    private async Task StartRecipePhaseMonitoring()
+    {
+        try
+        {
+            // Start continuous monitoring of temperature goals
+            await Task.Run(async () =>
+            {
+                while (startRecipe == 1 && !stopRecipeFlag)
+                {
+                    await CheckAndHandlePhaseTransitions();
+                    await Task.Delay(1000); // Check every second
+                }
+            });
+        }
+        catch (Exception ex)
+        {
+            // Log error silently - don't show in UI since recipe is working
+            // Console.WriteLine($"Phase monitoring error: {ex.Message}");
+        }
+    }
+
+    /// <summary>
+    /// Check current temperatures and handle phase transitions based on goals
+    /// </summary>
+    private async Task CheckAndHandlePhaseTransitions()
+    {
+        try
+        {
+            if (ContentArea.Content is Settings settings)
+            {
+                // Check if heating goals are met for both mixer and chocolate
+                bool mixerHeatingGoalMet = await CheckMixerHeatingGoal();
+                bool chocolateHeatingGoalMet = await CheckChocolateHeatingGoal();
+
+                // If both heating goals are met, start timers
+                if (mixerHeatingGoalMet && chocolateHeatingGoalMet)
+                {
+                    await StartHeatingPhaseTimers();
+                }
+
+                // Check chocolate temperature for cooling phase transition
+                await HandleCoolingPhaseTransition(settings);
+            }
+        }
+        catch (Exception ex)
+        {
+            footerMsg.Text = $"Error in phase transition: {ex.Message}";
+        }
+    }
+
+    /// <summary>
+    /// Check if mixer heating goal is reached
+    /// </summary>
+    private async Task<bool> CheckMixerHeatingGoal()
+    {
+        // Check if tank temperature (mixer) has reached heating goal
+        // For heating: temperature should be at or above the goal
+        bool goalMet = comTankTemp >= recipeHeatingGoal;
+        
+        if (goalMet && Heating == -1)
+        {
+            Dispatcher.UIThread.Post(() =>
+            {
+                footerMsg.Text = $"Mixer heating goal reached: {comTankTemp:F1}°C (Target: {recipeHeatingGoal}°C)";
+            });
+        }
+
+        return goalMet;
+    }
+
+    /// <summary>
+    /// Check if chocolate heating goal is reached
+    /// </summary>
+    private async Task<bool> CheckChocolateHeatingGoal()
+    {
+        // Check if fountain temperature (chocolate) has reached heating goal
+        // For heating: temperature should be at or above the goal
+        bool goalMet = comFountainTemp >= recipeHeatingGoal;
+        
+        if (goalMet && Heating == -1)
+        {
+            Dispatcher.UIThread.Post(() =>
+            {
+                footerMsg.Text = $"Chocolate heating goal reached: {comFountainTemp:F1}°C (Target: {recipeHeatingGoal}°C)";
+            });
+        }
+
+        return goalMet;
+    }
+
+    /// <summary>
+    /// Start heating phase timers when goals are met
+    /// </summary>
+    private async Task StartHeatingPhaseTimers()
+    {
+        if (Heating == -1 && setHeatingTimerOnce == -1)
+        {
+            Heating = 1;
+            sendComHeating = 1;
+            setHeatingTimerOnce = 1;
+            heatingSeconds = _machine.HeatingDelay;
+
+            // Start heating timer
+            if (heatingTimer == null)
+            {
+                heatingTimer = new Timer(HeatingTimer, null, 0, 1000);
+            }
+
+            Dispatcher.UIThread.Post(() =>
+            {
+                footerMsg.Text = "Heating phase started - timers initiated";
+            });
+        }
+    }
+
+    /// <summary>
+    /// Handle cooling phase transition based on chocolate temperature
+    /// </summary>
+    private async Task HandleCoolingPhaseTransition(Settings settings)
+    {
+        // Check if chocolate temperature has reached cooling threshold
+        // For cooling: temperature should be at or below the cooling goal
+        bool chocolateAtCoolingTemp = comFountainTemp <= recipeCoolingGoal;
+
+        if (chocolateAtCoolingTemp && cooling == -1 && Heating == -1)
+        {
+            // Chocolate temperature equals or is below cooling threshold - show cooling delay
+            await ShowCoolingDelay(settings);
+        }
+        else if (!chocolateAtCoolingTemp && cooling == -1 && Heating == -1)
+        {
+            // Chocolate temperature not at cooling threshold - initiate cooling phase
+            await InitiateCoolingPhase(settings);
+        }
+    }
+
+    /// <summary>
+    /// Show cooling delay when chocolate temperature equals cooling goal
+    /// </summary>
+    private async Task ShowCoolingDelay(Settings settings)
+    {
+        Dispatcher.UIThread.Post(() =>
+        {
+            settings.coolingDelayTxt.IsVisible = true;
+            settings.coolingDelayCounter.IsVisible = true;
+            settings.coolingDelayCounter.Text = "0";
+            footerMsg.Text = $"Cooling delay: Chocolate at target temperature ({comFountainTemp:F1}°C)";
+        });
+    }
+
+    /// <summary>
+    /// Initiate cooling phase when chocolate temperature is not at cooling goal
+    /// </summary>
+    private async Task InitiateCoolingPhase(Settings settings)
+    {
+        if (setCoolingTimerOnce == -1)
+        {
+            cooling = 1;
+            sendComCooling = 1;
+            setCoolingTimerOnce = 1;
+            coolingSeconds = _machine.CoolingDelay;
+
+            // Start cooling timer
+            if (coolingTimer == null)
+            {
+                coolingTimer = new Timer(CoolingTimer, null, 0, 1000);
+            }
+
+            Dispatcher.UIThread.Post(() =>
+            {
+                settings.coolingDelayTxt.IsVisible = false;
+                settings.coolingDelayCounter.IsVisible = false;
+                footerMsg.Text = $"Cooling phase initiated - Target: {recipeCoolingGoal}°C, Current: {comFountainTemp:F1}°C";
+            });
+        }
+    }
+
+    /// <summary>
+    /// Stop recipe execution and clean up resources
+    /// </summary>
+    private async Task StopRecipeExecution(Button button)
             {
                 startRecipe = 0;
                 stopRecipeFlag = true;
@@ -3849,27 +4325,59 @@ public partial class MainWindow : Window
                 pouring = -1;
                 PumbOn = -1;
                 pedalMotor = -1;
+        isCoolingDelayMode = false; // Reset the cooling delay mode flag
+        isPouringDelayMode = false; // Reset the pouring delay mode flag
+        tempWarningAccepted = false; // Reset temperature warning acceptance
+        currentRecipePhase = RecipePhase.None; // Reset recipe phase
+        lastFooterMessage = ""; // Reset last footer message
 
+        // Stop all timers
+        await StopAllRecipeTimers();
+
+        // Reset UI elements
+        await ResetRecipeUI(button);
+
+        // Reset temperature settings
+        holdingRegister.setTemp1 = -10000;
+        holdingRegister.setTemp2 = -10000;
+        holdingRegister.setTemp3 = -10000;
+        holdingRegister.setTemp4 = -10000;
+        holdingRegister.motor = 0;
+
+        await WriteToSerialAsync("RecipeStop");
+        footerMsg.Text = "Recipe Stopped";
+    }
+
+    /// <summary>
+    /// Stop all recipe-related timers
+    /// </summary>
+    private async Task StopAllRecipeTimers()
+    {
+        // Stop heating timer
                 if (heatingTimer != null)
                 {
                     heatingTimer.Change(Timeout.Infinite, Timeout.Infinite);
                     heatingSeconds = _machine.HeatingDelay;
                     heatingTimer = null;
                 }
+
+        // Stop cooling timer
                 if (coolingTimer != null)
                 {
                     coolingTimer.Change(Timeout.Infinite, Timeout.Infinite);
                     coolingSeconds = _machine.CoolingDelay;
                     coolingTimer = null;
-
                 }
+
+        // Stop pouring timer
                 if (pouringTimer != null)
                 {
                     pouringTimer.Change(Timeout.Infinite, Timeout.Infinite);
                     pouringSeconds = _machine.PouringDelay;
                     pouringTimer = null;
-
                 }
+
+        // Stop pedal timers
                 if (pedalOffTimer != null)
                 {
                     pedalOffTimer.Change(Timeout.Infinite, Timeout.Infinite);
@@ -3878,8 +4386,10 @@ public partial class MainWindow : Window
                 if (pedalOnTimer != null)
                 {
                     pedalOnTimer.Change(Timeout.Infinite, Timeout.Infinite);
-                    pedalOnSeconds = 0;
+            pedalOffSeconds = 0;
                 }
+
+        // Stop fountain timers
                 if (fountainPauseTimer != null)
                 {
                     fountainPauseTimer.Change(Timeout.Infinite, Timeout.Infinite);
@@ -3891,13 +4401,29 @@ public partial class MainWindow : Window
                     fountainTimer.Change(Timeout.Infinite, Timeout.Infinite);
                     fountainTimer = null;
                 }
+
+        // Stop mixer timer
                 if (mixerTimer != null)
                 {
                     mixerTimer.Change(Timeout.Infinite, Timeout.Infinite);
                     mixerTimer = null;
                 }
+    }
+
+    /// <summary>
+    /// Reset UI elements when recipe is stopped
+    /// </summary>
+    private async Task ResetRecipeUI(Button button)
+    {
+        startPreHeating = 0;
+        writingMaxTemp = 0;
+        isFlashPreHeating = false;
+
+        Dispatcher.UIThread.Post(() =>
+        {
                 if (ContentArea.Content is Settings settings)
                 {
+                // Turn off motors if they were on
                     if (isMixerMotorOn)
                     {
                         settings.mixerBtn.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
@@ -3906,55 +4432,31 @@ public partial class MainWindow : Window
                     {
                         settings.fountainBtn.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                     }
+
+                // Hide delay indicators
                     settings.mixerDelayTxt.IsVisible = false;
                     settings.mixerDelayCounter.IsVisible = false;
                     settings.fountainDelayTxt.IsVisible = false;
                     settings.fountainDelayCounter.IsVisible = false;
                     settings.fountainTargetTxt.IsVisible = false;
                     settings.fountainTagetTemp.IsVisible = false;
-                }
+                settings.coolingDelayTxt.IsVisible = false;
+                settings.coolingDelayCounter.IsVisible = false;
+                settings.pedalDelayTxt.IsVisible = false;
+                settings.pedalDelayCounter.IsVisible = false;
 
-                //var fount = _mapping.Find(x => x.Name.ToLower() == "Helix".ToLower());
-                //if (fount != null)
-                //{
-                //    if (fount.BitNumbers.Count > 0)
-                //    {
-                //        foreach (var bit in fount.BitNumbers)
-                //        {
+                // Re-enable buttons
+                settings.mixerBtn.IsEnabled = true;
+                settings.fountainBtn.IsEnabled = true;
+            }
 
-                //            holdingRegister.motor &= (ushort)~(1 << bit);
-                //        }
-                //    }
-                //}
-                startPreHeating = 0;
-                writingMaxTemp = 0;
-                isFlashPreHeating = false;
-                holdingRegister.setTemp1 = -10000;
-                holdingRegister.setTemp2 = -10000;
-                holdingRegister.setTemp3 = -10000;
-                holdingRegister.setTemp4 = -10000;
-                holdingRegister.motor = 0;
-                await WriteToSerialAsync("RecipeStop");
-                footerMsg.Text = "Recipe Stoped";
+            // Reset recipe start button
                 button.Content = "START RECIPE";
                 PreHeatingBtn.IsEnabled = true;
                 recipeStartBtn.IsEnabled = true;
-                Dispatcher.UIThread.Post(() =>
-                {
-                    if (ContentArea.Content is Settings result)
-                    {
-                        result.mixerBtn.IsEnabled = true;
-                        result.fountainBtn.IsEnabled = true;
-                        result.pedalDelayTxt.IsVisible = false;
-                        result.pedalDelayCounter.IsVisible = false;
-                    }
                     recipeStartBtn.Foreground = Avalonia.Media.Brushes.White;
                     recipeStartBtn.Background = Brush.Parse("#008000");
                 });
-            }
-        }
-
-
     }
 
     public void resetAll()
