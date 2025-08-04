@@ -166,6 +166,8 @@ public partial class MainWindow : Window
     public bool isCoolingDelayMode { get; set; } = false;
     public bool isPouringDelayMode { get; set; } = false;
     public bool tempWarningAccepted { get; set; } = false;
+    public bool isPedalAutoMode { get; set; } = false;
+    public bool isAutomaticFountainControlActive { get; set; } = false;
     
     // Recipe phase tracking for footer message management
     private enum RecipePhase
@@ -1355,8 +1357,8 @@ public partial class MainWindow : Window
 
                                 }
 
-                                //Fountain Motor
-                                if (checkFountainTMT_PMT)
+                                //Fountain Motor - Normal temperature-based control (when not in pedal auto mode)
+                                if (checkFountainTMT_PMT && !isPedalAutoMode)
                                 {
                                     Dispatcher.UIThread.Post(() =>
                                     {
@@ -1396,7 +1398,10 @@ public partial class MainWindow : Window
                                                     stopFountainTimer = new Timer(StopFountainTimer, null, 0, 1000);
                                                 }
                                             }
-                                            startFountainMotorFlashing = 1;
+                                            if (!isPedalAutoMode)
+                                            {
+                                                startFountainMotorFlashing = 1;
+                                            }
                                         }
                                         else if (startFountainMotor != 1)
                                         {
@@ -1404,7 +1409,10 @@ public partial class MainWindow : Window
                                             {
                                                 sendComFountainMotor = 0;
                                             }
-                                            startFountainMotorFlashing = 1;
+                                            if (!isPedalAutoMode)
+                                            {
+                                                startFountainMotorFlashing = 1;
+                                            }
                                         }
 
                                         Dispatcher.UIThread.Post(() =>
@@ -1431,7 +1439,8 @@ public partial class MainWindow : Window
                                         });
                                     });
                                 }
-                                if (!checkFountainTMT_PMT)
+                                //Fountain Motor - Manual control (when not in pedal auto mode)
+                                if (!checkFountainTMT_PMT && !isPedalAutoMode)
                                 {
                                     if (sendComFountainMotor == 0 && startFountainMotorFlashing == 0)
                                     {
@@ -1481,7 +1490,7 @@ public partial class MainWindow : Window
 
                                     }
                                 }
-                                if (startFountainMotorFlashing == 1)
+                                if (startFountainMotorFlashing == 1 && !isPedalAutoMode)
                                 {
                                     if (sendComFountainMotor == 0)
                                     {
@@ -1618,6 +1627,8 @@ public partial class MainWindow : Window
                                     }
 
                                 }
+
+                                // Fountain Motor - Direct control is now handled by pedal state in auto mode
 
                                 if (moldHeaterMotor == 0) // off MOLD HEATER
                                 {
@@ -2567,10 +2578,7 @@ public partial class MainWindow : Window
                                                                     }
                                                                     pouringSeconds = _machine.PouringDelay;
                                                                     setPouringTimerOnce = -1;
-                                                                    Dispatcher.UIThread.Post(() =>
-                                                                    {
-                                                                        footerMsg.Text = "Pouring goal reached - starting pouring delay";
-                                                                    });
+                                                                    
                                                                 }
                                                             }
                                                         }
@@ -2602,24 +2610,29 @@ public partial class MainWindow : Window
                                     //});
                                     if (pedalMotor == 0) // Manual Pedal
                                     {
+                                        // Reset auto mode flag and stop timers
+                                        isPedalAutoMode = false;
+                                        
+                                        // Stop pedal timers
+                                        if (pedalOnTimer != null)
+                                        {
+                                            pedalOnTimer.Change(Timeout.Infinite, Timeout.Infinite);
+                                            pedalOnTimer.Dispose();
+                                            pedalOnTimer = null;
+                                        }
+                                        if (pedalOffTimer != null)
+                                        {
+                                            pedalOffTimer.Change(Timeout.Infinite, Timeout.Infinite);
+                                            pedalOffTimer.Dispose();
+                                            pedalOffTimer = null;
+                                        }
+                                        
                                         Dispatcher.UIThread.Post(() =>
                                         {
                                             if (ContentArea.Content is Settings settings)
                                             {
                                                 settings.pedalDelayTxt.IsVisible = false;
                                                 settings.pedalDelayCounter.IsVisible = false;
-                                                if (pedalOnTimer != null)
-                                                {
-                                                    pedalOnTimer.Change(Timeout.Infinite, Timeout.Infinite);
-                                                    pedalOnTimer = null;
-
-                                                }
-                                                if (pedalOffTimer != null)
-                                                {
-                                                    pedalOffTimer.Change(Timeout.Infinite, Timeout.Infinite);
-                                                    pedalOffTimer = null;
-                                                }
-
                                             }
                                         });
 
@@ -2745,83 +2758,93 @@ public partial class MainWindow : Window
 
                                     else if (pedalMotor == 1) // auto Pedal
                                     {
-                                        const double deadZone = 0.1;
-                                        if (pedalState == 0) // on
+                                        // Set auto mode flag
+                                        isPedalAutoMode = true;
+                                        
+                                        // Direct fountain control based on pedal state
+                                        var fount = _mapping.Find(x => x.Name.ToLower() == "Helix".ToLower());
+                                        if (fount != null && fount.BitNumbers.Count > 0)
                                         {
-                                            var fountt = _mapping.Find(x => x.Name.ToLower() == "Helix".ToLower());
-                                            if (fountt != null)
+                                            if (pedalState == 0) // Pedal ON - Turn fountain ON
                                             {
-                                                // Check if there are any bit numbers defined for the fountain motor control
-                                                if (fountt.BitNumbers.Count == 0)
-                                                    return;
-
-                                                // Define temperature thresholds
-                                                double upperThreshold = recipeCoolingGoal - 3 + deadZone;
-                                                double lowerThreshold = recipeCoolingGoal - 3 - deadZone;
-
-                                                // If the temperature is above the upper threshold, turn ON the fountain motor
-                                                if (comPumpTemp > upperThreshold)
+                                                foreach (var bit in fount.BitNumbers)
                                                 {
-                                                    foreach (var bit in fountt.BitNumbers)
-                                                        holdingRegister.motor |= (ushort)(1 << bit); // Set the motor bit ON
-
-                                                    isFountainMotorOn = true;
-                                                    await WriteToSerialAsync("PedalAuto");
+                                                    holdingRegister.motor |= (ushort)(1 << bit); // Set the motor bit ON
                                                 }
-                                                // If the temperature drops below the lower threshold, turn OFF the fountain motor
-                                                else if (comPumpTemp <= lowerThreshold)
+                                                isFountainMotorOn = true;
+                                                startFountainMotor = 1;
+                                                sendComFountainMotor = 1;
+                                                startFountainMotorFlashing = -1; // No flashing
+                                                await WriteToSerialAsync("Pedal Auto - Fountain ON");
+                                                
+                                                // Update UI to show fountain is ON
+                                                Dispatcher.UIThread.Post(() =>
                                                 {
-                                                    foreach (var bit in fountt.BitNumbers)
-                                                        holdingRegister.motor &= (ushort)~(1 << bit); // Clear the motor bit OFF
-
-                                                    isFountainMotorOn = false;
-                                                    await WriteToSerialAsync("PedalAuto - OFF");
-                                                }
-
-                                            }
-                                            else if (pedalState == 1) // off
-                                            {
-                                                var fount = _mapping.Find(x => x.Name.ToLower() == "Helix".ToLower());
-
-                                                if (fount != null)
-                                                {
-                                                    if (fount.BitNumbers.Count > 0)
+                                                    if (ContentArea.Content is Settings result)
                                                     {
-
-
-                                                        foreach (var bit in fount.BitNumbers)
-                                                        {
-                                                            holdingRegister.motor &= (ushort)~(1 << bit);
-                                                        }
-                                                        await WriteToSerialAsync("PedalAuto");
-                                                        if (fountainPauseTimer == null && startRecipe == 1 && (Heating == 1 || heatingTimer != null || cooling == 1 || coolingTimer != null || pouring == 1 || pouringTimer != null
-                                                       ))
-                                                        {
-                                                            fountainPauseSeconds = 10;
-                                                            fountainPauseTimer = new Timer(FountainPauseTimer, null, 0, 1000);
-                                                        }
+                                                        var fountainLable = result.FountainSP.Children[1] as Avalonia.Controls.Label;
+                                                        var fountainRectangel = result.FountainSP.Children[2] as Avalonia.Controls.Shapes.Rectangle;
+                                                        fountainLable.Content = "ON";
+                                                        fountainLable.Foreground = Brush.Parse("#ff231f20");
+                                                        fountainRectangel.Fill = Brush.Parse(ActiveColor);
                                                     }
-                                                }
-
+                                                });
                                             }
-
-                                            pedalState = -1;
-                                            if (!(comPumpTemp <= recipeCoolingGoal - 3))
+                                            else if (pedalState == 1) // Pedal OFF - Turn fountain OFF
                                             {
-                                                if (setPedalTimerOnce == 1)
+                                                foreach (var bit in fount.BitNumbers)
                                                 {
-                                                    pedalOffTimer = new Timer(PedalOffTimer, null, 0, 1000);
-                                                    setPedalTimerOnce = -1;
+                                                    holdingRegister.motor &= (ushort)~(1 << bit); // Clear the motor bit OFF
                                                 }
-                                                else if (setPedalTimerOnce == 0)
+                                                isFountainMotorOn = false;
+                                                startFountainMotor = 0;
+                                                sendComFountainMotor = 0;
+                                                startFountainMotorFlashing = -1; // No flashing
+                                                await WriteToSerialAsync("Pedal Auto - Fountain OFF");
+                                                
+                                                // Update UI to show fountain is OFF
+                                                Dispatcher.UIThread.Post(() =>
                                                 {
-                                                    pedalOnTimer = new Timer(PedalOnTimer, null, 0, 1000);
-                                                    setPedalTimerOnce = -1;
-                                                }
+                                                    if (ContentArea.Content is Settings result)
+                                                    {
+                                                        var fountainLable = result.FountainSP.Children[1] as Avalonia.Controls.Label;
+                                                        var fountainRectangel = result.FountainSP.Children[2] as Avalonia.Controls.Shapes.Rectangle;
+                                                        fountainLable.Content = "OFF";
+                                                        fountainLable.Foreground = Brush.Parse("#ff231f20");
+                                                        fountainRectangel.Fill = Brush.Parse(PassiveColor);
+                                                    }
+                                                });
                                             }
-
                                         }
 
+                                        // Reset pedal state and handle timing
+                                        pedalState = -1;
+                                        
+                                        // Handle pedal timing (alternating ON/OFF based on recipe settings)
+                                        if (setPedalTimerOnce == 1) // Start OFF timer
+                                        {
+                                            if (pedalOffTimer == null)
+                                            {
+                                                pedalOffTimer = new Timer(PedalOffTimer, null, 1000, 1000);
+                                            }
+                                            else
+                                            {
+                                                pedalOffTimer.Change(1000, 1000);
+                                            }
+                                            setPedalTimerOnce = -1;
+                                        }
+                                        else if (setPedalTimerOnce == 0) // Start ON timer
+                                        {
+                                            if (pedalOnTimer == null)
+                                            {
+                                                pedalOnTimer = new Timer(PedalOnTimer, null, 1000, 1000);
+                                            }
+                                            else
+                                            {
+                                                pedalOnTimer.Change(1000, 1000);
+                                            }
+                                            setPedalTimerOnce = -1;
+                                        }
                                     }
 
                                     //change diag UI
@@ -2947,9 +2970,8 @@ public partial class MainWindow : Window
 
             }
 
-            // Find the port name corresponding to this serial number
 
-            Thread.Sleep(50); // Check every 1 seconds
+           
         }
     }
 
@@ -3305,6 +3327,26 @@ public partial class MainWindow : Window
     //Fountain
     public async void FountainClick(object? sender, RoutedEventArgs e)
     {
+        // Reset pedal auto mode when user manually controls fountain
+        if (isPedalAutoMode)
+        {
+            isPedalAutoMode = false;
+            // Stop pedal timers when user takes manual control
+            if (pedalOnTimer != null)
+            {
+                pedalOnTimer.Change(Timeout.Infinite, Timeout.Infinite);
+                pedalOnTimer.Dispose();
+                pedalOnTimer = null;
+            }
+            if (pedalOffTimer != null)
+            {
+                pedalOffTimer.Change(Timeout.Infinite, Timeout.Infinite);
+                pedalOffTimer.Dispose();
+                pedalOffTimer = null;
+            }
+            pedalMotor = -1; // Reset to manual mode
+        }
+
         if (!isFountainMotorOn)
         {
             isFountainMotorOn = true;
@@ -3955,7 +3997,7 @@ public partial class MainWindow : Window
                             isPouringDelayMode = false; // Reset the flag
 
                             // Recipe completed successfully
-                            Dispatcher.UIThread.Post(() =>
+                            Dispatcher.UIThread.Post(async () =>
                             {
                                 if (ContentArea.Content is Settings result)
                                 {
@@ -3970,6 +4012,9 @@ public partial class MainWindow : Window
                                         pedalState = 0;
                                         setPedalTimerOnce = 1;
                                     }
+                                    
+                                    // Fountain control is now handled directly by pedal state in auto mode
+                                    
                                     UpdateFooterMessage(RecipePhase.Completed, "Ready for pouring");
                                     startRecipe = 0; // Mark recipe as completed
                                 }
@@ -4000,85 +4045,97 @@ public partial class MainWindow : Window
 
 
     }
+    /// <summary>
+    /// Pedal OFF timer - counts down the OFF time and then switches to ON mode
+    /// Timer runs every 1000ms (1 second) to count down seconds properly
+    /// </summary>
     private void PedalOffTimer(object state)
     {
         Dispatcher.UIThread.Post(() =>
         {
-
-            // Stop the timer after 15 seconds
             if (ContentArea.Content is Settings result)
             {
                 pedalOffSeconds++;
 
+                // Show countdown during OFF time
                 if (pedalOffSeconds <= result._recipeTable.PedalOffTime)
                 {
-                    result.pedalDelayTxt.Text = "Pedal ON: ";
-                    result.pedalDelayCounter.Text = pedalOffSeconds.ToString();
+                    result.pedalDelayTxt.Text = "Pedal OFF: ";
+                    result.pedalDelayCounter.Text = (result._recipeTable.PedalOffTime - pedalOffSeconds + 1).ToString();
                     result.pedalDelayTxt.IsVisible = true;
                     result.pedalDelayCounter.IsVisible = true;
-
                 }
+
+                // When OFF time is complete, switch to ON mode
                 if (pedalOffSeconds >= result._recipeTable.PedalOffTime)
                 {
                     pedalOffSeconds = 0;
                     PumbOn = 1;
                     pedalMotor = 1;
-                    pedalState = 1;
-                    setPedalTimerOnce = 0;
+                    pedalState = 1; // Set to ON state
+                    
+                    // Stop the OFF timer
                     if (pedalOffTimer != null)
                     {
                         pedalOffTimer.Change(Timeout.Infinite, Timeout.Infinite);
+                        pedalOffTimer.Dispose();
                         pedalOffTimer = null;
                     }
 
-
-
+                    // If still in auto mode, continue the cycle by starting the ON timer
+                    if (isPedalAutoMode)
+                    {
+                        setPedalTimerOnce = 0;
+                    }
                 }
             }
         });
-
-
-
-
     }
+    /// <summary>
+    /// Pedal ON timer - counts down the ON time and then switches to OFF mode
+    /// Timer runs every 1000ms (1 second) to count down seconds properly
+    /// </summary>
     private void PedalOnTimer(object state)
     {
-        Dispatcher.UIThread.Invoke(() =>
+        Dispatcher.UIThread.Post(() =>
         {
             if (ContentArea.Content is Settings result)
             {
                 pedalOnSeconds++;
 
+                // Show countdown during ON time
                 if (pedalOnSeconds <= result._recipeTable.PedalOnTime)
                 {
-                    result.pedalDelayTxt.Text = "Pedal OFF: ";
-                    result.pedalDelayCounter.Text = pedalOnSeconds.ToString();
+                    result.pedalDelayTxt.Text = "Pedal ON: ";
+                    result.pedalDelayCounter.Text = (result._recipeTable.PedalOnTime - pedalOnSeconds + 1).ToString();
                     result.pedalDelayTxt.IsVisible = true;
                     result.pedalDelayCounter.IsVisible = true;
-
                 }
+
+                // When ON time is complete, switch to OFF mode
                 if (pedalOnSeconds >= result._recipeTable.PedalOnTime)
                 {
                     pedalOnSeconds = 0;
                     PumbOn = 1;
                     pedalMotor = 1;
-                    pedalState = 0;
-                    setPedalTimerOnce = 1;
+                    pedalState = 0; // Set to OFF state
+                    
+                    // Stop the ON timer
                     if (pedalOnTimer != null)
                     {
                         pedalOnTimer.Change(Timeout.Infinite, Timeout.Infinite);
+                        pedalOnTimer.Dispose();
                         pedalOnTimer = null;
                     }
 
-
+                    // If still in auto mode, continue the cycle by starting the OFF timer
+                    if (isPedalAutoMode)
+                    {
+                        setPedalTimerOnce = 1;
+                    }
                 }
             }
-
-
         });
-
-
-
     }
     //Recipe Start
     public async void RecipeStartBtn(object? sender, RoutedEventArgs e)
@@ -4097,6 +4154,7 @@ public partial class MainWindow : Window
                 stopRecipeFlag = false;
                 tempWarningAccepted = false; // Reset temperature warning acceptance for new recipe
                 currentRecipePhase = RecipePhase.PreHeating; // Start with pre-heating phase
+                isPedalAutoMode = false; // Reset pedal auto mode for new recipe
 
                 if (ContentArea.Content is Settings result)
                 {
@@ -4389,6 +4447,7 @@ public partial class MainWindow : Window
         tempWarningAccepted = false; // Reset temperature warning acceptance
         currentRecipePhase = RecipePhase.None; // Reset recipe phase
         lastFooterMessage = ""; // Reset last footer message
+        isPedalAutoMode = false; // Reset pedal auto mode
 
         // Stop all timers
         await StopAllRecipeTimers();
@@ -4719,5 +4778,140 @@ public partial class MainWindow : Window
                 return ("onboard", ""); // or "florence", "matchbox-keyboard"
             return (null, "");
         }
+    }
+
+    /// <summary>
+    /// Handles automatic fountain control after pouring phase completion based on recipe settings
+    /// </summary>
+    private async Task HandleAutomaticFountainControlAfterPouring(Settings settings)
+    {
+        try
+        {
+            // Only proceed if pedal is in Auto mode
+            if (!settings._recipeTable.Pedal.Value) // Pedal.Value = false means Auto mode
+            {
+                // Set flag to indicate automatic fountain control is active
+                isAutomaticFountainControlActive = true;
+                
+                // Check the second control box (RecipeTable.Fountain) to determine fountain state
+                if (settings._recipeTable.Fountain.Value)
+                {
+                    // Second box is checked/enabled - Turn ON the fountain
+                    await TurnOnFountainAutomatically();
+                }
+                else
+                {
+                    // Second box is unchecked/disabled - Keep fountain OFF
+                    await TurnOffFountainAutomatically();
+                }
+                
+                Debug.WriteLine($"Automatic fountain control activated after pouring phase. Fountain state: {(settings._recipeTable.Fountain.Value ? "ON" : "OFF")}");
+            }
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"Error in HandleAutomaticFountainControlAfterPouring: {ex.Message}");
+        }
+    }
+
+    /// <summary>
+    /// Automatically turns on the fountain motor
+    /// </summary>
+    private async Task TurnOnFountainAutomatically()
+    {
+        try
+        {
+            // Set fountain motor state to ON
+            isFountainMotorOn = true;
+            startFountainMotor = 1;
+            startFountainMotorFlashing = 0;
+            sendComFountainMotor = 1;
+
+            // Actually send the command to turn ON the fountain motor
+            var fount = _mapping.Find(x => x.Name.ToLower() == "Helix".ToLower());
+            if (fount != null && fount.BitNumbers.Count > 0)
+            {
+                foreach (var bit in fount.BitNumbers)
+                {
+                    holdingRegister.motor |= (ushort)(1 << bit);
+                }
+                await WriteToSerialAsync("Automatic Fountain On");
+                Debug.WriteLine("Fountain motor command sent to hardware - ON");
+            }
+
+            // Update UI to show fountain is ON
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (ContentArea.Content is Settings result)
+                {
+                    var fountainLable = result.FountainSP.Children[1] as Avalonia.Controls.Label;
+                    var fountainRectangel = result.FountainSP.Children[2] as Avalonia.Controls.Shapes.Rectangle;
+                    fountainLable.Content = "ON";
+                    fountainLable.Foreground = Brush.Parse("#ff231f20");
+                    fountainRectangel.Fill = Brush.Parse(ActiveColor);
+                }
+            });
+
+            Debug.WriteLine("Fountain automatically turned ON after pouring phase completion");
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"Error turning on fountain automatically: {ex.Message}");
+        }
+    }
+
+    /// <summary>
+    /// Automatically turns off the fountain motor
+    /// </summary>
+    private async Task TurnOffFountainAutomatically()
+    {
+        try
+        {
+            // Set fountain motor state to OFF
+            isFountainMotorOn = false;
+            startFountainMotor = 0;
+            startFountainMotorFlashing = -1; // Prevent flashing in automatic mode
+            sendComFountainMotor = 0;
+
+            // Actually send the command to turn OFF the fountain motor
+            var fount = _mapping.Find(x => x.Name.ToLower() == "Helix".ToLower());
+            if (fount != null && fount.BitNumbers.Count > 0)
+            {
+                foreach (var bit in fount.BitNumbers)
+                {
+                    holdingRegister.motor &= (ushort)~(1 << bit);
+                }
+                await WriteToSerialAsync("Automatic Fountain Off");
+                Debug.WriteLine("Fountain motor command sent to hardware - OFF");
+            }
+
+            // Update UI to show fountain is OFF
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (ContentArea.Content is Settings result)
+                {
+                    var fountainLable = result.FountainSP.Children[1] as Avalonia.Controls.Label;
+                    var fontainRectangel = result.FountainSP.Children[2] as Avalonia.Controls.Shapes.Rectangle;
+                    fountainLable.Content = "OFF";
+                    fountainLable.Foreground = Brush.Parse("#ff231f20");
+                    fontainRectangel.Fill = Brush.Parse(PassiveColor);
+                }
+            });
+
+            Debug.WriteLine("Fountain automatically turned OFF after pouring phase completion");
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"Error turning off fountain automatically: {ex.Message}");
+        }
+    }
+
+    /// <summary>
+    /// Resets the automatic fountain control flag to allow normal fountain control
+    /// </summary>
+    public void ResetAutomaticFountainControl()
+    {
+        isAutomaticFountainControlActive = false;
+        Debug.WriteLine("Automatic fountain control flag reset - normal fountain control restored");
     }
 }

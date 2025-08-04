@@ -69,8 +69,8 @@ namespace DaireApplication.Loops
                     });
                 }
                 
-                // Flashing Fountain on
-                if (_mainWindow.startFountainMotorFlashing == 1)
+                // Flashing Fountain on (only when not in pedal auto mode)
+                if (_mainWindow.startFountainMotorFlashing == 1 && !_mainWindow.isPedalAutoMode)
                 {
                     Dispatcher.UIThread.Post(() =>
                     {
